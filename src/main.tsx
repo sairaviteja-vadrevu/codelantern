@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -9,15 +9,6 @@ import './styles.css'
 import './ui/algo.css'
 import Shell from './Shell'
 import Home from './pages/Home'
-import StoryPage from './pages/StoryPage'
-import InterviewPage from './pages/Interview'
-import CheatSheet from './pages/CheatSheet'
-import Deeper from './pages/Deeper'
-import HopPage from './pages/HopPage'
-import Algorithms from './pages/Algorithms'
-import AlgoPage from './pages/AlgoPage'
-import Patterns from './pages/Patterns'
-import Glossary from './pages/Glossary'
 import NotFound from './pages/NotFound'
 
 // Coming back or reloading keeps your place. Arriving fresh starts at the top.
@@ -25,20 +16,26 @@ if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTimin
   try { sessionStorage.removeItem('react-router-scroll-positions') } catch { /* storage blocked */ }
 }
 
+// Each page is fetched when it is first opened, so the front page stays light
+const page = (get: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await get()).default })
+// After a new version goes online, an open tab may ask for a file that is gone. Reload to get the new one.
+addEventListener('vite:preloadError', () => location.reload())
+
 const router = createBrowserRouter([
   {
     element: <Shell />,
+    hydrateFallbackElement: <></>,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/story/:slug', element: <StoryPage /> },
-      { path: '/interview', element: <InterviewPage /> },
-      { path: '/cheatsheet', element: <CheatSheet /> },
-      { path: '/deeper', element: <Deeper /> },
-      { path: '/hop/:slug', element: <HopPage /> },
-      { path: '/algorithms', element: <Algorithms /> },
-      { path: '/algorithms/:slug', element: <AlgoPage /> },
-      { path: '/patterns/:slug?', element: <Patterns /> },
-      { path: '/glossary', element: <Glossary /> },
+      { path: '/story/:slug', lazy: page(() => import('./pages/StoryPage')) },
+      { path: '/interview', lazy: page(() => import('./pages/Interview')) },
+      { path: '/cheatsheet', lazy: page(() => import('./pages/CheatSheet')) },
+      { path: '/deeper', lazy: page(() => import('./pages/Deeper')) },
+      { path: '/hop/:slug', lazy: page(() => import('./pages/HopPage')) },
+      { path: '/algorithms', lazy: page(() => import('./pages/Algorithms')) },
+      { path: '/algorithms/:slug', lazy: page(() => import('./pages/AlgoPage')) },
+      { path: '/patterns/:slug?', lazy: page(() => import('./pages/Patterns')) },
+      { path: '/glossary', lazy: page(() => import('./pages/Glossary')) },
       { path: '*', element: <NotFound /> },
     ],
   },

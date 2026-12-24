@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { algoBySlug } from '../data/algorithms'
 import { extras } from '../data/build'
 import { bySlug } from '../data/hops'
+import { quizFor } from '../data/quizzes'
 import { stories, storyBySlug, type Story } from '../data/stories'
 import { Link } from '../ui/bits'
 import { Examples } from '../ui/Code'
@@ -21,10 +22,10 @@ export default function StoryPage() {
 /** One topic on one page: what it is, the story, the real thing, the code, a quiz. */
 function Topic({ story }: { story: Story }) {
   const n = stories.indexOf(story), prev = stories[n - 1], next = stories[n + 1]
-  const extra = extras[story.slug], hop = bySlug(story.slug), algo = algoBySlug(story.slug)
+  const extra = extras[story.slug], hop = bySlug(story.slug), algo = algoBySlug(story.slug), quiz = quizFor(story.slug)
   const questions = (extra ?? algo)!.interview.length
   useEffect(() => { document.title = `${story.topic} | Ten Hops` }, [story])
-  const parts = [['story', 'Story'], ['real', 'For real'], ['code', algo ? 'Problems' : 'Code'], ...(hop ? [['quiz', 'Quiz']] : []), ['interview', 'Interview']]
+  const parts = [['story', 'Story'], ['real', 'For real'], ['code', algo ? 'Problems' : 'Code'], ...(quiz ? [['quiz', 'Quiz']] : []), ['interview', 'Interview']]
   return (
     <div className="wrap learn">
       <Menu current={story.slug} />
@@ -46,7 +47,7 @@ function Topic({ story }: { story: Story }) {
           {algo && <p className="learn-go"><Link className="btn hot big" to={`/algorithms/${algo.slug}#solve`} viewTransition>Solve {algo.problems.length} problems</Link><Link className="btn big" to={`/algorithms/${algo.slug}#watch`} viewTransition>Watch the code run</Link></p>}
           {hop && <p className="learn-go"><Link className="btn big" to={`/hop/${hop.slug}`} viewTransition>Play with it, step by step</Link></p>}
         </section>
-        {hop && <section id="quiz"><h2>Quick quiz</h2><Quiz hop={hop} /></section>}
+        {quiz && <section id="quiz"><h2>Quick quiz</h2><Quiz hop={{ slug: story.slug, quiz }} /></section>}
         <section id="interview">
           <h2>Ready for an interview?</h2>
           <p>{questions} questions about this topic. Say each answer out loud, then compare it with a strong one.</p>

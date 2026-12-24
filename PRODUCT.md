@@ -19,9 +19,9 @@ Become one place where developers learn an idea, use it in real code and explain
 One idea carried all the way through: understand it, play with it, use it in frontend and backend code, then answer the interview question about it.
 
 ## Capabilities and Constraints
-- Nineteen topics in five groups, in the order they are best learned (`groups` in `src/data/stories.ts`). The owner's aim: W3Schools and GeeksforGeeks combined, but simpler.
-- Every topic is one page (`/story/...`): what it is and why you need it, one chapter of the story, the same pictures beside the real request, command or code (`src/data/real.ts`), full code or problems, a quiz for the ten topics that have a machine, and interview questions. A menu of all topics stays beside it.
-- The chapters make one mystery, "Mira and the missing stars", at Moonwell, a hidden school of magic. People only, no animal characters. The school, people and magic are our own: never borrow names, places or details from existing books or films. Each page is one picture, a line or two, and one thing to tap.
+- Twenty-four topics in six groups, in the order they are best learned (`groups` in `src/data/stories.ts`). The owner's aim: W3Schools and GeeksforGeeks combined, but simpler.
+- Every topic is one page (`/story/...`): what it is and why you need it, one chapter of the story, the same pictures beside the real request, command or code (`src/data/real.ts`), full code or problems, a quiz (`src/data/quizzes.ts` holds those for topics without a machine), and interview questions. A menu of all topics stays beside it.
+- The chapters make two mysteries, "the missing stars" and "the knocking in the walls", at Moonwell, a hidden school of magic. People only, no animal characters. The school, people and magic are our own: never borrow names, places or details from existing books or films. Each page is one picture, a line or two, and one thing to tap.
 - Practice (`/deeper`): interview practice one question at a time (`/interview`), coding problems, a printable cheat sheet (`/cheatsheet`), and the ten lessons with machines and full code. Lessons show one part at a time.
 - Ten chapters ("hops"), each with a stepped story, a machine with one task per step, related terms and a quiz.
 - All ten chapters have real code to copy and five interview questions each.

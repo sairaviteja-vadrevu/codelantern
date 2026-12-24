@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { Moon, Search as SearchIcon, Sun } from 'lucide-react'
 import { resetAll, useProgress } from './store'
 import { Link } from './ui/bits'
 import { Pip } from './ui/art'
-import { Search } from './ui/Search'
+
+// Search knows every lesson, so it is only fetched when somebody opens it
+const Search = lazy(() => import('./ui/Search').then((m) => ({ default: m.Search })))
 
 export default function Shell() {
   const [search, setSearch] = useState(false)
+  const searched = useRef(false)
+  searched.current ||= search
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'day')
   const [sure, setSure] = useState(false)
   const p = useProgress()
@@ -70,7 +74,7 @@ export default function Shell() {
             : <button type="button" className="btn small" onClick={() => setSure(true)}>Clear my progress</button>)}
         </div>
       </footer>
-      <Search open={search} onClose={() => setSearch(false)} />
+      {searched.current && <Suspense><Search open={search} onClose={() => setSearch(false)} /></Suspense>}
       <ScrollRestoration getKey={(l) => l.pathname.startsWith('/patterns') ? 'patterns' : l.key === 'default' ? l.pathname : l.key} />
     </MotionConfig>
   )

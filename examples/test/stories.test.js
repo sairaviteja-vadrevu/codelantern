@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { load } from './helpers.js'
 import { groups, stories } from '../../src/data/stories.ts'
 
 test('every scene can be finished and stays short', () => {
@@ -30,4 +31,16 @@ test('the numbers in the counting stories are right', () => {
 test('the menu lists every topic once, in the order of the tale', () => {
   assert.deepEqual(groups.flatMap((g) => g.slugs), stories.map((s) => s.slug))
   for (const s of stories) for (const line of [s.what, s.why]) assert.ok(line.split(' ').length <= 28, `${s.slug}: ${line}`)
+})
+test('every topic has a quiz with one right answer, not always in the same place', async () => {
+  const { quizFor } = await load('../src/data/quizzes.ts', { bundle: true })
+  for (const { slug } of stories) {
+    const quiz = quizFor(slug)
+    assert.ok(quiz?.length >= 3, `${slug}: no quiz`)
+    for (const { q, options, a, why } of quiz) {
+      assert.ok(q && why && options[a], `${slug}: ${q}`)
+      assert.equal(new Set(options).size, options.length, `${slug}: ${q}`)
+    }
+    assert.ok(new Set(quiz.map((x) => x.a)).size > 1, `${slug}: the answer is always number ${quiz[0].a + 1}`)
+  }
 })

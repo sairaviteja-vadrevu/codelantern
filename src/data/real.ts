@@ -204,4 +204,60 @@ export const real: Record<string, Real> = {
     keep: 'Commit small and often. Try things on a branch. If it is already shared, revert it and do not rewrite it.',
     tryIt: { say: 'In any project with Git, draw its whole history.', code: 'git log --oneline --graph --all' },
   },
+  'sql-nosql': {
+    rows: [
+      { scene: 1, say: 'In SQL you first say which columns there are, and what may go in them.', in: 'SQL', code: 'CREATE TABLE pupils (\n  id    bigint PRIMARY KEY,\n  name  text NOT NULL,\n  owes  int  NOT NULL DEFAULT 0\n);' },
+      { scene: 2, say: 'Then you can ask nearly anything, also things you did not think of before.', in: 'SQL', code: 'SELECT name FROM pupils WHERE owes > 0;' },
+      { scene: 3, say: 'Some things have no fixed shape. Every pupil owns something different.' },
+      { scene: 4, say: 'A document keeps it all together. One look by name, and you have everything.', in: 'MongoDB', code: "db.trunks.insertOne({\n  _id: 'Tobin',\n  things: ['kite', { socks: 9 }],\n})\ndb.trunks.findOne({ _id: 'Tobin' })" },
+      { scene: 5, say: 'Questions across all documents are slow without an index. PostgreSQL can hold both kinds, so start there if you are not sure.', in: 'PostgreSQL holds documents too', code: "CREATE TABLE trunks (owner text PRIMARY KEY, things jsonb);\nCREATE INDEX ON trunks USING gin (things);\nSELECT owner FROM trunks WHERE things @> '[\"kite\"]';" },
+    ],
+    keep: 'Not sure? Pick SQL. Pick something else when you can name the reason.',
+    tryIt: { say: 'Do you have Node 24 or newer? It comes with a small SQL database. This prints a 2.', code: "node -e \"const {DatabaseSync:D}=require('node:sqlite');console.log(new D(':memory:').prepare('SELECT 1+1 AS n').get().n)\"" },
+  },
+  'message-queues': {
+    rows: [
+      { scene: 0, say: 'This makes the person wait until the email is sent. If the email service is down, the order fails too.', in: 'Slow, and easy to break', code: "app.post('/orders', async (req, res) => {\n  const order = await saveOrder(req.body)\n  await sendEmail(order)   // 3 seconds. Or never.\n  res.status(201).json(order)\n})" },
+      { scene: 1, say: 'Write down the job, and answer at once.', in: 'With a queue', code: "  await queue.add('email', { orderId: order.id })\n  res.status(201).json(order)" },
+      { scene: 2, say: 'Another program, the worker, takes the jobs one by one. Too many jobs? Start a second worker.', in: 'In the worker', code: 'while (true) {\n  const job = await queue.take()\n  await sendEmail(job.orderId)\n  await queue.done(job)\n}' },
+      { scene: 3, say: 'The job leaves the queue only at “done”. If the worker crashes before that, somebody else gets the job.' },
+      { scene: 4, say: 'So a job can run twice. Give each one a number, and skip the numbers you have done.', in: 'In the worker', code: 'if (await alreadyDone(job.id)) return\nawait sendEmail(job.orderId)\nawait markDone(job.id)' },
+    ],
+    keep: 'Say yes quickly, and do the slow work later. And expect every job to come twice.',
+    tryIt: { say: 'Your browser has a small queue too. Paste this in the console, and see which one comes last.', code: "setTimeout(() => console.log('later'), 0); console.log('now')" },
+  },
+  'rate-limiting': {
+    rows: [
+      { scene: 0, say: 'It is not always an attack. Often it is a small mistake in somebody’s loop.', in: 'One bad line', code: 'while (true) await fetch(\'/api/who-is-knocking\')' },
+      { scene: 1, say: 'One caller now uses up the server, and everybody else sees a slow site.' },
+      { scene: 2, say: 'Count the requests of each caller. For a login page, count the name they try as well.', in: 'On the server, with Express', code: "import { rateLimit } from 'express-rate-limit'\n\napp.use('/api', rateLimit({ windowMs: 60_000, limit: 100 }))" },
+      { scene: 3, say: 'Say no in a clear way, and say when to come back.', in: 'What comes back', code: 'HTTP/1.1 429 Too Many Requests\nRetry-After: 60' },
+      { scene: 4, say: 'A token bucket fills up again slowly. It allows a short rush, but not a flood.', in: 'JavaScript', code: 'tokens = Math.min(size, tokens + seconds * perSecond)\nif (tokens < 1) return 429\ntokens -= 1' },
+    ],
+    keep: 'Count per caller, answer 429, and say when to try again.',
+    tryIt: { say: 'GitHub tells you how many requests you have left. Look at “remaining”.', code: 'curl https://api.github.com/rate_limit' },
+  },
+  microservices: {
+    rows: [
+      { scene: 0, say: 'In one app, a call is a plain function call. It takes no time and does not get lost.', in: 'One app', code: 'const left = stock.count(itemId)' },
+      { scene: 1, say: 'But it is one program. If one part uses all the memory, all of it goes down.' },
+      { scene: 2, say: 'Split it up, and each part runs, grows and gets updated by itself.', in: 'Three small apps', code: 'orders    http://orders:3001\nstock     http://stock:3002\nemails    http://emails:3003' },
+      { scene: 3, say: 'When one part is down, the others can go on, but only if you planned for it.', in: 'In the orders app', code: "let left = null\ntry { left = await askStock(itemId) }\ncatch { /* show 'we will check' and carry on */ }" },
+      { scene: 4, say: 'The same call now crosses the network. Never wait forever.', in: 'Many apps', code: 'const res = await fetch(`http://stock:3002/items/${itemId}`, {\n  signal: AbortSignal.timeout(500),\n})' },
+      { scene: 5, say: 'Start with one app that has tidy folders. Split off a part when a team or a heavy load really needs it.', in: 'One tidy app', code: 'src/orders/   src/stock/   src/emails/' },
+    ],
+    keep: 'Microservices solve a problem of big teams. If you do not have that problem, do not buy the answer.',
+    tryIt: { say: 'Have a project here? Count how often each folder of your app changed. Those that always change together should stay together.', code: 'git log --format= --name-only | cut -d/ -f1,2 | sort | uniq -c | sort -rn | head' },
+  },
+  solid: {
+    rows: [
+      { scene: 1, say: 'S: one function that does three things breaks in three ways. Split it.', in: 'JavaScript', code: '// before\nsaveOrderAndSendEmailAndPrintBill(order)\n\n// after\nsave(order)\nemail(order)\nprintBill(order)' },
+      { scene: 2, say: 'O: to add a new way to pay, add a line. Do not touch the code that works.', in: 'JavaScript', code: "const pay = {\n  card: (sum) => `card: ${sum}`,\n  coins: (sum) => `coins: ${sum}`,\n}\npay.voucher = (sum) => `voucher: ${sum}`" },
+      { scene: 3, say: 'L: this one calls itself a file, but breaks a promise that every file makes.', in: 'JavaScript', code: "class ReadOnlyFile extends File {\n  write() { throw new Error('Surprise!') }\n}" },
+      { scene: 4, say: 'I: ask only for what you need. Then it is easy to use and easy to test.', in: 'JavaScript', code: '// before: it wants the whole user\nfunction greet(user) { return `Hello ${user.profile.name}` }\n\n// after\nfunction greetName(name) { return `Hello ${name}` }' },
+      { scene: 5, say: 'D: do not build the lamp into the wall. Let the caller hand it to you.', in: 'JavaScript', code: "// `send` can be email, a text message, or a fake one in a test\nfunction welcome(name, send) {\n  return send(`Welcome, ${name}!`)\n}" },
+    ],
+    keep: 'Small pieces that fit together. Use a rule when it makes the next change easier, and not before.',
+    tryIt: { say: 'You use a pattern every day. This is the observer: “tell me when it happens”. Paste it, then click on the page.', code: "document.addEventListener('click', () => console.log('Somebody knocked'))" },
+  },
 }

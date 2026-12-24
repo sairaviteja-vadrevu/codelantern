@@ -1,11 +1,11 @@
-/** One tale in nineteen chapters: Mira and the missing stars, at Moonwell, a school of magic.
+/** Two mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19) and the knocking in the walls (20 to 24).
     The school, its people and its magic are our own. Do not borrow names, places or details from existing books or films.
     Each chapter is also one topic. Keep this file free of imports, so the tests can load it. */
 export type Mood = 'ok' | 'yay' | 'sad' | 'sleep'
 export type Place = 'town' | 'lake' | 'meadow' | 'shore' | 'yard' | 'study' | 'hall'
 export type Time = 'dusk' | 'night' | 'dawn'
 export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'guest1' | 'guest2'
-export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark'
+export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block'
 type More = {
   /** lift off the ground */ y?: number
   m?: Mood
@@ -79,6 +79,7 @@ export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'Data and logins', line: 'Remember things, find them fast, keep them safe.', slugs: ['data', 'cache', 'logins'] },
   { name: 'Data structures and algorithms', line: 'The shapes and tricks that interviews ask about.', slugs: ['hash-maps', 'stacks-queues', 'trees', 'binary-search', 'sliding-window', 'two-pointers'] },
   { name: 'Build it for real', line: 'Many users, many parts, many people.', slugs: ['scale', 'design', 'git'] },
+  { name: 'When it grows', line: 'The big choices, and how to keep code easy to change.', slugs: ['sql-nosql', 'message-queues', 'rate-limiting', 'microservices', 'solid'] },
 ]
 
 export const stories: Story[] = [
@@ -435,12 +436,114 @@ export const stories: Story[] = [
       { place: 'hall', time: 'night', say: 'The copy sang! Juno read it twice to be sure. Then they joined it to the real spell.', do: 'Tap the new picture.', tap: 'c6', things: [...saves(3, 4, 3), a('fork', 'fork', 63, 14, { y: 17 }), a('try', 'snap', 70, 12, { y: 25, t: '?' }), a('join', 'fork', 77, 14, { y: 17, m: 'yay' }), a('c6', 'snap', 84, 12, { y: 10, t: 'new' }), rafe(10, { m: 'yay' }, 14), juno(70, {}, 10)] },
       { place: 'yard', time: 'dawn', say: 'A new star sang over Moonwell. And the empty hook had a cloak on it again: Rafe’s.', talk: ['rafe', 'Four letters! Just like you!'], do: 'Tap Rafe.', tap: 'rafe', things: [mira(16, { m: 'yay' }), rafe(38, { m: 'yay' }), a('spark', 'spark', 78, 14, { y: 26, m: 'yay' }), tobin(66, { m: 'yay' }), juno(87, { m: 'yay' })] },
     ],
-    then: 'The end. And whenever you forget something, the gates of Moonwell are open.',
+    then: 'The stars were back. But in the second year, something began to knock…',
     words: [
       { art: 'snap', t: '3', here: 'A picture of the spell', word: 'commit', real: 'The whole project, saved at one moment, with a note.' },
       { art: 'snap', t: '?', here: 'The copy', word: 'branch', real: 'A place to try things, away from the version that works.' },
       { art: 'juno', here: 'Juno reads it twice', word: 'code review', real: 'Somebody else looks before it goes to everybody.' },
       { art: 'fork', m: 'yay', here: 'Joining them', word: 'merge', real: 'The changes from a branch go into the main version.' },
+    ],
+  },
+  {
+    slug: 'sql-nosql', topic: 'SQL or NoSQL', color: 'sky', cover: 3,
+    what: 'A SQL database keeps data in tables with fixed columns. Many NoSQL databases keep each thing whole, in whatever shape it has.',
+    why: 'You choose one at the start of nearly every project, and changing later is hard work.',
+    title: 'The table and the trunks', ask: 'Which kind of database should you pick?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'The second year began. Rafe had three friends now, and a job: to keep the lists.', talk: ['rafe', 'Where do I write it all?'], do: 'Tap Rafe.', tap: 'rafe', things: [mira(18), rafe(50), tobin(82)] },
+      { place: 'study', time: 'dusk', say: 'He drew a table. Every pupil got one line, with the same boxes to fill in.', talk: ['alder', 'Neat work!'], do: 'Tap the table.', tap: 'table', things: [alder(18), rafe(38), a('table', 'table', 73, 34)] },
+      { place: 'study', time: 'night', say: '“Who still owes a coin?” she asked. He looked down one column, and he knew.', talk: ['rafe', 'Only Tobin!'], do: 'Tap the table.', tap: 'table', things: [alder(18, { m: 'yay' }), rafe(38, { m: 'yay' }), a('table', 'table', 73, 34, { m: 'yay' })] },
+      { place: 'hall', time: 'night', say: 'Then came their things. A kite, a broken clock, nine odd socks. No box fits those!', do: 'What can hold anything? Tap it.', tap: 'chest', oops: { table: 'A table has the same boxes for everybody.' }, things: [juno(16), a('table', 'table', 42, 25), a('chest', 'chest', 68, 18), rafe(88, { m: 'sad' })] },
+      { place: 'hall', time: 'night', say: 'So everybody got a trunk. Open one, and all your things are there at once.', do: 'Tap Tobin’s trunk.', tap: 't2', oops: { t1: 'That is Mira’s. Read the name.', t3: 'That is Juno’s. Read the name.' }, things: [a('t1', 'chest', 18, 22, { t: 'Mira' }), a('t2', 'chest', 44, 22, { t: 'Tobin' }), a('t3', 'chest', 70, 22, { t: 'Juno' }), rafe(90, { m: 'yay' }, 15)] },
+      { place: 'hall', time: 'night', say: '“Who owns a kite?” He had to open every trunk. So he kept both: table and trunks.', do: 'Tap tired Rafe.', tap: 'rafe', things: [a('table', 'table', 20, 27), rafe(50, { m: 'sad' }), a('chest', 'chest', 80, 24)] },
+    ],
+    then: 'That night, something knocked under the floor. Three times…',
+    words: [
+      { art: 'table', here: 'The table', word: 'SQL database', real: 'Rows and columns, with rules. Good at questions across everything.' },
+      { art: 'chest', here: 'The trunk', word: 'document database', real: 'One thing, kept whole, in any shape. Quick when you know its name.' },
+      { art: 'table', m: 'yay', here: 'The same boxes for everybody', word: 'schema', real: 'The list of columns, and what may go in each one.' },
+    ],
+  },
+  {
+    slug: 'message-queues', topic: 'Message queues', color: 'pink', cover: 2,
+    what: 'A message queue is a list of jobs. One program puts jobs in, and another does them when it can.',
+    why: 'Slow work, such as emails and videos, then never makes a person wait. And a crash loses nothing.',
+    title: 'The shelf of little notes', ask: 'How do you do slow work without making people wait?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'The Winter Feast was near, and Tobin baked the cakes. Everybody stood and waited.', talk: ['tobin', 'I can only bake one!'], do: 'Tap poor Tobin.', tap: 'tobin', things: [tobin(18, { m: 'sad' }), a('guest1', 'guest1', 44, 16), juno(64), a('guest2', 'guest2', 84, 16)] },
+      { place: 'hall', time: 'dusk', say: '“Do not wait,” said Mira. “Leave a note on the shelf, and go and play.”', do: 'Tap the shelf.', tap: 'shelf', things: [mira(18), a('shelf', 'shelf', 54, 42, { y: 15 }), a('n1', 'letter', 45, 15, { y: 22.5, t: '1' }), juno(88, { m: 'yay' })] },
+      { place: 'hall', time: 'dusk', say: 'Now Tobin could bake in peace. He always took the oldest note first.', do: 'Which note is the oldest? Tap it.', tap: 'n1', oops: { n2: 'Number 1 has waited longer.', n3: 'That is the newest one.' }, things: [tobin(14), a('shelf', 'shelf', 60, 62, { y: 12 }), ...[1, 2, 3].map((n, i) => a(`n${n}`, 'letter', 41 + i * 19, 16, { y: 23.6, t: String(n) }))] },
+      { place: 'hall', time: 'night', say: 'Halfway through number 2, he fell asleep. But the note was still on the shelf.', talk: ['rafe', 'I will do it.'], do: 'Tap note number 2.', tap: 'n2', oops: { n3: 'Number 2 is not finished yet.' }, things: [tobin(14, { m: 'sleep' }), a('shelf', 'shelf', 44, 41, { y: 6 }), a('n2', 'letter', 35, 15, { y: 13.4, t: '2' }), a('n3', 'letter', 53, 15, { y: 13.4, t: '3' }), rafe(86)] },
+      { place: 'hall', time: 'night', say: 'But Tobin’s cake was in the oven already. So Juno got two!', talk: ['juno', 'I only asked for one!'], do: 'Write down what is done. Tap the book.', tap: 'book', things: [juno(16), a('c1', 'cake', 36, 16), a('c2', 'cake', 54, 16), a('book', 'book', 80, 30)] },
+    ],
+    then: 'Then the knocking came again. This time, it came from behind the oven…',
+    words: [
+      { art: 'shelf', here: 'The shelf', word: 'message queue', real: 'It keeps the jobs safe until somebody has time for them.' },
+      { art: 'tobin', here: 'Tobin, baking', word: 'worker', real: 'A program that takes one job, does it, and takes the next.' },
+      { art: 'letter', t: '2', here: 'The note stays until it is done', word: 'acknowledge', real: 'A job is only removed when the worker says “finished”.' },
+      { art: 'cake', here: 'Two cakes', word: 'at least once', real: 'A job can be done twice. So remember which ones are done.' },
+    ],
+  },
+  {
+    slug: 'rate-limiting', topic: 'Rate limiting', color: 'yellow', cover: 2,
+    what: 'A rate limit says how many requests one caller may send in a certain time.',
+    why: 'Without one, a single broken script or a password guesser can take your app away from everybody.',
+    title: 'The pen that would not stop', ask: 'What if one person asks too much?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'Tobin put a spell on a pen: “Ask the professor who is knocking.” So it did. Again. And again.', do: 'Tap the pen.', tap: 'quill', things: [tobin(18), a('quill', 'quill', 44, 16), letter(64, 10), a('l2', 'letter', 85, 17, { y: 22 })] },
+      { place: 'study', time: 'night', say: 'A thousand letters came! Nobody else could get an answer.', talk: ['alder', 'Stop! I cannot think!'], do: 'Tap the professor.', tap: 'alder', things: [alder(22, { m: 'sad' }), a('l1', 'letter', 47, 15, { y: 4 }), a('l2', 'letter', 60, 15, { y: 13 }), a('l3', 'letter', 71, 15, { y: 2 }), a('l4', 'letter', 45, 15, { y: 19 }), juno(89, { m: 'sad' })] },
+      { place: 'yard', time: 'night', say: 'So Mr Button gave everybody a bowl with three coins. One letter costs one coin.', do: 'Tap the bowl.', tap: 'bowl', things: [button(20), a('bowl', 'bowl', 50, 24, { t: '3' }), juno(80)] },
+      { place: 'yard', time: 'night', say: 'The pen sent three letters. Then its bowl was empty, and number four came back.', talk: ['button', 'Too many! Wait.'], do: 'Tap the letter that came back.', tap: 'letter', things: [button(20), a('bowl', 'bowl', 47, 22, { t: '0' }), letter(66, 10, { m: 'sad' }), a('quill', 'quill', 87, 16)] },
+      { place: 'yard', time: 'night', say: 'Every minute, one coin drops back in. Juno asks so little that she never has to wait.', do: 'Tap the coin.', tap: 'coin', things: [button(20, { m: 'yay' }), a('coin', 'coin', 50, 9, { y: 22 }), a('bowl', 'bowl', 50, 24, { t: '1' }), juno(80, { m: 'yay' })] },
+    ],
+    then: 'At last it was quiet. And now they all heard it: the knocking was in the walls…',
+    words: [
+      { art: 'bowl', t: '3', here: 'The bowl of coins', word: 'token bucket', real: 'Each request costs a token. New tokens come slowly, up to a limit.' },
+      { art: 'letter', m: 'sad', here: 'The letter that came back', word: '429 Too Many Requests', real: 'The answer that says: you ask too much, try again later.' },
+      { art: 'button', here: 'Mr Button counts at the gate', word: 'API gateway', real: 'One place in front of your apps that checks every request.' },
+    ],
+  },
+  {
+    slug: 'microservices', topic: 'Microservices', color: 'orange', cover: 3,
+    what: 'Microservices split one app into small apps. Each does one job, and they talk over the network.',
+    why: 'Big teams can then work apart. But it brings new problems, and most small apps are better off without it.',
+    title: 'One big room, or many small ones', ask: 'Should one app do everything?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'At Moonwell, cooking, letters and spells all happened in one big room. It was simple.', talk: ['hazel', 'We just call out!'], do: 'Tap Professor Hazel.', tap: 'hazel', things: [a('pot', 'pot', 16, 20), a('hazel', 'hazel', 40, 16), a('linden', 'linden', 62, 16), a('quill', 'quill', 84, 15)] },
+      { place: 'hall', time: 'dusk', say: 'Then the soup boiled over. The room was full of smoke, and all the work had to stop.', do: 'Tap the pot.', tap: 'pot', things: [a('pot', 'pot', 20, 26), a('hazel', 'hazel', 48, 16, { m: 'sad' }), a('linden', 'linden', 68, 16, { m: 'sad' }), a('letter', 'letter', 88, 16, { m: 'sad' })] },
+      { place: 'hall', time: 'night', say: 'So each job got a room of its own, with a small hatch to ask through.', do: 'Who sends the letters? Tap that room.', tap: 'r2', oops: { r1: 'That one makes the soup.', r3: 'That one makes the spells.' }, things: [a('r1', 'cell', 19, 27, { t: 'soup' }), a('r2', 'cell', 50, 27, { t: 'post' }), a('r3', 'cell', 81, 27, { t: 'spells' })] },
+      { place: 'hall', time: 'night', say: 'The next day, the soup boiled over again. But this time, the letters still flew!', do: 'Tap the letter.', tap: 'letter', things: [a('r1', 'cell', 19, 27, { t: 'soup', m: 'sad' }), a('r2', 'cell', 50, 27, { t: 'post' }), a('letter', 'letter', 50, 14, { y: 31 }), a('r3', 'cell', 81, 27, { t: 'spells' })] },
+      { place: 'hall', time: 'night', say: 'But now nobody could just call out. Every question was a letter, and some got lost.', talk: ['linden', 'I am still waiting…'], do: 'Tap Professor Linden.', tap: 'linden', things: [a('linden', 'linden', 20, 16, { m: 'sad' }), a('letter', 'letter', 50, 16, { m: 'sad' }), a('r1', 'cell', 80, 29, { t: 'soup' })] },
+      { place: 'hall', time: 'night', say: '“Start with one tidy room,” said Professor Alder. “Build a second when you really need it.”', do: 'Tap the professor.', tap: 'alder', things: [mira(16), alder(38), a('r1', 'cell', 73, 36, { t: 'all' })] },
+    ],
+    then: 'Behind the new wall, they found an old door. And something knocked from the other side…',
+    words: [
+      { art: 'cell', t: 'all', here: 'One big room', word: 'monolith', real: 'One app that does everything. Simple, and a good way to start.' },
+      { art: 'cell', t: 'post', here: 'A room for one job', word: 'microservice', real: 'A small app with one job, and usually its own database.' },
+      { art: 'letter', m: 'sad', here: 'A question that got lost', word: 'network failure', real: 'A call to another app can be slow, or fail. Always plan for it.' },
+    ],
+  },
+  {
+    slug: 'solid', topic: 'SOLID and design patterns', color: 'lilac', cover: 6,
+    what: 'SOLID is five rules for code that is easy to change. Design patterns are known answers to problems that keep coming back.',
+    why: 'Most of your work will be changing old code. Interviewers ask about this in object-oriented design rounds.',
+    title: 'The castle that wanted to grow', ask: 'How do you write code that is easy to change?',
+    scenes: [
+      { place: 'meadow', time: 'night', say: 'They opened the door. Nobody was there. The castle itself had been knocking!', talk: ['castle', 'I want to grow. I am stuck!'], do: 'Tap the castle.', tap: 'castle', things: [mira(16), a('castle', 'castle', 52, 26), rafe(86)] },
+      { place: 'yard', time: 'night', say: 'One big stone was the door, the stairs and the roof. Move the door, and the roof fell!', do: 'Cut it up. Tap the stone.', tap: 'b1', things: [mira(16), a('b1', 'block', 53, 40, { t: 'door stairs roof', m: 'sad' }), tobin(87, { m: 'sad' })] },
+      { place: 'yard', time: 'night', say: 'Now each stone had one job. To build higher, they added a new one and changed nothing below.', do: 'Tap the new stone.', tap: 'b3', oops: { b1: 'That one works. Leave it alone.', b2: 'That one works. Leave it alone.' }, things: [juno(16), a('b1', 'block', 53, 30, { t: 'door' }), a('b2', 'block', 53, 30, { t: 'stairs', y: 11.4 }), a('b3', 'block', 53, 30, { t: 'tower', y: 22.8, m: 'yay' }), rafe(87)] },
+      { place: 'yard', time: 'night', say: 'Any door must do what a door does. But one was only painted on the wall!', do: 'Tap the door that really opens.', tap: 'd2', oops: { d1: 'Bump! That one is only paint.' }, things: [tobin(16), a('d1', 'door', 44, 21), a('d2', 'door', 72, 21, { m: 'yay' })] },
+      { place: 'hall', time: 'night', say: 'Juno only wanted the library. But they gave her keys for the whole castle!', talk: ['juno', 'I need just one!'], do: 'Give her the small one. Tap it.', tap: 'k1', oops: { k2: 'Too many! She only needs the library.' }, things: [juno(18), a('k1', 'key', 46, 17, { y: 4 }), a('k2', 'chest', 77, 28, { t: '40 keys' })] },
+      { place: 'hall', time: 'night', say: 'The old lights were built into the wall. Now there was a simple hook, and any light fits.', do: 'Hang one up. Tap the lantern.', tap: 'lantern', things: [mira(18), a('hook', 'hook', 50, 16, { y: 20, t: 'light' }), a('lantern', 'lantern', 74, 12, { y: 3 }), a('lamp', 'lamp', 90, 12)] },
+      { place: 'meadow', time: 'dawn', say: 'The castle stretched, and grew a whole new wing. And the knocking stopped.', do: 'Tap the castle.', tap: 'castle', things: [mira(12, { m: 'yay' }, 14), a('castle', 'castle', 49, 44), rafe(84, { m: 'yay' }, 14)] },
+    ],
+    then: 'The end, for now. And if you forget something, the gates of Moonwell are always open.',
+    words: [
+      { art: 'block', t: 'door', here: 'One stone, one job', word: 'S: single responsibility', real: 'A piece of code should have only one reason to change.' },
+      { art: 'block', t: 'tower', m: 'yay', here: 'Add a stone, change nothing below', word: 'O: open/closed', real: 'Add new things with new code. Leave the working code alone.' },
+      { art: 'door', m: 'yay', here: 'A door must open', word: 'L: Liskov substitution', real: 'If something calls itself a door, it must work wherever a door works.' },
+      { art: 'key', here: 'Only the key she needs', word: 'I: interface segregation', real: 'Do not make code depend on things it never uses.' },
+      { art: 'hook', t: 'light', here: 'A hook for any light', word: 'D: dependency inversion', real: 'Depend on a simple promise, and plug the real thing in.' },
     ],
   },
 ]

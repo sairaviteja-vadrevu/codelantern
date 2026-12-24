@@ -96,9 +96,9 @@ export const hops: Hop[] = [
       { cmd: 'curl -w "%{time_total}\\n" -o /dev/null -s https://example.com', does: 'Time a full request, in seconds' },
     ],
     quiz: [
-      { q: 'Your browser asks for a page. In that conversation, your browser is the…', options: ['server', 'client', 'database'], a: 1, why: 'The client asks and the server answers. The same computer can play either part.' },
+      { q: 'Your browser asks for a page. In that conversation, your browser is the…', options: ['client', 'server', 'database'], a: 0, why: 'The client asks and the server answers. The same computer can play either part.' },
       { q: 'The page comes back with status 500. Whose problem is it?', options: ['Yours: you typed it wrong', 'The server’s: something broke there', 'The network’s: a cable is loose'], a: 1, why: 'Codes starting with 5 mean the server failed. Codes starting with 4 mean the request itself was wrong.' },
-      { q: 'Your users are far away and every page feels slow. What helps most?', options: ['A faster database', 'A server closer to them', 'A shorter domain name'], a: 1, why: 'Distance adds time to every round trip, and a page load needs several.' },
+      { q: 'Your users are far away and every page feels slow. What helps most?', options: ['A faster database', 'A shorter domain name', 'A server closer to them'], a: 2, why: 'Distance adds time to every round trip, and a page load needs several.' },
     ],
   },
   {
@@ -272,9 +272,9 @@ export const hops: Hop[] = [
       { cmd: 'sudo certbot --nginx -d shop.example', does: 'Get and install a free certificate on an Nginx server' },
     ],
     quiz: [
-      { q: 'You pointed your domain at a new server. It works for you, but a friend still sees the old site. Why?', options: ['Their computer is broken', 'An old DNS answer is still cached for them', 'You need to buy the domain again'], a: 1, why: 'Stored answers live until their TTL runs out. Lowering the TTL before a move shortens the wait.' },
+      { q: 'You pointed your domain at a new server. It works for you, but a friend still sees the old site. Why?', options: ['An old DNS answer is still cached for them', 'Their computer is broken', 'You need to buy the domain again'], a: 0, why: 'Stored answers live until their TTL runs out. Lowering the TTL before a move shortens the wait.' },
       { q: 'You browse an HTTPS site on café wifi. What can the café see?', options: ['Everything you type', 'Usually which site, but not what you send', 'Nothing at all'], a: 1, why: 'TLS hides the contents. The site you connect to is usually still visible.' },
-      { q: 'What does a certificate prove?', options: ['The site is honest', 'The server controls that domain', 'The site is fast'], a: 1, why: 'A scam site can have a valid certificate for its own name. Always read the name.' },
+      { q: 'What does a certificate prove?', options: ['The site is honest', 'The site is fast', 'The server controls that domain'], a: 2, why: 'A scam site can have a valid certificate for its own name. Always read the name.' },
     ],
   },
   {
@@ -857,9 +857,9 @@ export const hops: Hop[] = [
       { term: 'WebSocket', what: 'A connection that stays open so both sides can talk at any time.', like: 'A phone call instead of letters.' },
     ],
     quiz: [
-      { q: 'The database is at 98% and the app servers at 20%. You add app servers. What happens?', options: ['It gets faster', 'Nothing much. The database is still the limit', 'The database shrinks'], a: 1, why: 'Only relieving the bottleneck helps. More app servers may even push the database harder.' },
+      { q: 'The database is at 98% and the app servers at 20%. You add app servers. What happens?', options: ['Nothing much. The database is still the limit', 'It gets faster', 'The database shrinks'], a: 0, why: 'Only relieving the bottleneck helps. More app servers may even push the database harder.' },
       { q: 'Which job belongs in a queue?', options: ['Checking a password at login', 'Sending a welcome email', 'Loading the page someone asked for'], a: 1, why: 'Nobody is waiting for the email. The other two block the user until they finish.' },
-      { q: 'What should you do first in a system design interview?', options: ['Draw Kafka', 'Ask what it must do and for how many', 'Pick a programming language'], a: 1, why: 'The requirements decide everything that follows.' },
+      { q: 'What should you do first in a system design interview?', options: ['Draw Kafka', 'Pick a programming language', 'Ask what it must do and for how many'], a: 2, why: 'The requirements decide everything that follows.' },
     ],
   },
 ]
