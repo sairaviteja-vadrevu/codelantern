@@ -1,95 +1,91 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { animate } from 'motion'
-import { Globe, Zap } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { Machine, Pip } from '../ui/art'
-import { reduced, sleep, Switch } from '../ui/bits'
+import { reduced, sleep } from '../ui/bits'
+import { Beats, Go, One, Row, useRun } from './kit'
 import type { LabProps } from './types'
 
 type Result = 'ok' | 'timeout' | 'refused' | 'bad'
 const pages: Record<Result, [string, string]> = {
-  ok: ['200 OK', 'The page loads. Every gate let the visitor through.'],
-  timeout: ['This site took too long to respond', 'The firewall dropped the request without a word. Nobody knocked back.'],
-  refused: ['Connection refused', 'The door is open but nobody is at the desk. Nginx is not running.'],
-  bad: ['502 Bad Gateway', 'Nginx answered, then found nobody behind it. The app is down.'],
+  ok: ['200 OK', 'The page loads. Everybody let the visitor through.'],
+  timeout: ['This site took too long to respond', 'The firewall stayed silent. Nobody even said no.'],
+  refused: ['Connection refused', 'The door is open now, but nobody sits at the desk. Nginx is next.'],
+  bad: ['502 Bad Gateway', 'Nginx is there, but the app behind it is not.'],
 }
+/** What the one button does, in order */
+type Act = 'visit' | 'port' | 'nginx' | 'crash' | 'auto' | 'heal'
+const labels: Record<Act, string> = { visit: 'Visit the site', port: 'Open port 443', nginx: 'Start Nginx', crash: 'Crash the app', auto: 'Switch on the restarter', heal: 'Crash the app again' }
+const plans: Act[][] = [['visit'], ['port', 'visit'], ['nginx', 'visit'], ['crash', 'visit', 'auto', 'heal', 'visit']]
 
-export default function LiveLab({ step, onDid }: LabProps) {
-  const [port, setPort] = useState(false)
-  const [nginx, setNginx] = useState(false)
+function Gates({ step, done }: LabProps) {
+  const plan = plans[step]
+  const [n, setN] = useState(0)
+  const [port, setPort] = useState(step > 1)
+  const [nginx, setNginx] = useState(step > 2)
   const [app, setApp] = useState(true)
   const [auto, setAuto] = useState(false)
   const [res, setRes] = useState<Result | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, run] = useRun()
   const pip = useRef<HTMLDivElement>(null)
-  const run = useRef(0)
-  const healing = useRef(false)
-  /** Any change to the setup makes a visit in progress out of date */
-  const change = () => { run.current++; setBusy(false); setRes(null) }
-  useEffect(() => () => { run.current++ }, [])
 
-  // The restarter: whenever it is on and the app is down, bring the app back
-  useEffect(() => {
-    if (app || !auto) return
-    const t = setTimeout(() => { setApp(true); if (healing.current) onDid('heal') }, 1800)
-    return () => clearTimeout(t)
-  }, [app, auto, onDid])
-
-  // Later chapters assume the earlier gates are already fixed
-  useEffect(() => {
-    if (step >= 2) setPort(true)
-    if (step >= 3) setNginx(true)
-    if (step >= 4) setAuto(true)
-    change()
-  }, [step])
-
-  const visit = async () => {
-    if (busy) return
-    const id = ++run.current
-    setBusy(true); setRes(null)
-    const el = pip.current!
-    const reach = !port ? 1 : !nginx ? 2 : 3
-    const r: Result = !port ? 'timeout' : !nginx ? 'refused' : !app ? 'bad' : 'ok'
-    if (reduced()) { el.style.transform = `translateX(${reach * 100}%)`; await sleep(300) }
-    else {
-      await animate(el, { x: ['0%', `${reach * 100}%`] }, { duration: 0.35 * reach, ease: 'linear' })
-      if (r === 'timeout' && id === run.current) await sleep(900)
-      if (r !== 'ok' && id === run.current) await animate(el, { rotate: [0, -12, 12, -8, 0] }, { duration: 0.3 })
+  const go = () => run(async (live) => {
+    const act = plan[Math.min(n, plan.length - 1)]
+    setRes(null)
+    pip.current!.style.transform = 'none'
+    if (act === 'port') setPort(true)
+    if (act === 'nginx') setNginx(true)
+    if (act === 'crash') setApp(false)
+    if (act === 'auto') { setAuto(true); setApp(true) }
+    if (act === 'heal') { setApp(false); await sleep(1500); if (!live()) return; setApp(true) }
+    if (act === 'visit') {
+      const reach = !port ? 1 : !nginx ? 2 : 3
+      if (reduced()) { pip.current!.style.transform = `translateX(${reach * 100}%)`; await sleep(300) }
+      else await animate(pip.current!, { x: ['0%', `${reach * 100}%`] }, { duration: 0.35 * reach, ease: 'linear' })
+      if (!port) await sleep(700)
+      if (!live()) return
+      setRes(!port ? 'timeout' : !nginx ? 'refused' : !app ? 'bad' : 'ok')
     }
-    if (id !== run.current) return
-    setRes(r); setBusy(false)
-    if (r === 'ok') onDid('ok')
-    if (r === 'bad') onDid('bad')
-  }
-  const crash = () => {
-    if (!app) return
-    healing.current = auto
-    setApp(false); change()
-  }
-
+    setN((x) => x + 1)
+    if (n + 1 >= plan.length) done()
+  })
   return (
     <div className="lab">
       <div className="board gates">
         <div className="walker" ref={pip}><Pip mood={res && res !== 'ok' ? 'sad' : res ? 'yay' : 'ok'} /></div>
         <div className="g"><Machine k="user" lamp="var(--sky)" />Visitor</div>
-        <div className="g"><Machine k="gate" off={!port} lamp="var(--yellow)" />Firewall<span className="cap">{port ? '443 open' : '443 closed'}</span></div>
+        <div className="g"><Machine k="gate" off={!port} lamp="var(--yellow)" />Firewall<span className="cap">{port ? 'Open' : 'Closed'}</span></div>
         <div className="g"><Machine k="server" off={!nginx} />Nginx<span className="cap">{nginx ? 'Running' : 'Stopped'}</span></div>
-        <div className="g"><Machine k="worker" off={!app} lamp="var(--pink)" />Your app<span className="cap">{app ? 'Port 3000' : auto ? 'Restarting' : 'Crashed'}</span></div>
+        <div className="g"><Machine k="worker" off={!app} lamp="var(--pink)" />Your app<span className="cap">{app ? (auto ? 'Watched' : 'Running') : auto ? 'Restarting' : 'Crashed'}</span></div>
       </div>
       <div className="screen">
         <div className="u">https://shop.example</div>
         <div className="p" aria-live="polite" style={res ? { background: res === 'ok' ? 'var(--court)' : 'var(--bad)', color: 'var(--ink)' } : undefined}>
-          {res ? <><Pip mood={res === 'ok' ? 'yay' : 'sad'} /><div><b>{pages[res][0]}</b><p>{pages[res][1]}</p></div></> : <p style={{ margin: 0 }}>{busy ? 'Loading…' : 'What a visitor sees will show up here.'}</p>}
+          {res ? <><Pip mood={res === 'ok' ? 'yay' : 'sad'} /><div><b>{pages[res][0]}</b><p>{pages[res][1]}</p></div></> : <p style={{ margin: 0 }}>{busy ? 'Wait…' : 'This is what your visitor sees.'}</p>}
         </div>
       </div>
-      <div className="lab-row">
-        <button type="button" className="btn hot" onClick={visit} aria-disabled={busy || undefined}><Globe />Visit the site</button>
-        <button type="button" className="btn" aria-disabled={(!app && auto) || undefined} onClick={() => { if (app) crash(); else if (!auto) { setApp(true); change() } }}>{app || auto ? <><Zap />Crash the app</> : 'Start the app by hand'}</button>
-      </div>
-      <div className="lab-grid">
-        <Switch on={port} onChange={(v) => { setPort(v); change() }}>Open port 443</Switch>
-        <Switch on={nginx} onChange={(v) => { setNginx(v); change() }}>Run Nginx</Switch>
-        <Switch on={auto} onChange={(v) => { setAuto(v); if (!v) healing.current = false }}>Restart after a crash</Switch>
-      </div>
+      <div className="lab-row"><Go busy={busy} onClick={go}>{labels[plan[Math.min(n, plan.length - 1)]]}</Go></div>
     </div>
+  )
+}
+
+export default function LiveLab(p: LabProps) {
+  if (p.step < 4) return <Gates {...p} />
+  if (p.step === 4) return (
+    <Beats done={p.done} start="It works on your laptop. Will it work on the server?" beats={[
+      ['Run it on the server', 'It breaks.', 'The laptop has Node 24. The server has Node 18.', 'bad'],
+      ['Pack it in a container', 'Packed.', 'Your app and Node 24 now travel together.'],
+      ['Run it again', 'It works.', 'The same box runs the same way everywhere.', 'good'],
+    ]}>
+      {(n) => <Row><One pic={<Machine k="user" lamp="var(--sky)" />} name="Your laptop" note={n > 1 ? 'Container with Node 24' : 'Node 24'} on /><One pic={<Machine k="server" off={n === 1} />} name="The server" note={n === 3 ? 'Container with Node 24' : 'Node 18'} bad={n === 1} on={n === 3} /></Row>}
+    </Beats>
+  )
+  return (
+    <Beats done={p.done} start="A robot waits for your code." beats={[
+      ['Push good code', 'It is live.', 'The tests passed, so the robot put it online. You did nothing else.', 'good'],
+      ['Push a mistake', 'Stopped in time.', 'A test failed, so visitors never saw it. The old version is still live.', 'good'],
+    ]}>
+      {(n) => <Row><One pic={<Machine k="user" lamp="var(--sky)" />} name="You push" note={n === 2 ? 'Version 3' : 'Version 2'} on={n > 0} /><One pic={n === 2 ? <X size={52} strokeWidth={3} /> : <Check size={52} strokeWidth={3} />} name="Tests" note={!n ? 'Waiting' : n === 2 ? 'Failed' : 'Passed'} on={n === 1} bad={n === 2} /><One pic={<Machine k="server" />} name="Live" note={n ? 'Version 2' : 'Version 1'} on={n > 0} /></Row>}
+    </Beats>
   )
 }

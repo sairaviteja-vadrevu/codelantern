@@ -39,8 +39,10 @@ export default function Shell() {
       const typing = e.target instanceof Element && e.target.closest('input, textarea')
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setSearch(true) }
     }
+    const open = () => setSearch(true)
     addEventListener('keydown', key)
-    return () => removeEventListener('keydown', key)
+    addEventListener('ten-hops:search', open)
+    return () => { removeEventListener('keydown', key); removeEventListener('ten-hops:search', open) }
   }, [])
 
   return (
@@ -50,7 +52,7 @@ export default function Shell() {
         <div className="wrap">
           <Link to="/" viewTransition className="brand"><Pip fill="var(--yellow)" />Ten Hops</Link>
           <nav aria-label="Main">
-            <Link to="/" viewTransition aria-current={deep ? undefined : 'page'} className={deep ? '' : 'active'}>Stories</Link>
+            <Link to="/" viewTransition aria-current={deep ? undefined : 'page'} className={deep ? '' : 'active'}>Learn</Link>
             <Link to="/deeper" viewTransition aria-current={deep ? 'page' : undefined} className={deep ? 'active' : ''}>Practice</Link>
           </nav>
           <div className="tools">

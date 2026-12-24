@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Machine } from '../ui/art'
+import { Beats, One, Row } from './kit'
 import type { LabProps } from './types'
 
 type Line = { p?: 'you' | 'srv'; t: string }
 const PROMPT = { you: 'you@laptop ~ $', srv: 'deploy@server ~ $' }
 const IP = '203.0.113.7'
-const suggest = ['help', 'ssh-keygen -t ed25519', `ssh-copy-id deploy@${IP}`, `ssh deploy@${IP}`, 'cat notes.txt', 'exit']
+/** The one command each step is about */
+const suggest = ['whoami', 'ssh-keygen -t ed25519', `ssh-copy-id deploy@${IP}`, `ssh deploy@${IP}`, 'cat notes.txt']
 
 const serverFiles: Record<string, string> = {
   'notes.txt': 'You made it! This file lives on another computer.\nNothing on your laptop has this text except your screen.',
@@ -13,19 +15,30 @@ const serverFiles: Record<string, string> = {
 }
 const laptopFiles: Record<string, string> = { 'todo.txt': '1. make a key\n2. log in to the server\n3. feel clever' }
 
-export default function SshLab({ step, onDid }: LabProps) {
-  const [lines, setLines] = useState<Line[]>([{ t: 'A practice terminal. Type help to see what it understands.' }])
+export default function SshLab(p: LabProps) {
+  if (p.step < 5) return <Terminal {...p} />
+  return (
+    <Beats done={p.done} start="Bots are trying passwords, day and night." beats={[['Turn off password login', 'Now they can guess for ever.', 'Only a key opens this door, and a key cannot be guessed.', 'good']]}>
+      {(n) => <Row>{[['root', '123456'], ['admin', 'password'], ['deploy', 'letmein']].map(([who, word]) => <One key={who} pic={<Machine k="worker" lamp="var(--pink)" />} name={who} note={n ? 'No passwords here' : `“${word}”?`} />)}<One pic={<Machine k="server" />} name="Your server" note={n ? 'Keys only' : 'Answers every guess'} on={n > 0} bad={!n} /></Row>}
+    </Beats>
+  )
+}
+
+function Terminal({ step, done }: LabProps) {
+  const [lines, setLines] = useState<Line[]>([{ t: step === 4 ? 'You are logged in to the server.' : 'A practice terminal. Nothing here can break.' }])
   const [input, setInput] = useState('')
-  const [where, setWhere] = useState<'you' | 'srv'>('you')
-  const [key, setKey] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const met = useRef(false)
+  const [where, setWhere] = useState<'you' | 'srv'>(step === 4 ? 'srv' : 'you')
+  const [key, setKey] = useState(step > 1)
+  const [copied, setCopied] = useState(step > 2)
+  const met = useRef(step > 2)
+  const [over, setOver] = useState(false)
   const [past, setPast] = useState<string[]>([])
   const [pi, setPi] = useState(0)
   const box = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight }) }, [lines])
 
+  const did = (at: number) => { if (at === step) { setOver(true); done() } }
   const exec = (raw: string) => {
     const cmd = raw.trim().replace(/\s+/g, ' ')
     const [name, ...args] = cmd.split(' ')
@@ -53,7 +66,7 @@ export default function SshLab({ step, onDid }: LabProps) {
       case '': break
       case 'help': say(where === 'srv' ? 'You are on the server. Try: whoami, ls, cat notes.txt, uptime, free -h, exit' : `You are on your laptop. Try: ssh-keygen -t ed25519, ssh-copy-id deploy@${IP}, ssh deploy@${IP}, ls, whoami, clear`); break
       case 'clear': setLines([]); return
-      case 'whoami': say(where === 'srv' ? 'deploy' : 'you'); break
+      case 'whoami': say(where === 'srv' ? 'deploy' : 'you'); did(0); break
       case 'hostname': say(where === 'srv' ? 'server' : 'laptop'); break
       case 'pwd': say(where === 'srv' ? '/home/deploy' : '/home/you'); break
       case 'date': say(new Date().toString()); break
@@ -65,7 +78,7 @@ export default function SshLab({ step, onDid }: LabProps) {
       case 'cat': {
         const f = args[0] ?? ''
         if (!f) say('cat: say which file, like cat ' + Object.keys(files)[0])
-        else if (files[f]) { say(files[f]); if (where === 'srv' && f === 'notes.txt') onDid('look') }
+        else if (files[f]) { say(files[f]); if (where === 'srv' && f === 'notes.txt') did(4) }
         else if (f.endsWith('id_ed25519.pub') && key && where === 'you') say('ssh-ed25519 AAAAC3Nza...practice...key you@laptop')
         else if (f.endsWith('id_ed25519') && key && where === 'you') say('That is your private key. Never print it, paste it or send it to anyone.')
         else if (f.endsWith('authorized_keys') && copied && where === 'srv') say('ssh-ed25519 AAAAC3Nza...practice...key you@laptop')
@@ -76,7 +89,7 @@ export default function SshLab({ step, onDid }: LabProps) {
       case 'free': say(where === 'srv' ? '        total   used   free\nMem:    2.0Gi  612Mi  1.4Gi' : '        total   used   free\nMem:     16Gi   13Gi    3Gi'); break
       case 'ssh-keygen':
         if (where === 'srv') { say('You are on the server. Make keys on your laptop: type exit first.'); break }
-        setKey(true); onDid('key')
+        setKey(true); did(1)
         say('Generating public/private ed25519 key pair.\nPrivate key:  ~/.ssh/id_ed25519      keep this secret\nPublic key:   ~/.ssh/id_ed25519.pub  share this one')
         break
       case 'ssh-copy-id':
@@ -84,7 +97,7 @@ export default function SshLab({ step, onDid }: LabProps) {
         if (badHost()) break
         if (!key) { say('No key to copy yet. Run ssh-keygen -t ed25519 first.'); break }
         meet()
-        setCopied(true)
+        setCopied(true); did(2)
         say(`Password accepted, for the last time.\nPublic key added to deploy@${IP}. Now try: ssh deploy@${IP}`)
         break
       case 'ssh':
@@ -92,7 +105,7 @@ export default function SshLab({ step, onDid }: LabProps) {
         if (badHost()) break
         meet()
         if (!copied) { say(`deploy@${IP}'s password:\nThe server does not know a key of yours, so it asks for a password. Passwords can be guessed, so let us use a key.${key ? ` Copy yours over: ssh-copy-id deploy@${IP}` : ' Make one first: ssh-keygen -t ed25519'}`); break }
-        next = 'srv'; onDid('login')
+        next = 'srv'; did(3)
         say(`Server:  prove you hold the key for this lock\nLaptop:  signed, here you go\nServer:  signature matches\n\nWelcome to Ubuntu. Your prompt has changed: you are on the server.`)
         break
       case 'exit': case 'logout':
@@ -107,9 +120,6 @@ export default function SshLab({ step, onDid }: LabProps) {
     setWhere(next)
   }
 
-  // Suggest what can work now, not what the chapter assumes you have already done
-  const idea = where === 'srv' ? (step === 4 ? suggest[4] : step > 4 ? suggest[5] : 'whoami') : step === 0 ? suggest[0] : copied ? suggest[3] : key ? suggest[2] : suggest[1]
-  const ideas = [...new Set([idea, where === 'srv' ? 'ls' : 'ls ~/.ssh', where === 'srv' ? 'uptime' : 'whoami'])]
   return (
     <div className="lab">
       <div className="board keys">
@@ -132,10 +142,7 @@ export default function SshLab({ step, onDid }: LabProps) {
             }} />
         </form>
       </div>
-      <div className="lab-row">
-        <span className="cap">Run one of these:</span>
-        {ideas.map((s, i) => <button key={s} type="button" className={`btn small ${i ? '' : 'hot'}`} style={{ fontFamily: 'var(--mono)', fontWeight: 600 }} onClick={() => exec(s)}>{s}</button>)}
-      </div>
+      {!over && <div className="lab-row"><button type="button" className="btn hot" style={{ fontFamily: 'var(--mono)', fontWeight: 600 }} onClick={() => exec(suggest[step])}>{suggest[step]}</button><span className="cap">Press it, or type it yourself.</span></div>}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stories } from '../../src/data/stories.ts'
+import { groups, stories } from '../../src/data/stories.ts'
 
 test('every scene can be finished and stays short', () => {
   for (const s of stories) {
@@ -23,7 +23,11 @@ test('the numbers in the counting stories are right', () => {
   const chips = stories.find((s) => s.slug === 'sliding-window').scenes[0].things.filter((t) => t.art === 'lantern').map((t) => +t.t)
   const sums = chips.slice(2).map((n, i) => chips[i] + chips[i + 1] + n)
   assert.deepEqual(sums, [7, 8, 12, 9])
-  const costs = stories.find((s) => s.slug === 'two-pointers').scenes[0].things.filter((t) => t.art === 'shell').map((t) => +t.t)
+  const costs = stories.find((s) => s.slug === 'two-pointers').scenes[0].things.filter((t) => t.art === 'gem').map((t) => +t.t)
   const pairs = costs.flatMap((x, i) => costs.slice(i + 1).filter((y) => x + y === 10).map((y) => [x, y]))
   assert.deepEqual(pairs, [[4, 6]])
+})
+test('the menu lists every topic once, in the order of the tale', () => {
+  assert.deepEqual(groups.flatMap((g) => g.slugs), stories.map((s) => s.slug))
+  for (const s of stories) for (const line of [s.what, s.why]) assert.ok(line.split(' ').length <= 28, `${s.slug}: ${line}`)
 })

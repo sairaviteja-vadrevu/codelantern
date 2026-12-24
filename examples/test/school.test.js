@@ -93,14 +93,14 @@ test('logins: password, badge, permission, logout', async () => {
   const { url } = await start('logins/server.js', 4172)
   const login = (name, password) => fetch(`${url}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password }) })
   const get = async (path, cookie = '') => (await fetch(url + path, { headers: { cookie } })).status
-  assert.equal((await login('nilo', 'wrong')).status, 401)
+  assert.equal((await login('mira', 'wrong')).status, 401)
   assert.equal((await login('ghost', 'wrong')).status, 401)
-  assert.equal((await login('nilo')).status, 400)
+  assert.equal((await login('mira')).status, 400)
   const badge = async (...who) => { const r = await login(...who); assert.equal(r.status, 200); assert.match(r.headers.get('set-cookie'), /HttpOnly; SameSite=Lax/); return r.headers.get('set-cookie').split(';')[0] }
-  const nilo = await badge('nilo', 'otters-love-stories'), ilva = await badge('ilva', 'stars-over-moonwell')
-  assert.deepEqual([await get('/me'), await get('/tower'), await get('/me', nilo), await get('/tower', nilo), await get('/tower', ilva)], [401, 401, 200, 403, 200])
-  assert.equal((await fetch(`${url}/logout`, { method: 'POST', headers: { cookie: ilva } })).status, 204)
-  assert.equal(await get('/tower', ilva), 401)
+  const mira = await badge('mira', 'letters-with-wings'), alder = await badge('alder', 'stars-over-moonwell')
+  assert.deepEqual([await get('/me'), await get('/tower'), await get('/me', mira), await get('/tower', mira), await get('/tower', alder)], [401, 401, 200, 403, 200])
+  assert.equal((await fetch(`${url}/logout`, { method: 'POST', headers: { cookie: alder } })).status, 204)
+  assert.equal(await get('/tower', alder), 401)
 })
 test('the React parts work', async () => {
   await browser()
@@ -122,13 +122,13 @@ test('the React parts work', async () => {
   const real = globalThis.fetch
   globalThis.fetch = async (_, o) => { sent = JSON.parse(o.body); return reply }
   render(h(Login, { onLogin: (u) => { who = u } }), container())
-  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'nilo' } })
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'mira' } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'x' } })
   fireEvent.submit(document.querySelector('form')); await screen.findByText('Wrong name or password')
-  assert.deepEqual(sent, { name: 'nilo', password: 'x' })
-  reply = { ok: true, json: async () => ({ name: 'nilo' }) }
+  assert.deepEqual(sent, { name: 'mira', password: 'x' })
+  reply = { ok: true, json: async () => ({ name: 'mira' }) }
   fireEvent.submit(document.querySelector('form')); await screen.findByText('Log in'); await sleep(20)
-  assert.deepEqual(who, { name: 'nilo' })
+  assert.deepEqual(who, { name: 'mira' })
   cleanup(); globalThis.fetch = real
 })
 test('git: every command does what the lesson says', () => {

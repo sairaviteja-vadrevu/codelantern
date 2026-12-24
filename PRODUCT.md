@@ -13,15 +13,17 @@ Assumed from the owner's sibling projects: React, Vite, TypeScript. Plain CSS, n
 Developers only, from beginners to people preparing for interviews. It is not a children's site. The owner's test is about the explanation: say every concept as you would to a five-year-old.
 
 ## Product Purpose
-Become one place where developers learn an idea, use it in real code and explain it in an interview. Today it covers systems (networking, DNS, HTTPS, VPS, SSH, deployment, databases, caching, scaling, system design) by letting people run and break small machines. Success is a reader who can explain each idea in their own words.
+Become one place where developers learn an idea, use it in real code and explain it in an interview. Today it covers systems (networking, DNS, HTTPS, VPS, SSH, deployment, databases, caching, scaling, system design) by letting people run and break small machines, one action at a time. Success is a reader who can explain each idea in their own words.
 
 ## Positioning
 One idea carried all the way through: understand it, play with it, use it in frontend and backend code, then answer the interview question about it.
 
 ## Capabilities and Constraints
-- One tale in nineteen chapters and two books: the islands, then Moonwell, a school of magic that is our own (no characters or details from existing books or films) (`/` and `/story/...`). Each chapter teaches one concept. Every page is one picture, a line or two from the storyteller, often one spoken line, and one thing to tap. Then "The same story, for real" shows the same pictures again with the real request, command or code beside each one (`src/data/real.ts`), and a hook leads to the next chapter. Can be read aloud by the browser.
+- Nineteen topics in five groups, in the order they are best learned (`groups` in `src/data/stories.ts`). The owner's aim: W3Schools and GeeksforGeeks combined, but simpler.
+- Every topic is one page (`/story/...`): what it is and why you need it, one chapter of the story, the same pictures beside the real request, command or code (`src/data/real.ts`), full code or problems, a quiz for the ten topics that have a machine, and interview questions. A menu of all topics stays beside it.
+- The chapters make one mystery, "Mira and the missing stars", at Moonwell, a hidden school of magic. People only, no animal characters. The school, people and magic are our own: never borrow names, places or details from existing books or films. Each page is one picture, a line or two, and one thing to tap.
 - Practice (`/deeper`): interview practice one question at a time (`/interview`), coding problems, a printable cheat sheet (`/cheatsheet`), and the ten lessons with machines and full code. Lessons show one part at a time.
-- Ten chapters ("hops"), each with a stepped story, a lab, challenges, related terms and a quiz.
+- Ten chapters ("hops"), each with a stepped story, a machine with one task per step, related terms and a quiz.
 - All ten chapters have real code to copy and five interview questions each.
 - Algorithms: two pointers, sliding window and binary search, each with animations made by running the real code, a guess-the-move mode, three original problems with an in-page JavaScript runner, and interview questions.
 - Planned, not built: more algorithm patterns, wider interview prep, learning paths and accounts.

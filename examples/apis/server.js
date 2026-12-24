@@ -3,8 +3,8 @@ import express from 'express'
 let nextId = 4
 const stories = new Map([
   [1, { id: 1, title: 'The lost star' }],
-  [2, { id: 2, title: 'The sleepy whale' }],
-  [3, { id: 3, title: 'The paper bird' }],
+  [2, { id: 2, title: 'The boy in the dark cloak' }],
+  [3, { id: 3, title: 'The letter that flew' }],
 ])
 
 const app = express()

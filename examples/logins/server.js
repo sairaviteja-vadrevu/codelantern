@@ -4,8 +4,8 @@ import { hash, matches } from './passwords.js'
 
 // Use a database in a real app. This list is empty again after a restart.
 const users = new Map([
-  ['nilo', { name: 'nilo', role: 'pupil', password: await hash('otters-love-stories') }],
-  ['ilva', { name: 'ilva', role: 'teacher', password: await hash('stars-over-moonwell') }],
+  ['mira', { name: 'mira', role: 'pupil', password: await hash('letters-with-wings') }],
+  ['alder', { name: 'alder', role: 'teacher', password: await hash('stars-over-moonwell') }],
 ])
 const nobody = await hash('nobody has this password')
 

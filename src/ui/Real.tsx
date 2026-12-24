@@ -1,18 +1,13 @@
 import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import type { Story } from '../data/stories'
-import { extras } from '../data/build'
 import { real } from '../data/real'
-import { Link } from './bits'
 import { Draw } from './cast'
-import { Examples } from './Code'
 import { Stage } from './Tale'
 
 /** The same story again, with what really happens beside each picture. */
 export function RealStory({ story }: { story: Story }) {
   const r = real[story.slug]
-  const algo = story.deep?.startsWith('/algo')
-  const extra = !story.deep && extras[story.slug]
   return (
     <div className="real">
       <ul className="real-who" aria-label="Who is who">
@@ -28,12 +23,6 @@ export function RealStory({ story }: { story: Story }) {
       </ol>
       <p className="real-keep"><b>Remember:</b> {r.keep}</p>
       <div className="real-try"><p><b>Try it.</b> {r.tryIt.say}</p>{r.tryIt.code && <Command text={r.tryIt.code} />}</div>
-      {extra && <details className="real-build"><summary>Build it with full code</summary><Examples list={extra.examples} /></details>}
-      <p className="real-more">
-        {algo ? <><Link to={`${story.deep}#solve`} viewTransition>Solve the problems</Link><Link to={`${story.deep}#watch`} viewTransition>Watch the code run</Link></>
-          : story.deep && <><Link to={`${story.deep}#code`} viewTransition>Build it with full code</Link><Link to={story.deep} viewTransition>Play with it</Link></>}
-        <Link to={`/interview?topic=${story.slug}`} viewTransition>Practise the interview</Link>
-      </p>
     </div>
   )
 }

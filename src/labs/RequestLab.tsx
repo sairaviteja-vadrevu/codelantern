@@ -1,95 +1,63 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { animate } from 'motion'
 import { CornerDownLeft } from 'lucide-react'
 import { Machine, Pip } from '../ui/art'
-import { reduced, Seg, sleep, Switch } from '../ui/bits'
+import { reduced, sleep } from '../ui/bits'
+import { Bar, Choose, Go, Say, useRun } from './kit'
 import type { LabProps } from './types'
 
-const TRIP = { near: 10, far: 90, moon: 240 }
-type Dist = keyof typeof TRIP
-const names = ['Find address', 'Say hello', 'Ask', 'Database', 'Send back']
-/** Where Pip walks during each leg, as machine positions 0 to 3 */
-const walks = [[0, 1, 0], [0, 2, 0, 2, 0], [0, 2], [2, 3, 2], [2, 0]]
+/** Where the letter flies on each leg, as positions 0 to 3 */
+const address = [0, 1, 0], hello = [0, 2, 0, 2, 0], ask = [0, 2], work = [2, 3, 2], back = [2, 0]
+const trips: [label: string, legs: number[][], bold: string, text: string][] = [
+  ['Press Enter', [address, hello, ask, work, back], 'There and back.', 'You asked, and a page came home. That was one request.'],
+  ['Find the address', [address], 'DNS says 203.0.113.7.', 'Now the browser knows where to go.'],
+  ['Say hello', [hello], 'Two trips, there and back.', 'And no page has been sent yet. That is why distance hurts.'],
+  ['Ask for the page', [ask, work], 'The server asked the database.', 'Now it has what it needs to build your page.'],
+  ['Bring it home', [back], '200: here you go.', 'The page is on your screen.'],
+]
 
-export default function RequestLab({ step, onDid }: LabProps) {
-  const [dist, setDist] = useState<Dist>('near')
-  const [slow, setSlow] = useState(false)
-  const [leg, setLeg] = useState(-1)
-  const [shown, setShown] = useState(0)
+function Trip({ step, done }: LabProps) {
+  const [label, legs, bold, text] = trips[step]
+  const [at, setAt] = useState<number[]>([])
+  const [over, setOver] = useState(false)
+  const [busy, run] = useRun()
   const pip = useRef<HTMLDivElement>(null)
-  const run = useRef(0)
-
-  const rtt = TRIP[dist]
-  const ms = [20, rtt * 2, rtt / 2 + 10, slow ? 900 : 15, rtt / 2 + 5]
-  const total = ms.reduce((a, b) => a + b)
-
-  const walk = async (i: number, secs: number) => {
-    const el = pip.current
-    if (!el) return
-    const x = walks[i].map((p) => `${p * 100}%`)
-    if (reduced()) { el.style.transform = `translateX(${x.at(-1)})`; return sleep(350) }
-    await animate(el, { x }, { duration: secs, ease: 'linear' })
-  }
-
-  const go = async (only?: number) => {
-    const id = ++run.current
-    if (only === undefined) setShown(0)
-    for (let i = only ?? 0; i <= (only ?? 4); i++) {
-      setLeg(i)
-      if (only === undefined) setShown(i + 1)
-      await walk(i, Math.min(2.4, Math.max(0.6, ms[i] / 260)))
-      if (id !== run.current) return
+  const from = legs[0][0]
+  const go = () => run(async (live) => {
+    setOver(false)
+    for (const leg of legs) {
+      setAt(leg)
+      const x = leg.map((p) => `${p * 100}%`)
+      if (reduced()) { pip.current!.style.transform = `translateX(${x.at(-1)})`; await sleep(300) }
+      else await animate(pip.current!, { x }, { duration: 0.45 * (leg.length - 1) + 0.2, ease: 'linear' })
+      if (!live()) return
     }
-    setLeg(-1)
-    if (only === undefined) {
-      if (dist === 'moon') onDid('far')
-      if (slow && ms[3] === Math.max(...ms)) onDid('slow')
-    }
-  }
-
-  const change = () => { run.current++; setLeg(-1); setShown(0) }
-
-  // Each step of the story shows its own part of the trip
-  useEffect(() => {
-    run.current++
-    setLeg(-1)
-    if (step >= 1 && step <= 4) { setShown(5); void go([0, 1, 3, 4][step - 1]) }
-    return () => { run.current++ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step])
-
-  const on = leg < 0 ? [] : walks[leg]
-  let start = 0
+    setAt([]); setOver(true); done()
+  })
   return (
     <div className="lab">
       <div className="board lane">
-        <div className="walker" ref={pip}><Pip /></div>
+        <div className="walker" ref={pip} style={{ transform: `translateX(${from * 100}%)` }}><Pip mood={over ? 'yay' : 'ok'} /></div>
         {([['user', 'You', 'var(--sky)'], ['book', 'DNS', 'var(--pink)'], ['server', 'Server', 'var(--lilac)'], ['db', 'Database', 'var(--orange)']] as const).map(([k, l, c], i) => (
-          <div key={k} className={`stop ${on.includes(i) ? 'on' : ''}`}><Machine k={k} lamp={c} />{l}</div>
+          <div key={k} className={`stop ${at.includes(i) ? 'on' : ''}`}><Machine k={k} lamp={c} />{l}</div>
         ))}
       </div>
-      <div className="lab-row">
-        <button type="button" className="btn hot" onClick={() => go()}><CornerDownLeft />Press Enter</button>
-        <Seg label="Distance to the server" value={dist} onChange={(d) => { setDist(d); change() }} options={[['near', 'Same city'], ['far', 'Same continent'], ['moon', 'Other side of the world']]} />
-        <Switch on={slow} onChange={(v) => { setSlow(v); change() }}>Slow database</Switch>
-      </div>
-      <div className="falls" aria-live="off">
-        {names.map((n, i) => {
-          const left = (start / total) * 100
-          start += ms[i]
-          const vis = i < shown
-          return (
-            <div key={n} className={`r ${leg === i ? 'on' : ''}`}>
-              <span>{n}</span>
-              <div className="t"><i style={{ left: `${left}%`, width: `${(ms[i] / total) * 100}%`, transform: `scaleX(${vis ? 1 : 0})`, transition: `transform ${vis ? 0.5 : 0}s var(--out)`, background: ms[i] > total * 0.4 ? 'var(--bad)' : undefined }} /></div>
-              <output>{vis ? `${Math.round(ms[i])} ms` : ''}</output>
-            </div>
-          )
-        })}
-      </div>
-      <p className="lab-note" aria-live="polite">
-        {shown < 5 ? 'Press Enter to see where the time goes.' : <><b>{Math.round(total)} ms in total.</b> {slow && dist !== 'near' ? `Two problems at once: 900 ms in the slow query and about ${rtt * 3} ms of travel. Fix the bigger one first.` : slow ? 'The slow query dwarfs everything. Moving the server closer would barely help.' : dist === 'near' ? 'Quick enough to feel instant.' : 'Mostly travel. Every trip back and forth pays for the distance again.'}</>}
-      </p>
+      {over ? <Say mood="good" b={bold}>{text}</Say> : <Say>{busy ? 'On the way…' : 'The letter is ready.'}</Say>}
+      <div className="lab-row"><Go busy={busy} onClick={go}><CornerDownLeft />{label}</Go></div>
     </div>
+  )
+}
+
+const times = [80, 770, 965]
+export default function RequestLab(p: LabProps) {
+  if (p.step < 5) return <Trip {...p} />
+  return (
+    <Choose all done={p.done} start="Each one loads the same page." options={[
+      ['Server nearby', '80 ms.', 'It feels instant.', 'good'],
+      ['Server far away', '770 ms.', 'Nearly all of it is travel. Every trip pays for the distance again.', 'bad'],
+      ['Slow database', '965 ms.', 'Nearly all of it is waiting for one slow question. Moving the server would not help.', 'bad'],
+    ]}>
+      {(_, tried) => <div className="meters wide">{['Nearby', 'Far away', 'Slow database'].map((n, i) => <Bar key={n} name={n} v={tried.includes(i) ? times[i] / 965 : 0} bad={i > 0} show={tried.includes(i) ? `${times[i]} ms` : '?'} />)}</div>}
+    </Choose>
   )
 }

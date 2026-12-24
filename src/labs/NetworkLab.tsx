@@ -1,105 +1,78 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Send, X } from 'lucide-react'
 import { Machine, Pip } from '../ui/art'
-import { reduced, Seg, sleep, Slide } from '../ui/bits'
+import { reduced, sleep } from '../ui/bits'
+import { Go, Say, useRun, type Mood } from './kit'
 import type { LabProps } from './types'
 
-const parts = [
-  ['203.0.113', 'The network. Routers read this part to find the right neighbourhood.'],
-  ['.7', 'The machine. This is house number 7 on that network.'],
-  [':443', 'The port. Which door to knock on once you have arrived.'],
-] as const
-const doors = [
-  [22, 'SSH', 'Remote login. You will walk through this one in hop 5.'],
-  [80, 'HTTP', 'Plain web pages. Today it mostly sends you to 443.'],
-  [443, 'HTTPS', 'Encrypted web pages. Nearly everything you browse.'],
-  [5432, 'Postgres', 'A database. On a careful server, only its own app can knock here.'],
-] as const
-
-const TEXT = 'MEET ME AT NOON!'
-const bits = TEXT.match(/.{1,2}/g)!
-type Pk = { key: number; i: number; lost: boolean; again: boolean }
-
-export default function NetworkLab({ step, onDid }: LabProps) {
-  const [part, setPart] = useState(0)
-  const [door, setDoor] = useState<number | null>(null)
-  const [mode, setMode] = useState<'tcp' | 'udp'>('tcp')
-  const [loss, setLoss] = useState(20)
-  const [air, setAir] = useState<Pk[]>([])
-  const [got, setGot] = useState<('in' | 'lost' | null)[]>(bits.map(() => null))
-  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle')
-  const [resent, setResent] = useState(0)
-  const run = useRef(0)
-  const key = useRef(0)
-
-  const reset = () => { run.current++; setAir([]); setGot(bits.map(() => null)); setState('idle'); setResent(0) }
-  useEffect(() => { if (step === 5) { setMode('udp'); setLoss((l) => Math.max(l, 30)) } else if (step === 4) setMode('tcp'); reset() }, [step])
-  useEffect(() => () => { run.current++ }, [])
-
-  const send = async () => {
-    if (state === 'busy') return
-    reset()
-    const id = run.current
-    setState('busy')
-    let todo = bits.map((_, i) => i)
-    let extra = 0
-    const result: ('in' | 'lost' | null)[] = bits.map(() => null)
-    for (let round = 0; todo.length; round++) {
-      const missed: number[] = []
-      for (const i of todo) {
-        // After several rounds let everything through, so a lesson always ends
-        const lost = round < 5 && Math.random() * 100 < loss
-        const pk = { key: ++key.current, i, lost, again: round > 0 }
-        if (lost) missed.push(i)
-        setAir((a) => [...a, pk])
-        void sleep(1100).then(() => {
-          if (id !== run.current) return
-          setAir((a) => a.filter((p) => p.key !== pk.key))
-          if (!lost || mode === 'udp') { result[i] = lost ? 'lost' : 'in'; setGot([...result]) }
-        })
-        await sleep(150)
-        if (id !== run.current) return
-      }
-      await sleep(1150)
-      if (id !== run.current) return
-      if (mode === 'udp') break
-      todo = missed
-      extra += missed.length
-      setResent(extra)
-    }
-    setState('done')
-    if (mode === 'udp' && result.includes('lost')) onDid('udp-gap')
-    if (mode === 'tcp' && loss >= 30) onDid('tcp-ok')
-  }
-
-  if (step === 0) return (
+function Address({ done }: { done: () => void }) {
+  const [tried, setTried] = useState<number[]>([])
+  const parts = [['203.0.113', 'The street.', 'Routers read this part to find the right network.'], ['.7', 'The house.', 'This is machine number 7 on that network.']]
+  const now = parts[tried.at(-1) ?? -1]
+  const press = (i: number) => { setTried([...tried.filter((x) => x !== i), i]); if (tried.some((x) => x !== i)) done() }
+  return (
     <div className="lab">
-      <div className="board" style={{ padding: '44px 12px' }}>
-        <div className="addr">{parts.map(([t], i) => <button key={t} type="button" aria-pressed={i === part} onClick={() => setPart(i)}>{t}</button>)}</div>
-      </div>
-      <p className="verdict" aria-live="polite"><Pip fill="var(--sky)" /><span>{parts[part][1]}</span></p>
-      <p className="lab-note">Press each part of the address to see what it does. Where the network ends and the machine begins can vary; this is the most common split.</p>
+      <div className="board" style={{ padding: '44px 12px' }}><div className="addr">{parts.map(([t], i) => <button key={t} type="button" aria-pressed={now === parts[i]} onClick={() => press(i)}>{t}</button>)}</div></div>
+      <Say b={now?.[1]}>{now ? now[2] : 'One address, two parts.'}</Say>
     </div>
   )
+}
 
-  if (step === 1) {
-    const d = doors.find((x) => x[0] === door)
-    return (
-      <div className="lab">
-        <div className="board doors">
-          {doors.map(([n, l]) => (
-            <button key={n} type="button" className="door" aria-pressed={door === n} onClick={() => { setDoor(n); if (n === 22) onDid('ssh-door') }}>
-              <span className="f"><Pip fill="var(--yellow)" mood="yay" /><i>{n}</i></span>{l}
-            </button>
-          ))}
-        </div>
-        <p className="verdict" aria-live="polite"><Pip /><span>{d ? <><b>Port {d[0]}.</b> {d[2]}</> : 'Pick a door on 203.0.113.7 and knock.'}</span></p>
+const doors: [number, string, string, string, Mood][] = [
+  [22, 'Remote login', 'That is SSH.', 'It is for people who look after the server. Try another door.', ''],
+  [443, 'Websites', 'Welcome!', 'Port 443 answers with web pages, safely encrypted.', 'good'],
+  [5432, 'Database', 'Not for you.', 'Only the server’s own app may knock here. Try another door.', 'bad'],
+]
+function Doors({ done }: { done: () => void }) {
+  const [open, setOpen] = useState(-1)
+  const d = doors[open]
+  return (
+    <div className="lab">
+      <div className="board doors">
+        {doors.map(([n, l], i) => <button key={n} type="button" className="door" aria-pressed={open === i} onClick={() => { setOpen(i); if (n === 443) done() }}><span className="f"><Pip fill="var(--yellow)" mood="yay" /><i>{n}</i></span>{l}</button>)}
       </div>
-    )
-  }
+      <Say mood={d?.[4]} b={d?.[2]}>{d ? d[3] : 'One computer, three doors.'}</Say>
+    </div>
+  )
+}
 
-  const lostCount = got.filter((g) => g === 'lost').length
+const bits = 'MEET ME AT NOON!'.match(/.{1,2}/g)!
+type Pk = { key: number; i: number; lost: boolean; again: boolean }
+const sends: Record<number, { count: number; lose: number[]; retry: boolean; start: string; b: string; end: string; mood: Mood }> = {
+  2: { count: 8, lose: [], retry: false, start: 'One message, cut into eight packets.', b: 'All eight arrived.', end: 'The server puts them back in order.', mood: 'good' },
+  3: { count: 1, lose: [], retry: false, start: 'A, B and C are routers.', b: 'Three hops.', end: 'Each router only chose the next stop. None of them knew the whole way.', mood: 'good' },
+  4: { count: 8, lose: [2, 5], retry: true, start: 'Two of these will get lost.', b: 'Everything arrived.', end: 'Two got lost, so TCP sent them again. Those were the pink ones.', mood: 'good' },
+  5: { count: 8, lose: [2, 5], retry: false, start: 'Two of these will get lost.', b: 'Two holes, and UDP moved on.', end: 'No waiting, no second try. For a video call, that is fine.', mood: 'bad' },
+}
+function Wire({ step, done }: LabProps) {
+  const s = sends[step]
+  const [air, setAir] = useState<Pk[]>([])
+  const [got, setGot] = useState<('in' | 'lost' | null)[]>([])
+  const [over, setOver] = useState(false)
+  const [busy, run] = useRun()
+  const key = useRef(0)
+  const go = () => run(async (live) => {
+    setOver(false); setGot([]); setAir([])
+    const result: ('in' | 'lost' | null)[] = bits.map(() => null)
+    for (let round = 0, todo = bits.slice(0, s.count).map((_, i) => i); todo.length; round++) {
+      for (const i of todo) {
+        const pk = { key: ++key.current, i, lost: !round && s.lose.includes(i), again: round > 0 }
+        setAir((a) => [...a, pk])
+        void sleep(1100).then(() => {
+          if (!live()) return
+          setAir((a) => a.filter((p) => p.key !== pk.key))
+          if (!pk.lost || !s.retry) { result[i] = pk.lost ? 'lost' : 'in'; setGot([...result]) }
+        })
+        await sleep(150)
+        if (!live()) return
+      }
+      await sleep(1150)
+      if (!live()) return
+      todo = !round && s.retry ? s.lose : []
+    }
+    setOver(true); done()
+  })
   return (
     <div className="lab">
       <div className="board wire">
@@ -120,24 +93,15 @@ export default function NetworkLab({ step, onDid }: LabProps) {
         </div>
         <Machine k="server" />
       </div>
-      <div>
-        <p className="cap" style={{ marginBottom: 6 }}>What the server has received</p>
-        <div className="slots" role="img" aria-label={got.map((g, i) => (g === 'in' ? bits[i] : g === 'lost' ? '(missing)' : '')).join('') || 'Nothing yet'}>
-          {bits.map((b, i) => <span key={i} className={got[i] ?? ''}>{got[i] === 'in' ? b : got[i] === 'lost' ? <X strokeWidth={4} /> : ''}</span>)}
-        </div>
-      </div>
-      <div className="lab-row">
-        <button type="button" className="btn hot" onClick={send} aria-disabled={state === 'busy' || undefined}><Send />{state === 'busy' ? 'Sending' : 'Send the message'}</button>
-        <Seg label="Protocol" value={mode} onChange={(m) => { setMode(m); reset() }} options={[['tcp', 'TCP'], ['udp', 'UDP']]} />
-      </div>
-      <Slide label="Packets lost on the way" min={0} max={60} step={5} value={loss} show={`${loss}%`} onChange={(n) => { setLoss(n); reset() }} />
-      <p className="lab-note" aria-live="polite">
-        {state === 'done'
-          ? mode === 'tcp'
-            ? <><b>All of it arrived.</b> {resent ? `${resent} lost ${resent === 1 ? 'packet was' : 'packets were'} sent again. Those are the pink ones.` : 'Nothing was lost this time. Turn the loss up.'}</>
-            : <><b>{lostCount ? `${lostCount} ${lostCount === 1 ? 'piece' : 'pieces'} missing, and UDP moved on.` : 'You got lucky: nothing was lost.'}</b> {lostCount ? 'No waiting, no second try.' : 'Send again, or turn the loss up.'}</>
-          : 'Eight packets, two letters each, through routers A, B and C.'}
-      </p>
+      {s.count > 1 && <div className="slots" role="img" aria-label={`The server has: ${got.map((g, i) => (g === 'in' ? bits[i] : g === 'lost' ? '(missing)' : '')).join('') || 'nothing yet'}`}>
+        {bits.map((b, i) => <span key={i} className={got[i] ?? ''}>{got[i] === 'in' ? b : got[i] === 'lost' ? <X strokeWidth={4} /> : ''}</span>)}
+      </div>}
+      <Say mood={over ? s.mood : ''} b={over ? s.b : undefined}>{over ? s.end : busy ? 'On the way…' : s.start}</Say>
+      <div className="lab-row"><Go busy={busy} onClick={go}><Send />{s.count > 1 ? 'Send the message' : 'Send one packet'}</Go></div>
     </div>
   )
+}
+
+export default function NetworkLab(p: LabProps) {
+  return p.step === 0 ? <Address done={p.done} /> : p.step === 1 ? <Doors done={p.done} /> : <Wire {...p} />
 }

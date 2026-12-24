@@ -1,26 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
-import { ArrowLeft, Volume2, VolumeX } from 'lucide-react'
-import { bookTwo, stories, type Art, type Scene, type Story, type Thing } from '../data/stories'
-import { real } from '../data/real'
+import { ArrowLeft, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { stories, type Art, type Scene, type Story, type Thing } from '../data/stories'
 import { markDid, useProgress } from '../store'
 import { Link } from './bits'
 import { Backdrop, Draw, tall, Waves } from './cast'
-import { RealStory } from './Real'
 import './tale.css'
 
 /** One painted page. Things keep their id between pages, so they travel to their new place. */
 export function Stage({ scene, before, onTap }: { scene: Scene; before?: Scene; onTap?: (id: string) => void }) {
   const go = [scene.tap].flat()
   const time = scene.time ?? 'night'
-  const back = ['frame', 'splash', 'tower', 'door', 'boat', 'isle', 'tree', 'rail', 'fork', 'castle', 'hatch']
+  const back = ['frame', 'splash', 'tower', 'door', 'tree', 'rail', 'fork', 'castle', 'hatch', 'house', 'scales']
   return (
     <div className="tale-stage">
-      <div className="tale-place" key={`${scene.place}/${time}`}><Backdrop place={scene.place} time={time} /></div>
+      <div className={`tale-place ${scene.dark ? 'dark' : ''}`} key={`${scene.place}/${time}`}><Backdrop place={scene.place} time={time} /></div>
       {scene.things.map((t) => {
         const was = before?.things.find((b) => b.id === t.id)
         const hot = go.includes(t.id)
-        const cls = `tale-body ${was && was.x !== t.x ? 'walk' : ''} ${hot && onTap ? 'glow' : ''} ${t.art === 'kiki' || t.art === 'wanda' || t.art === 'dot' ? 'float' : ''}`
+        const cls = `tale-body ${was && was.x !== t.x ? 'walk' : ''} ${hot && onTap ? 'glow' : ''} ${t.art === 'letter' ? 'float' : ''}`
         return (
           <div key={t.id} className={`tale-thing ${t.off && !(hot && onTap) ? 'off' : ''}`} style={{ '--x': t.x, '--y': t.y ?? 0, '--s': t.s, zIndex: back.includes(t.art) ? 0 : hot ? 3 : 1 } as React.CSSProperties}>
             {onTap && (hot || scene.oops?.[t.id])
@@ -29,7 +26,7 @@ export function Stage({ scene, before, onTap }: { scene: Scene; before?: Scene; 
           </div>
         )
       })}
-      {scene.place === 'sea' && <Waves time={time} />}
+      {scene.place === 'lake' && <Waves time={time} />}
       {onTap && scene.talk && <Bubble who={scene.things.find((t) => t.id === scene.talk![0])!} words={scene.talk[1]} />}
     </div>
   )
@@ -46,23 +43,22 @@ function Body({ t }: { t: Thing }) {
 function Bubble({ who, words }: { who: Thing; words: string }) {
   const height = who.s * tall(who.art) + (who.has ? who.s * 0.45 : 0)
   const top = (who.y ?? 0) + 7 + height
-  const beside = top > 38
+  const beside = top > 40
   const right = who.x < 50
   return beside
     ? <p className={`tale-talk beside ${right ? 'right' : 'left'}`} style={{ '--at': right ? who.x + who.s / 2 + 2 : 100 - who.x + who.s / 2 + 2, '--up': top - height * 0.45 } as React.CSSProperties}>{words}</p>
     : <p className="tale-talk" style={{ '--at': Math.min(74, Math.max(26, who.x)), '--tail': who.x - Math.min(74, Math.max(26, who.x)), '--up': top + 2 } as React.CSSProperties}>{words}</p>
 }
 
-const names: Partial<Record<Art, string>> = { nilo: 'Nilo the otter', moss: 'Moss the tortoise', fern: 'Fern the tortoise', sage: 'Sage the tortoise', kiki: 'Kiki the paper bird', rook: 'Rook the raven', wanda: 'Wanda the whale', clip: 'Clip the crab', sol: 'Sol the seal', pua: 'Pua the puffin', quill: 'Pen', chest: 'Box', long: 'The long story', tower: 'Lighthouse', bramble: 'Bramble the hedgehog', pico: 'Pico the mouse', ilva: 'Professor Ilva the heron', dot: 'Dot the moth', grum: 'Grum the stone toad', castle: 'Moonwell school', tome: 'Book', snap: 'Picture', card: 'Spell', cloak: 'Cloak for' }
+const names: Partial<Record<Art, string>> = { mira: 'Mira', tobin: 'Tobin', juno: 'Juno', rafe: 'The boy in the dark cloak', alder: 'Professor Alder', hazel: 'Professor Hazel', linden: 'Professor Linden', orla: 'Orla the map keeper', button: 'Mr Button', grim: 'Sir Grim, a suit of armour', guest1: 'A visitor', guest2: 'A visitor', quill: 'Pen', chest: 'Box', long: 'The big book', tower: 'Star Tower', castle: 'Moonwell school', tome: 'Book', snap: 'Picture', card: 'Spell', cloak: 'Cloak for', gem: 'Crystal', strip: 'Part' }
 const name = (t: Thing) => `${names[t.art] ?? t.art[0].toUpperCase() + t.art.slice(1)}${t.t ? ` ${t.t}` : t.hasT ? ` ${t.hasT}` : ''}${t.art === 'page' && !t.t ? `, number ${+t.id[1] + 1} in the row` : ''}`
 
 /** How each voice sounds when read aloud: pitch, 1 is the storyteller. */
-const pitch: Partial<Record<Art, number>> = { nilo: 1.5, kiki: 1.7, pua: 1.6, moss: 0.75, wanda: 0.5, rook: 0.65, clip: 1.3, sol: 0.9, fern: 0.9, dot: 1.7, bramble: 1.4, pico: 1.8, ilva: 1.1, grum: 0.4 }
+const pitch: Partial<Record<Art, number>> = { mira: 1.45, tobin: 1.25, juno: 1.6, rafe: 1.05, alder: 0.85, hazel: 1.2, orla: 0.75, button: 0.7, grim: 0.4 }
 
 /** Reads one chapter: a picture, a line or two, and one thing to tap. */
-export function Tale({ story, title: Title = 'h1' }: { story: Story; title?: 'h1' | 'h2' }) {
-  const skip = useLocation().hash === '#real'
-  const [i, setI] = useState(skip ? story.scenes.length : 0)
+export function Tale({ story }: { story: Story }) {
+  const [i, setI] = useState(0)
   const [prev, setPrev] = useState<number>()
   const [hint, setHint] = useState<{ text?: string; n: number }>({ n: 0 })
   const [voice, setVoice] = useState(false)
@@ -83,12 +79,11 @@ export function Tale({ story, title: Title = 'h1' }: { story: Story; title?: 'h1
   // Keep the keyboard on the thing to press next.
   useEffect(() => {
     if (moved.current) box.current?.querySelector<HTMLElement>(end ? '.tale-then' : '[data-go]')?.focus({ preventScroll: true })
-    if (moved.current && end) box.current?.scrollIntoView({ block: 'start' })
   }, [i, end])
   useEffect(() => {
     if (!voice) return
     const who = scene.talk && scene.things.find((t) => t.id === scene.talk![0])
-    const lines: [string, number][] = end ? [['The same story, for real.', 1], [real[story.slug].keep, 1]]
+    const lines: [string, number][] = end ? [[story.then, 1]]
       : hint.text ? [[hint.text, 1]]
       : [[scene.say, 1], ...(who ? [[scene.talk![1], pitch[who.art] ?? 1] as [string, number]] : []), [scene.do, 1]]
     for (const [text, p] of lines) {
@@ -104,7 +99,7 @@ export function Tale({ story, title: Title = 'h1' }: { story: Story; title?: 'h1
   return (
     <section className={`tale paint c-${story.color}`} ref={box} aria-label={`Chapter ${n + 1}: ${story.title}`}>
       <div className="tale-top">
-        <div><p className="tale-ch">Chapter {n + 1}: {story.topic}</p><Title className="tale-title">{story.title}</Title><p className="tale-q">{story.ask}</p></div>
+        <div><p className="tale-ch">Chapter {n + 1}</p><h2 className="tale-title">{story.title}</h2></div>
         <div className="tale-tools">
           {i > 0 && <button type="button" aria-label="Go back one page" onClick={() => go(i - 1)}><ArrowLeft /></button>}
           {'speechSynthesis' in window && <button type="button" aria-pressed={voice} aria-label="Read it to me" title="Read it to me" onClick={() => setVoice(!voice)}>{voice ? <Volume2 /> : <VolumeX />}</button>}
@@ -112,11 +107,13 @@ export function Tale({ story, title: Title = 'h1' }: { story: Story; title?: 'h1
       </div>
       {end ? (
         <div className="tale-end">
-          <h2 className="tale-then" tabIndex={-1}>The same story, for real</h2>
-          <RealStory story={story} />
+          <p className="tale-then" tabIndex={-1}>{story.then}</p>
           <div className="tale-next">
-            <p>{story.then}</p>
-            <Link to={`/story/${next.slug}`} viewTransition className={`tale-card c-${next.color}`}><Cover story={next} /><span>{last ? 'Read it again from the start' : `Next: ${next.topic}`}<small>{next.ask}</small></span></Link>
+            <div className="tale-choose">
+              <a className="btn hot big" href="#real">Now see it for real</a>
+              <button type="button" className="btn big" onClick={() => go(0)}><RotateCcw />Read it again</button>
+            </div>
+            {!last && <Link to={`/story/${next.slug}`} viewTransition className={`tale-card c-${next.color}`}><Cover story={next} /><span>Next: {next.title}<small>{next.topic}</small></span></Link>}
           </div>
         </div>
       ) : <>
@@ -126,7 +123,6 @@ export function Tale({ story, title: Title = 'h1' }: { story: Story; title?: 'h1
           <p className="tale-do"><strong>{scene.do}</strong></p>
         </div>
         <div className="tale-dots" role="img" aria-label={`Page ${i + 1} of ${story.scenes.length}`}>{story.scenes.map((_, k) => <i key={k} className={k <= i ? 'full' : ''} />)}</div>
-        <button type="button" className="tale-skip" onClick={() => go(story.scenes.length)}>Skip to the real thing</button>
       </>}
     </section>
   )
@@ -134,16 +130,16 @@ export function Tale({ story, title: Title = 'h1' }: { story: Story; title?: 'h1
 
 export const Cover = ({ story }: { story: Story }) => <span className="tale-cover" aria-hidden><Stage scene={story.scenes[story.cover]} /></span>
 
-/** The chapters of one book, as pictures. */
-export function Shelf({ book }: { book: 1 | 2 }) {
+/** Some topics, as pictures. */
+export function Shelf({ slugs }: { slugs: string[] }) {
   const p = useProgress()
   return (
     <ol className="tale-shelf">
-      {stories.map((s, i) => (i < bookTwo) === (book === 1) && (
+      {stories.map((s, i) => slugs.includes(s.slug) && (
         <li key={s.slug}><Link to={`/story/${s.slug}`} viewTransition className={`tale-card paint c-${s.color}`}>
           <Cover story={s} />
           <span>{i + 1}. {s.topic}<small>{s.ask}</small></span>
-          {p.did.includes(`story/${s.slug}`) && <><span className="tale-star"><Draw art="shell" /></span><span className="sr">Finished</span></>}
+          {p.did.includes(`story/${s.slug}`) && <><span className="tale-star"><Draw art="spark" /></span><span className="sr">Finished</span></>}
         </Link></li>
       ))}
     </ol>

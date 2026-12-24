@@ -1,7 +1,7 @@
 # Design
 
 ## World
-Friendly blocks: a softer neubrutalism the owner chose from three mockups. Pages are made of rounded, flat-coloured tiles with thin ink outlines. The front of the site is a picture book. The cast keeps the same job everywhere: Nilo the otter is you, Kiki the paper bird is the message, Moss the tortoise is the server, Wanda the whale is DNS, Clip the crab is the web server or load balancer, Rook the raven is the attacker, Sol the seal and Pua the puffin are other visitors, Fern and Sage are extra servers. The time of day moves with the tale: dusk, night, and dawn at the end. Drawings live in `src/ui/cast.tsx`, stories in `src/data/stories.ts`.
+Friendly blocks: a softer neubrutalism the owner chose from three mockups. Pages are made of rounded, flat-coloured tiles with thin ink outlines. The lessons are a picture story about people at Moonwell, a school of magic. Each person keeps the same job everywhere: Mira is you, the letter with wings is the message, Professor Alder is the server, Hazel and Linden are extra servers, Orla the map keeper is DNS, Mr Button the doorkeeper is the web server or load balancer, Sir Grim the suit of armour checks logins, Rafe in the dark cloak is the attacker (and a friend at the end), Tobin and Juno are other users. No animal characters. The time of day moves with the tale: dusk, night, and dawn at the end. Drawings live in `src/ui/cast.tsx`, stories in `src/data/stories.ts`.
 
 ## Colour
 Flat fills, never gradients. Text on any coloured fill is always `--ink`.

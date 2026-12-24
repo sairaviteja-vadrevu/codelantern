@@ -202,14 +202,13 @@ a.tile:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink
 /* A sheet laid on a painted band is still a night sheet */
 [data-theme='night'] .sheet { --text: #efeaf8; --line: #efeaf8; --sheet: #241d30; --sunk: #1c1626 }
 .story { position: sticky; top: 84px; display: flex; flex-direction: column }
-.step { padding: clamp(18px, 2.2vw, 30px); min-height: 380px }
+.step { padding: clamp(18px, 2.2vw, 30px) }
 .step h2 { font-size: clamp(1.6rem, 2.3vw, 2.2rem); margin-bottom: 14px; }
 .step h2:focus { outline: none }
 .step p + p { margin-top: 0.85em }
 .like { margin-top: 20px !important; padding: 14px 18px; border-radius: var(--r2); background: var(--hop); color: var(--ink); line-height: 1.5 }
 .like b { font-weight: 650 }
 .steer { display: flex; gap: 12px; padding: 0 clamp(18px, 2.2vw, 30px) clamp(18px, 2.2vw, 28px) }
-.steer .hot { flex: 1; justify-content: space-between }
 
 .stage { min-width: 0 }
 .lab { padding: clamp(14px, 1.8vw, 26px); display: grid; gap: 18px }
@@ -217,13 +216,17 @@ a.tile:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink
 .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px 24px }
 .lab-note { font-size: 1rem; line-height: 1.5; min-height: 3em }
 .lab-note b { font: 720 1rem var(--head) }
-.goals { border-top: var(--bw) solid var(--line); background: var(--sheet) }
-.goals h3 { padding: 16px clamp(14px, 1.8vw, 26px) 0; font-size: 1.15rem }
-.goals ul { padding: 10px clamp(14px, 1.8vw, 26px) 18px; display: grid; gap: 8px }
-.goals li { display: flex; gap: 12px; align-items: flex-start; font: 500 1rem/1.4 var(--sans) }
+.your-turn { display: flex; gap: 14px; align-items: center; padding: 18px clamp(14px, 1.8vw, 26px); background: var(--hop); color: var(--ink); --line: var(--ink); border-bottom: var(--bw) solid var(--line); font: 700 clamp(1.25rem, 1.8vw, 1.5rem)/1.25 var(--head) }
+.your-turn .box { background: #fff }
+.your-turn .box:has(svg) { background: var(--court) }
+.stage .steer { padding-inline: clamp(14px, 1.8vw, 26px); padding-top: 18px; border-top: var(--bw) solid var(--line) }
+.stage .steer .btn:not(.icon) { flex: 1; justify-content: space-between }
+/* The step is done, so the machine steps back and “Next step” takes over */
+.stage.over .lab .btn.hot { background: var(--sheet); color: var(--text) }
+.picks { display: flex; flex-wrap: wrap; gap: 10px }
+.picks .btn[aria-pressed='true'] { background: var(--hop); color: var(--ink) }
 .box { flex: none; width: 24px; height: 24px; border: var(--bw) solid var(--line); display: grid; place-items: center; border-radius: 7px }
 .box svg { width: 16px; height: 16px; stroke-width: 5; color: var(--ink) }
-li.did .box { background: var(--court); border-color: var(--line) }
 
 .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 0 clamp(24px, 4vw, 64px) }
 .terms > div { padding: 18px 0 20px; border-top: var(--bw) solid var(--line) }

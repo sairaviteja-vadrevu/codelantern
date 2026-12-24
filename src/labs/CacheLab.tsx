@@ -1,86 +1,63 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { AlarmClock, BookOpen, Coffee, Lamp, Shirt, type LucideIcon } from 'lucide-react'
-import { Pip } from '../ui/art'
-import { Switch } from '../ui/bits'
+import { BookOpen, Coffee, Lamp, Shirt, type LucideIcon } from 'lucide-react'
+import { Machine } from '../ui/art'
+import { Bar, Beats, Choose, Go, One, Row, Say } from './kit'
 import type { LabProps } from './types'
 
-const items: [string, LucideIcon, number][] = [['Mug', Coffee, 12], ['Lamp', Lamp, 30], ['Shirt', Shirt, 18], ['Book', BookOpen, 9], ['Clock', AlarmClock, 24]]
-type Copy = { id: string; price: number; at: number }
-const LIFE = 8000
+const icons: Record<string, LucideIcon> = { Mug: Coffee, Lamp, Shirt, Book: BookOpen }
+function Shelf({ items, price = 12, old }: { items: string[]; price?: number; old?: boolean }) {
+  return (
+    <div className="board shelf">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {items.map((id) => {
+          const Icon = icons[id]
+          return <motion.div key={id} layout className="ware" initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 90, opacity: 0, rotate: 14 }} transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}><Icon strokeWidth={2.4} />{id}{id === 'Mug' && items.length === 1 && <span className={`cap ${old ? 'old' : ''}`}>Price {price}</span>}</motion.div>
+        })}
+        {Array.from({ length: 3 - items.length }, (_, i) => <div key={`h${i}`} className="hole">Free</div>)}
+      </AnimatePresence>
+    </div>
+  )
+}
 
-export default function CacheLab({ step, onDid }: LabProps) {
-  const [prices, setPrices] = useState<Record<string, number>>(Object.fromEntries(items.map(([n, , p]) => [n, p])))
-  const [shelf, setShelf] = useState<Copy[]>([])
-  const [ttl, setTtl] = useState(false)
-  const [purge, setPurge] = useState(false)
-  const [n, setN] = useState({ hit: 0, all: 0, ms: 0 })
-  const [msg, setMsg] = useState<[string, string, 'good' | 'bad' | '']>(['The shelf is empty.', 'Order something.', ''])
-  const latest = useRef('Mug')
-
-  useEffect(() => {
-    if (!ttl) return
-    const t = setInterval(() => setShelf((s) => (s.some((c) => Date.now() - c.at > LIFE) ? s.filter((c) => Date.now() - c.at <= LIFE) : s)), 300)
-    return () => clearInterval(t)
-  }, [ttl])
-
-  const order = (id: string) => {
-    latest.current = id
-    const copy = shelf.find((c) => c.id === id)
-    if (copy) {
-      setShelf([copy, ...shelf.filter((c) => c.id !== id)])
-      setN((x) => ({ hit: x.hit + 1, all: x.all + 1, ms: 1 }))
-      onDid('hit')
-      if (copy.price !== prices[id]) { onDid('stale'); setMsg(['Quick, and wrong.', `The shelf says ${copy.price}. The real price is ${prices[id]}.`, 'bad']) }
-      else setMsg(['Hit.', `${id} was on the shelf. 1 ms.`, 'good'])
-      return
-    }
-    const out = shelf.length === 3 ? shelf[2].id : null
-    setShelf([{ id, price: prices[id], at: Date.now() }, ...shelf.slice(0, 2)])
-    setN((x) => ({ hit: x.hit, all: x.all + 1, ms: 80 }))
-    if (out) onDid('evict')
-    setMsg(['Miss.', `Fetched ${id.toLowerCase()} from the database: 80 ms.${out ? ` ${out} had waited longest, so it made room.` : ' A copy stays on the shelf.'}`, ''])
-  }
-  const raise = () => {
-    const id = shelf[0]?.id ?? latest.current
-    setPrices((p) => ({ ...p, [id]: p[id] + 5 }))
-    if (purge) setShelf((s) => s.filter((c) => c.id !== id))
-    setMsg([`${id} now costs ${prices[id] + 5}.`, purge ? 'Its old copy was cleared, so the next order fetches the new price.' : 'The database knows. Does the shelf? Order it again.', ''])
-  }
-
+function Again({ done }: { done: () => void }) {
+  const [n, setN] = useState(0)
   return (
     <div className="lab">
-      <div>
-        <p className="cap" style={{ marginBottom: 6 }}>{step === 4 ? 'The branch near your visitor. Room for three.' : 'The cache. Most recently used on the left, room for three.'}</p>
-        <div className="board shelf">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {shelf.map((c) => {
-              const Icon = items.find((i) => i[0] === c.id)![1]
-              return (
-                <motion.div key={c.id} layout className="ware" initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 90, opacity: 0, rotate: 14 }} transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}>
-                  <Icon strokeWidth={2.4} />{c.id}<span className={`cap ${c.price !== prices[c.id] ? 'old' : ''}`}>{c.price !== prices[c.id] ? `Says ${c.price}, is ${prices[c.id]}` : `Price ${c.price}`}</span>
-                </motion.div>
-              )
-            })}
-            {Array.from({ length: 3 - shelf.length }, (_, i) => <div key={`h${i}`} className="hole">Free</div>)}
-          </AnimatePresence>
-        </div>
-      </div>
-      <div>
-        <p className="cap" style={{ marginBottom: 6 }}>Order something</p>
-        <div className="order">{items.map(([id, Icon]) => <button key={id} type="button" onClick={() => order(id)}><Icon strokeWidth={2.4} aria-hidden />{id}</button>)}</div>
-      </div>
-      <div className="nums">
-        <div><span className="cap">Last order</span><div className="big">{n.all ? `${n.ms} ms` : '0 ms'}</div></div>
-        <div><span className="cap">Hit rate</span><div className="big">{n.all ? Math.round((n.hit / n.all) * 100) : 0}%</div></div>
-        <div><span className="cap">Database trips</span><div className="big">{n.all - n.hit}</div></div>
-      </div>
-      <p className={`verdict ${msg[2]}`} aria-live="polite"><Pip mood={msg[2] === 'bad' ? 'sad' : msg[2] === 'good' ? 'yay' : 'ok'} /><span><b>{msg[0]}</b> {msg[1]}</span></p>
-      <div className="lab-row">
-        <button type="button" className="btn" onClick={raise}>Raise a price</button>
-        <Switch on={ttl} onChange={(v) => { setTtl(v); setShelf((s) => s.map((c) => ({ ...c, at: Date.now() }))) }}>Expire after 8 seconds</Switch>
-        <Switch on={purge} onChange={setPurge}>Clear a copy when its price changes</Switch>
-      </div>
+      <Row><One pic={<Coffee size={52} />} name="Mug" note="Same question every time" /><One pic={<Machine k="db" lamp="var(--orange)" />} name="Database" note={`Asked ${n} ${n === 1 ? 'time' : 'times'}`} bad={n > 2} /></Row>
+      <Say mood={n > 2 ? 'bad' : ''} b={n ? '80 ms.' : undefined}>{n > 2 ? 'The same work again, for the same answer. What a waste!' : n ? 'The database found the mug.' : 'Nothing remembers the answer yet.'}</Say>
+      <div className="lab-row"><Go onClick={() => { setN(n + 1); if (n === 2) done() }}>Ask for the mug</Go></div>
     </div>
+  )
+}
+
+export default function CacheLab({ step, done }: LabProps) {
+  if (step === 0) return <Again done={done} />
+  if (step === 1) return (
+    <Beats done={done} start="The shelf is empty." beats={[
+      ['Ask for the mug', 'Miss: 80 ms.', 'It came from the database. A copy stays on the shelf.'],
+      ['Ask for it again', 'Hit: 1 ms.', 'It was right here.', 'good'],
+    ]}>{(n) => <Shelf items={n ? ['Mug'] : []} />}</Beats>
+  )
+  if (step === 2) return (
+    <Beats done={done} start="The shelf is full. Nobody has asked for the mug in a long time." beats={[['Ask for a book', 'The mug fell off.', 'It had waited the longest, so it made room.', 'good']]}>
+      {(n) => <Shelf items={n ? ['Book', 'Shirt', 'Lamp'] : ['Shirt', 'Lamp', 'Mug']} />}
+    </Beats>
+  )
+  if (step === 3) return (
+    <Beats done={done} start="The mug costs 12, and the shelf says so too." beats={[
+      ['Raise the price to 17', 'The database knows.', 'Does the shelf?'],
+      ['Ask for the mug', 'Quick, and wrong.', 'The shelf still says 12.', 'bad'],
+      ['Throw the old copy away', 'The shelf is empty.', 'So the next question must go to the database.'],
+      ['Ask for the mug again', '17. Correct.', 'And the new copy is on the shelf.', 'good'],
+    ]}>{(n) => <Shelf items={n === 3 ? [] : ['Mug']} price={n === 4 ? 17 : 12} old={n === 1 || n === 2} />}</Beats>
+  )
+  return (
+    <Choose all done={done} start="A visitor in Sydney wants a picture. Your server is in Paris." options={[
+      ['Get it from Paris', 'About 280 ms.', 'It has to come from the other side of the world.', 'bad'],
+      ['Get it from a shelf in Sydney', 'About 10 ms.', 'The CDN had a copy around the corner. Paris did not have to do anything.', 'good'],
+    ]}>
+      {(_, tried) => <div className="meters">{[['Paris', 280], ['Sydney', 10]].map(([n, v], i) => <Bar key={n} name={`${n}`} v={tried.includes(i) ? Number(v) / 280 : 0} bad={!i} show={tried.includes(i) ? `${v} ms` : '?'} />)}</div>}
+    </Choose>
   )
 }

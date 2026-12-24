@@ -9,10 +9,10 @@ export type Real = {
 export const real: Record<string, Real> = {
   request: {
     rows: [
-      { scene: 0, say: 'You type an address and press Enter. Or your code asks for something.', in: 'In your JavaScript', code: "const res = await fetch('/stories/9')" },
-      { scene: 1, say: 'Your browser writes a small note. A request really is just a few lines of text.', in: 'What is sent', code: 'GET /stories/9 HTTP/1.1\nHost: stories.example\nAccept: text/html' },
-      { scene: 3, say: 'The server reads the note and picks the piece of code that answers it.', in: 'On the server, with Express', code: "app.get('/stories/:id', (req, res) => {\n  const story = findStory(req.params.id)\n  res.send(story)\n})" },
-      { scene: 5, say: 'The answer comes back. It starts with a number: 200 means it worked, 404 means not found.', in: 'What comes back', code: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>The lost star</h1>' },
+      { scene: 0, say: 'You type an address and press Enter. Or your code asks for something.', in: 'In your JavaScript', code: "const res = await fetch('/spells/9')" },
+      { scene: 1, say: 'Your browser writes a small note. A request really is just a few lines of text.', in: 'What is sent', code: 'GET /spells/9 HTTP/1.1\nHost: moonwell.example\nAccept: text/html' },
+      { scene: 3, say: 'The server reads the note and picks the piece of code that answers it.', in: 'On the server, with Express', code: "app.get('/spells/:id', (req, res) => {\n  const spell = findSpell(req.params.id)\n  res.send(spell)\n})" },
+      { scene: 5, say: 'The answer comes back. It starts with a number: 200 means it worked, 404 means not found.', in: 'What comes back', code: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Starlight</h1>' },
     ],
     keep: 'A request is a question. A response is the answer. Nearly everything on the web is this, again and again.',
     tryIt: { say: 'See a real one. Lines with > are your question, lines with < are the answer.', code: 'curl -v http://example.com' },
@@ -31,10 +31,10 @@ export const real: Record<string, Real> = {
   },
   'names-and-locks': {
     rows: [
-      { scene: 1, say: 'You know the name. Computers need the number, so yours asks DNS.', in: 'Asking DNS', code: '$ dig +short stories.example\n203.0.113.7' },
-      { scene: 2, say: 'With plain HTTP, anybody on the way can read what you send. On shared wifi, for example.', in: 'What a stranger sees with HTTP', code: 'POST /login\n\nemail=nilo@sea.example&password=fish123' },
+      { scene: 1, say: 'You know the name. Computers need the number, so yours asks DNS.', in: 'Asking DNS', code: '$ dig +short moonwell.example\n203.0.113.7' },
+      { scene: 2, say: 'With plain HTTP, anybody on the way can read what you send. On shared wifi, for example.', in: 'What a stranger sees with HTTP', code: 'POST /login\n\nemail=mira@town.example&password=cat123' },
       { scene: 3, say: 'With HTTPS they see noise. They may still learn which site you visit, but not what you say.', in: 'What a stranger sees with HTTPS', code: '17 03 03 00 45 a8 1f 9c 52 e0 7b 3d …' },
-      { scene: 4, say: 'Only your browser and the real server can open it. A certificate proves that the server is the real one.', in: 'What the certificate says', code: 'subject: stories.example\nissuer:  Let’s Encrypt\nexpires: in 90 days' },
+      { scene: 4, say: 'Only your browser and the real server can open it. A certificate proves that the server is the real one.', in: 'What the certificate says', code: 'subject: moonwell.example\nissuer:  Let’s Encrypt\nexpires: in 90 days' },
     ],
     keep: 'DNS finds the place. HTTPS keeps the talk private, and proves who you are talking to.',
     tryIt: { say: 'Ask for the number behind a name.', code: 'dig +short example.com' },
@@ -52,9 +52,9 @@ export const real: Record<string, Real> = {
   ssh: {
     rows: [
       { scene: 1, say: 'One command makes both parts: the lock and the key.', in: 'On your laptop', code: '$ ssh-keygen -t ed25519\n\n~/.ssh/id_ed25519       the key. Never share it\n~/.ssh/id_ed25519.pub   the lock. Share it freely' },
-      { scene: 2, say: 'Put the lock on the server.', in: 'On your laptop', code: '$ ssh-copy-id nilo@203.0.113.7' },
-      { scene: 3, say: 'Somebody without the key gets this. You will see it too, when you use the wrong key.', in: 'The answer', code: 'nilo@203.0.113.7: Permission denied (publickey).' },
-      { scene: 4, say: 'With the key, you are in. Everything you type now runs on the server.', in: 'Logged in', code: '$ ssh nilo@203.0.113.7\nnilo@server:~$' },
+      { scene: 2, say: 'Put the lock on the server.', in: 'On your laptop', code: '$ ssh-copy-id mira@203.0.113.7' },
+      { scene: 3, say: 'Somebody without the key gets this. You will see it too, when you use the wrong key.', in: 'The answer', code: 'mira@203.0.113.7: Permission denied (publickey).' },
+      { scene: 4, say: 'With the key, you are in. Everything you type now runs on the server.', in: 'Logged in', code: '$ ssh mira@203.0.113.7\nmira@server:~$' },
     ],
     keep: 'The lock goes on servers. The key never leaves your computer.',
     tryIt: { say: 'Look if you already have a pair.', code: 'ls ~/.ssh' },
@@ -65,17 +65,17 @@ export const real: Record<string, Real> = {
       { scene: 1, say: 'Nginx meets every visitor and passes them to your app.', in: 'Nginx settings', code: 'location / {\n  proxy_pass http://localhost:3000;\n}' },
       { scene: 2, say: 'Your app crashed, but Nginx is still there. So the visitor gets this.', in: 'In the browser', code: '502 Bad Gateway' },
       { scene: 3, say: 'Systemd sees that the app stopped, and starts it again.', in: 'The service file', code: '[Service]\nExecStart=/usr/bin/node /srv/app/server.js\nRestart=always' },
-      { scene: 4, say: 'Now anybody can visit.', in: 'From any computer', code: '$ curl -I https://stories.example\nHTTP/2 200' },
+      { scene: 4, say: 'Now anybody can visit.', in: 'From any computer', code: '$ curl -I https://moonwell.example\nHTTP/2 200' },
     ],
     keep: 'Firewall, web server, app. When something breaks, check them in that order.',
     tryIt: { say: 'See which web server a site says it uses. Some sites hide it.', code: 'curl -I https://example.com' },
   },
   data: {
     rows: [
-      { scene: 0, say: 'Your app writes things into tables, so they are still there after a restart.', in: 'SQL', code: "INSERT INTO stories (title, about)\nVALUES ('The lost star', 'star');" },
-      { scene: 1, say: 'To find one row, the database may have to read all of them. Ask it with EXPLAIN.', in: 'PostgreSQL', code: "EXPLAIN SELECT * FROM stories WHERE about = 'star';\n\nSeq Scan on stories     (it reads every row)" },
-      { scene: 2, say: 'An index takes it straight to the right rows. But every index makes writing a little slower.', in: 'SQL', code: 'CREATE INDEX ON stories (about);' },
-      { scene: 4, say: 'Two changes that belong together go in a transaction. If one fails, both are undone.', in: 'SQL', code: "BEGIN;\nUPDATE shells  SET owner = 'moss' WHERE id = 1;\nUPDATE stories SET owner = 'sol'  WHERE id = 9;\nCOMMIT;" },
+      { scene: 0, say: 'Your app writes things into tables, so they are still there after a restart.', in: 'SQL', code: "INSERT INTO spells (title, about)\nVALUES ('Starlight', 'light');" },
+      { scene: 1, say: 'To find one row, the database may have to read all of them. Ask it with EXPLAIN.', in: 'PostgreSQL', code: "EXPLAIN SELECT * FROM spells WHERE about = 'light';\n\nSeq Scan on spells     (it reads every row)" },
+      { scene: 2, say: 'An index takes it straight to the right rows. But every index makes writing a little slower.', in: 'SQL', code: 'CREATE INDEX ON spells (about);' },
+      { scene: 4, say: 'Two changes that belong together go in a transaction. If one fails, both are undone.', in: 'SQL', code: "BEGIN;\nUPDATE coins  SET owner = 'alder' WHERE id = 1;\nUPDATE spells SET owner = 'tobin' WHERE id = 9;\nCOMMIT;" },
     ],
     keep: 'Slow to find? Think of an index. Must not half-happen? Use a transaction.',
     tryIt: { say: 'Put EXPLAIN in front of your slowest query. On a big table, look for “Seq Scan”.', code: 'EXPLAIN SELECT ...' },
@@ -92,11 +92,11 @@ export const real: Record<string, Real> = {
   },
   cache: {
     rows: [
-      { scene: 0, say: 'The same slow question, thousands of times a day.', in: 'Every single visit', code: "SELECT * FROM stories WHERE id = 9;   -- 300 ms" },
-      { scene: 1, say: 'The first time, keep the answer somewhere fast. Give it a time limit.', in: 'Redis, from Node', code: "await redis.set('story:9', JSON.stringify(story), { EX: 60 })" },
-      { scene: 2, say: 'Next time, look there first.', in: 'Redis, from Node', code: "const saved = await redis.get('story:9')\nif (saved) return JSON.parse(saved)   // about 1 ms" },
-      { scene: 3, say: 'Now you change the story in the database. The cache does not know, and keeps giving the old one.' },
-      { scene: 4, say: 'So throw the copy away when the real one changes. The time limit is there for the day you forget.', in: 'After saving a change', code: "await redis.del('story:9')" },
+      { scene: 0, say: 'The same slow question, thousands of times a day.', in: 'Every single visit', code: "SELECT * FROM spells WHERE id = 9;   -- 300 ms" },
+      { scene: 1, say: 'The first time, keep the answer somewhere fast. Give it a time limit.', in: 'Redis, from Node', code: "await redis.set('spell:9', JSON.stringify(spell), { EX: 60 })" },
+      { scene: 2, say: 'Next time, look there first.', in: 'Redis, from Node', code: "const saved = await redis.get('spell:9')\nif (saved) return JSON.parse(saved)   // about 1 ms" },
+      { scene: 3, say: 'Now you change the spell in the database. The cache does not know, and keeps giving the old one.' },
+      { scene: 4, say: 'So throw the copy away when the real one changes. The time limit is there for the day you forget.', in: 'After saving a change', code: "await redis.del('spell:9')" },
     ],
     keep: 'Saving an answer is easy. Knowing when to throw it away is the hard part.',
     tryIt: { say: 'Open your browser’s developer tools, choose Network, and reload any site. Look for “memory cache” or “disk cache” in the Size column.' },
@@ -122,8 +122,8 @@ export const real: Record<string, Real> = {
   },
   'two-pointers': {
     rows: [
-      { scene: 0, say: 'The list must be in order. Put one finger on each end.', in: 'JavaScript', code: 'let left = 0\nlet right = shells.length - 1' },
-      { scene: 1, say: 'Too light? The light one cannot fit with anything, not even the heaviest. Move past it.', in: 'JavaScript', code: 'const sum = shells[left] + shells[right]\nif (sum < 10) left++' },
+      { scene: 0, say: 'The list must be in order. Put one finger on each end.', in: 'JavaScript', code: 'let left = 0\nlet right = gems.length - 1' },
+      { scene: 1, say: 'Too light? The light one cannot fit with anything, not even the heaviest. Move past it.', in: 'JavaScript', code: 'const sum = gems[left] + gems[right]\nif (sum < 10) left++' },
       { scene: 3, say: 'Too heavy? Then the heavy one cannot fit. Move past that one.', in: 'JavaScript', code: 'if (sum > 10) right--' },
       { scene: 4, say: 'Every step drops one item. So 1,000 items take fewer than 1,000 steps, not 500,000.', in: 'JavaScript', code: 'if (sum === 10) return [left, right]' },
     ],
@@ -143,9 +143,9 @@ export const real: Record<string, Real> = {
   },
   'hash-maps': {
     rows: [
-      { scene: 2, say: 'Looking at every hook gets slower with every new cloak. A list works like that.', in: 'JavaScript', code: "const mine = cloaks.find((c) => c.name === 'Bramble')\n// 1,000 cloaks: up to 1,000 looks" },
-      { scene: 3, say: 'A hash function turns the name into a number. The number says where to look.', in: 'Our toy version. Real ones mix the letters much better', code: "const hook = (name) => name.length\nhook('Bramble')   // 7" },
-      { scene: 4, say: 'In real code you never write that part. Map does it for you.', in: 'JavaScript', code: "const cloaks = new Map()\ncloaks.set('Nilo', 'the blue cloak')\ncloaks.get('Nilo')   // straight to it" },
+      { scene: 2, say: 'Looking at every hook gets slower with every new cloak. A list works like that.', in: 'JavaScript', code: "const mine = cloaks.find((c) => c.name === 'Tobin')\n// 1,000 cloaks: up to 1,000 looks" },
+      { scene: 3, say: 'A hash function turns the name into a number. The number says where to look.', in: 'Our toy version. Real ones mix the letters much better', code: "const hook = (name) => name.length\nhook('Tobin')   // 5" },
+      { scene: 4, say: 'In real code you never write that part. Map does it for you.', in: 'JavaScript', code: "const cloaks = new Map()\ncloaks.set('Mira', 'the blue cloak')\ncloaks.get('Mira')   // straight to it" },
       { scene: 5, say: 'Two names on one hook is a collision. The map handles it, and it adds hooks when it gets crowded.' },
     ],
     keep: 'Need to find things by name, again and again? Put them in a map once. Then every look takes about one step.',
@@ -163,7 +163,7 @@ export const real: Record<string, Real> = {
   },
   'stacks-queues': {
     rows: [
-      { scene: 0, say: 'A queue is fair: first in, first out. Join at the back, leave from the front.', in: 'JavaScript', code: "const line = []\nline.push('Pico')\nline.push('Bramble')\nline.shift()   // 'Pico'" },
+      { scene: 0, say: 'A queue is fair: first in, first out. Join at the back, leave from the front.', in: 'JavaScript', code: "const line = []\nline.push('Juno')\nline.push('Tobin')\nline.shift()   // 'Juno'" },
       { scene: 1, say: 'Slow work goes in a queue, so nobody has to wait for it. Emails, for example.', in: 'On the server', code: 'jobs.add(email)\nres.status(202).json({ ok: true })' },
       { scene: 2, say: 'A stack is the other way round: last in, first out.', in: 'JavaScript', code: 'const pile = []\npile.push(1)\npile.push(2)\npile.push(3)\npile.pop()   // 3' },
       { scene: 3, say: 'Undo is a stack. So is the call stack: the function that started last must finish first.', in: 'An error message is a stack too', code: 'Error: too much magic\n    at float (spells.js:3)\n    at glow (spells.js:2)\n    at grow (spells.js:1)' },
@@ -176,7 +176,7 @@ export const real: Record<string, Real> = {
       { scene: 0, say: 'Your app never touches another program’s database. It asks, through one small opening.' },
       { scene: 1, say: 'The menu is a list of addresses, and what each one does.', in: 'A REST API', code: 'GET    /v1/stories      read many\nGET    /v1/stories/2    read one\nPOST   /v1/stories      add one\nDELETE /v1/stories/2    remove one' },
       { scene: 2, say: 'Ask for something that is not there, and you get a clear “no”.', in: 'What comes back', code: 'HTTP/1.1 404 Not Found\n\n{ "error": "There is no such story" }' },
-      { scene: 3, say: 'Ask the right way, and you get what you wanted.', in: 'In your JavaScript', code: "const res = await fetch('/v1/stories', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'The lost star' }),\n})\nres.status   // 201: made" },
+      { scene: 3, say: 'Ask the right way, and you get what you wanted.', in: 'In your JavaScript', code: "const res = await fetch('/v1/stories', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'Starlight' }),\n})\nres.status   // 201: made" },
       { scene: 4, say: 'You can change everything behind the API. Break the menu, and you break everybody’s app.', in: 'Safe, and not safe', code: 'add a new field       safe\nrename a field        breaks people. Make a /v2' },
     ],
     keep: 'An API is a promise. Change the kitchen as often as you like, but keep the menu.',

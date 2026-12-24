@@ -1,13 +1,13 @@
 import type { CSSProperties, SVGProps } from 'react'
 
-/** Kiki the paper bird, small: she is the message in every lab. */
+/** A flying letter: the message in every lab, and the mark of the site. */
 export function Pip({ mood = 'ok', fill = '#fff', ...p }: { mood?: 'ok' | 'sad' | 'yay'; fill?: string } & SVGProps<SVGSVGElement>) {
+  const wing = mood === 'sad' ? 'M19 36C10 36 5 44 4 54c5-3 8-2 9 1 2-4 5-4 8-2z' : mood === 'yay' ? 'M20 34C9 30 5 16 8 3c7 2 9 6 10 10 4-2 8 3 9 11z' : 'M20 38C9 38 3 27 2 13c7 0 9 3 10 6 4-2 9 2 13 9z'
   return (
     <svg viewBox="0 0 66 70" aria-hidden {...p}>
-      <g transform="translate(1 10) scale(0.64)" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill={fill}>
-        <path d="M16 60 2 32l34 22z" fill="var(--lilac)" /><path d="M12 58l66-14-14 36H36z" /><path d="M26 58 38 4l32 46z" /><path d="M38 4l10 50 22-4z" fill="var(--lilac)" />
-        <path d="M88 27l12 9-14 7z" fill="var(--orange)" /><path d="M56 36 74 14l18 20-16 24z" />
-        {mood === 'yay' ? <path d="M70 35q5-8 10 0" fill="none" /> : mood === 'sad' ? <path d="M70 32q5 7 11 0" fill="none" /> : <circle cx="76" cy="33" r="3.500" fill="var(--ink)" />}
+      <g stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" fill={fill}>
+        <path d={wing} fill="var(--lilac)" /><path d={wing} fill="var(--lilac)" transform="matrix(-1 0 0 1 66 0)" />
+        <path d="M14 26h38v28H14z" /><path d="M14 26l19 16 19-16" fill="none" /><circle cx="33" cy="42" r="5.5" fill="var(--bad)" />
       </g>
     </svg>
   )

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
@@ -34,7 +34,11 @@ function Lesson({ hop }: { hop: Hop }) {
 
   useEffect(() => { document.title = `${hop.name}: ${hop.title} | Ten Hops` }, [hop])
   useEffect(() => markSeen(hop.slug, step), [hop.slug, step])
-  const onDid = useCallback((id: string) => markDid(hop.slug, id), [hop.slug])
+  // One bright button at a time: the machine's first, then “Next step”.
+  const [overAt, setOverAt] = useState(-1)
+  const over = overAt === step
+  const did = over || p.did.includes(`${hop.slug}/step-${step}`)
+  const done = useCallback(() => { setOverAt(step); markDid(hop.slug, `step-${step}`) }, [hop.slug, step])
 
   const goto = useCallback((n: number, focus = true) => {
     if (n < 0 || n > last) return
@@ -78,24 +82,16 @@ function Lesson({ hop }: { hop: Hop }) {
                 {s.like && <p className="like"><b>Think of it as</b> <Rich text={s.like} /></p>}
               </motion.div>
             </AnimatePresence>
+          </section>
+
+          <section className={`stage sheet ${over ? 'over' : ''}`} aria-label={`Lab: ${hop.lab}`}>
+            <p className="your-turn"><span className="box">{did && <motion.span key={step} initial={{ scale: 2.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}><Check /></motion.span>}</span><span>{s.do}<span className="sr">{did ? ' (done)' : ''}</span></span></p>
+            <Lab key={step} step={step} done={done} />
             <div className="steer">
               <button type="button" className="btn icon" aria-label="Previous step" disabled={step === 0} onClick={() => goto(step - 1)}><ArrowLeft /></button>
               {step < last
-                ? <button type="button" className="btn hot" onClick={() => goto(step + 1)}>Next step<ArrowRight /></button>
-                : <Jump to="code" className="btn hot">See the code<ArrowRight /></Jump>}
-            </div>
-          </section>
-
-          <section className="stage sheet" aria-label={`Lab: ${hop.lab}`}>
-            <Lab step={step} onDid={onDid} />
-            <div className="goals">
-              <h3>Can you…</h3>
-              <ul>
-                {hop.challenges.map((c) => {
-                  const did = p.did.includes(`${hop.slug}/${c.id}`)
-                  return <li key={c.id} className={did ? 'did' : ''}><span className="box">{did && <motion.span initial={{ scale: 2.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}><Check /></motion.span>}</span><span>{c.text}<span className="sr">{did ? ' (done)' : ' (not done yet)'}</span></span></li>
-                })}
-              </ul>
+                ? <button type="button" className={`btn ${over ? 'hot' : ''}`} onClick={() => goto(step + 1)}>Next step<ArrowRight /></button>
+                : <Jump to="code" className={`btn ${over ? 'hot' : ''}`}>See the code<ArrowRight /></Jump>}
             </div>
           </section>
         </div>
