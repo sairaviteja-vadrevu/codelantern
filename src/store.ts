@@ -10,6 +10,8 @@ export type Progress = {
 
   /** what every topic page starts with */
   first: First
+  /** the reader has started the backend path */
+  path: boolean
   /** interview questions put off, with the day they come back */
   later: Record<string, string>
   /** furthest step reached with a machine, per topic */
@@ -29,7 +31,7 @@ export type Progress = {
 }
 
 const KEY = 'ten-hops:progress'
-const empty: Progress = { lang: 'py', first: 'story', later: {}, seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
+const empty: Progress = { lang: 'py', first: 'story', path: false, later: {}, seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
 
 const words = (x: unknown): string[] => (Array.isArray(x) ? x.filter((w) => typeof w === 'string') : [])
 const dict = <T,>(x: unknown, kind: 'string' | 'number') => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([, v]) => typeof v === kind)) as Record<string, T>
@@ -42,6 +44,7 @@ export function read(text: string | null): Progress | null {
     return {
       lang: p.lang === 'js' ? 'js' : 'py',
       first: p.first === 'code' ? 'code' : 'story',
+      path: p.path === true,
       later: dict(p.later, 'string'),
       seen: dict(p.seen, 'number'),
       did: words(p.did),
@@ -83,6 +86,9 @@ export const markDid = (slug: string, id: string) => {
   const k = `${slug}/${id}`
   if (!state.did.includes(k)) set({ ...state, did: [...state.did, k] })
 }
+export const startPath = () => { if (!state.path) set({ ...state, path: true }) }
+export const skip = (ids: string[]) => set({ ...state, did: [...new Set([...state.did, ...ids.map((id) => `skip/${id}`)])] })
+export const unskip = (id: string) => set({ ...state, did: state.did.filter((x) => x !== `skip/${id}`) })
 export const answer = (slug: string, q: number, choice: number) =>
   set({ ...state, answers: { ...state.answers, [`${slug}/${q}`]: choice } })
 export const clearQuiz = (slug: string) =>

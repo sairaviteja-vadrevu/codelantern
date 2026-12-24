@@ -23,15 +23,16 @@ One idea carried all the way through: understand it, play with it, use it in fro
 - Every topic is one page (`/story/...`): what it is and why you need it, one chapter of the story, the same pictures beside the real request, command or code (`src/data/real.ts`), full code or problems, a quiz (`src/data/quizzes.ts` holds those for topics without a machine), and interview questions. A menu of all topics stays beside it.
 - The chapters make five mysteries, "the missing stars", "the knocking in the walls", "the dots under the picture", "the bowl too many" and "the half map", at Moonwell, a hidden school of magic. People only, no animal characters. The school, people and magic are our own: never borrow names, places or details from existing books or films. Each page is one picture, a line or two, and one thing to tap.
 - My skills (`/me`): 39 skills in eight groups, three true-or-not statements each (`src/data/skills.ts`). A skill is a star: bright means you can explain it and build it, half lit means you have started. It suggests three topics, writes a short introduction, and turns the reader's own work into interview stories in four questions. Everything stays in the browser.
-- Practice (`/deeper`): interview practice one question at a time (`/interview`), coding problems, and a printable cheat sheet (`/cheatsheet`). Twenty questions for a database lead into the last group. Six choices, and never a second list of topics. A question put off comes back the next day.
+- Practice (`/deeper`): interview practice one question at a time (`/interview`), coding problems, and a printable cheat sheet (`/cheatsheet`). Twenty questions for a database lead into the last group. The path comes first, then six choices, and never a second list of topics. A question put off comes back the next day.
 - There is one kind of lesson page. Ten topics also have a machine with one task per step, and their words and commands folded away below it.
 - The reader chooses if topics start with the story or the code, and the site remembers. The Backend tab comes first in code examples.
 - Progress can be downloaded and restored on My skills.
 - Algorithms: two pointers, sliding window, binary search, graphs, heaps, dynamic programming and backtracking, each with animations made by running the real code, a guess-the-move mode, three to five original problems (29 in all) that run on the page in Python or JavaScript, and interview questions.
 - Python (FastAPI, psycopg, redis) is the main backend language. Every backend example, coding answer and short snippet opens in Python, with Node.js one switch away and remembered everywhere. Frontend examples are JavaScript.
+- The backend path (`/path`): 66 stops in four parts, about a year at 8 to 10 hours a week. It shows one next thing, ticks off what is finished anywhere on the site, and offers to skip topics the reader is strong in. Skipped stops can come back. “My path” joins the top menu once it is started.
 - One guided project at `/project`: a link shortener in Python, nine steps from an empty folder to a server. Every step works, is tested, and has one main button.
 - Ask a database: five topics (SQL joins, grouping, indexes, MongoDB, MongoDB aggregation) with a free box and four questions each, run on the page. PostgreSQL is real, MongoDB is a small stand-in, and the page says so.
-- Planned, not built: problems for hash maps, stacks and trees, a backend path, accounts.
+- Planned, not built: problems for hash maps, stacks and trees, accounts.
 - Twelve problems, named by symptom, each on its best topic page. Words are found through search.
 - Simulators use simplified round numbers and say so. Never present them as benchmarks.
 - The SSH terminal is simulated. It never connects anywhere.

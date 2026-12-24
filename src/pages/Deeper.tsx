@@ -13,12 +13,13 @@ export default function Deeper() {
         <p>You know the story. Now get it into your fingers.</p>
       </div>
       <div className="wrap bento">
-        <Link to="/project" viewTransition className="tile wide c-sky"><h2>Build a real app</h2><p>A link shortener in Python, step by step: from an empty folder to your own server.</p><ArrowRight aria-hidden /></Link>
-        <Link to="/me" viewTransition className="tile wide c-lilac"><h2>My skills</h2><p>See what you already know, what to learn next, and how to talk about your work.</p><ArrowRight aria-hidden /></Link>
+        <Link to="/path" viewTransition className="tile wide c-lime"><h2>The backend path</h2><p>Not sure what to do next? One clear order, from your first API to the interview.</p><ArrowRight aria-hidden /></Link>
+        <Link to="/project" viewTransition className="tile c-sky"><h2>Build a real app</h2><p>A link shortener in Python, step by step: from an empty folder to your own server.</p><ArrowRight aria-hidden /></Link>
+        <Link to="/me" viewTransition className="tile c-lime"><h2>My skills</h2><p>See what you already know, what to learn next, and how to talk about your work.</p><ArrowRight aria-hidden /></Link>
         <Link to="/interview" viewTransition className="tile c-yellow"><h2>Interview practice</h2><p>One question at a time. Say it out loud, then compare.</p><ArrowRight aria-hidden /></Link>
         <Link to="/algorithms" viewTransition className="tile c-orange"><h2>Solve problems</h2><p>{algos.reduce((n, a) => n + a.problems.length, 0)} coding problems you can run right here.</p><ArrowRight aria-hidden /></Link>
         <Link to="/story/sql-joins#ask" viewTransition className="tile c-pink"><h2>Ask a database</h2><p>{Object.values(asks).reduce((n, a) => n + a.list.length, 0)} questions in SQL and MongoDB. You write the query, and see the rows.</p><ArrowRight aria-hidden /></Link>
-        <Link to="/cheatsheet" viewTransition className="tile wide c-lime"><h2>Cheat sheet</h2><p>Every idea on one page.</p><ArrowRight aria-hidden /></Link>
+        <Link to="/cheatsheet" viewTransition className="tile c-lilac"><h2>Cheat sheet</h2><p>Every idea on one page.</p><ArrowRight aria-hidden /></Link>
       </div>
     </main>
   )

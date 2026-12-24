@@ -29,7 +29,8 @@ export default function Shell() {
   }
   // Tell keyboard and screen reader users that the page changed
   const page = useLocation().pathname
-  const deep = page !== '/' && !page.startsWith('/story')
+  const route = page === '/path'
+  const deep = page !== '/' && !page.startsWith('/story') && !route
   const shown = useRef(page)
   useEffect(() => {
     if (shown.current === page) return
@@ -53,8 +54,9 @@ export default function Shell() {
         <div className="wrap">
           <Link to="/" viewTransition className="brand"><Pip fill="var(--yellow)" />Ten Hops</Link>
           <nav aria-label="Main">
-            <Link to="/" viewTransition aria-current={deep ? undefined : 'page'} className={deep ? '' : 'active'}>Learn</Link>
+            <Link to="/" viewTransition aria-current={deep || route ? undefined : 'page'} className={deep || route ? '' : 'active'}>Learn</Link>
             <Link to="/deeper" viewTransition aria-current={deep ? 'page' : undefined} className={deep ? 'active' : ''}>Practice</Link>
+            {(p.path || route) && <Link to="/path" viewTransition aria-current={route ? 'page' : undefined} className={route ? 'active' : ''}>My path</Link>}
           </nav>
           <div className="tools">
             <button type="button" className="btn" aria-label="Search" onClick={() => setSearch(true)}><SearchIcon /><span className="lbl">Search</span><kbd>/</kbd></button>

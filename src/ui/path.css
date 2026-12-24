@@ -1,0 +1,44 @@
+/* The backend path: one next thing, then the whole way folded below it */
+.way { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); max-width: 900px; padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 80px) }
+.way h1 { font-size: clamp(2.3rem, 5.5vw, 4rem); line-height: 1.02; margin-bottom: 14px }
+.way > header p { max-width: 38em; font-size: 1.1875rem; line-height: 1.5 }
+.way-next { --line: var(--ink); --text: var(--ink); --sheet: #fff; --sunk: #fff; padding: clamp(18px, 3vw, 34px); border: var(--bw) solid var(--ink); border-radius: var(--r); background: var(--hop); color: var(--ink) }
+.way-next a:not(.btn) { color: inherit; font-weight: 600 }
+.way-next h2 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); line-height: 1.08; margin: 22px 0 10px; outline-offset: 6px }
+.way-next h2 small { display: block; margin-bottom: 6px; font: 600 1.0625rem/1.3 var(--sans); letter-spacing: 0 }
+.way-next > p:not(.way-count) { max-width: 38em; font-size: 1.125rem; line-height: 1.5 }
+.way-bar { height: 14px; border: var(--bw) solid var(--ink); border-radius: 99px; background: #fff; overflow: clip }
+.way-bar i { display: block; height: 100%; background: var(--ink); transition: width 0.5s var(--out) }
+.way-count { margin-top: 8px; font-weight: 600 }
+.way-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 22px }
+.way-skip { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: 600 1rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.way-know { display: grid; justify-items: start; gap: 12px; padding: clamp(18px, 2.4vw, 26px) }
+.way-know h2 { font-size: 1.4rem }
+.way-check a, .way-off a { font-weight: 600 }
+.way-off { max-width: 44em; line-height: 1.7 }
+.way-parts { display: grid; gap: 12px }
+.way-parts summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px clamp(14px, 2.4vw, 24px); cursor: pointer; list-style: none }
+.way-parts summary::-webkit-details-marker { display: none }
+.way-parts summary h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.15 }
+.way-parts summary small { display: block; margin-top: 4px; font-size: 1rem; line-height: 1.35 }
+.way-parts summary > svg { width: 24px; transition: rotate 0.2s var(--out) }
+.way-parts [open] summary > svg { rotate: 180deg }
+.way-n { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--ink); font: 750 1.25rem/1 var(--head) }
+.way-n svg { width: 24px }
+.way-parts details > p { padding: 0 clamp(14px, 2.4vw, 24px) 8px; max-width: 42em; line-height: 1.5 }
+.way-parts ol { list-style: none; padding: 6px clamp(14px, 2.4vw, 24px) 18px }
+.way-parts li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 58px }
+/* The way itself: a line from stop to stop */
+.way-parts li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 50%; height: 100%; border-left: 2px dashed var(--line); opacity: 0.45 }
+.way-parts li > i { position: relative; justify-self: center; display: grid; place-items: center; width: 26px; height: 26px; border: var(--bw) solid var(--line); border-radius: 50%; background: var(--sheet) }
+.way-parts li > i svg { width: 15px }
+.way-parts .done > i { background: var(--court); color: var(--ink) }
+.way-parts .now > i { background: var(--yellow); box-shadow: 0 0 0 5px color-mix(in oklab, var(--yellow) 40%, transparent) }
+.way-parts .skipped > i { border-style: dashed }
+.way-parts li > a { display: block; padding: 8px 12px; border-radius: 12px; color: inherit; text-decoration: none }
+.way-parts li > a:hover { background: var(--sunk) }
+.way-parts li small { display: block; font-size: 0.9375rem }
+.way-parts li b { font-weight: 650; line-height: 1.3 }
+.way-parts .skipped b { text-decoration: line-through; font-weight: 500 }
+.way-got { font-weight: 600 }
+@media (max-width: 480px) { .way-parts li { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 6px } .way-parts li:not(:last-child)::before { left: 14px } }

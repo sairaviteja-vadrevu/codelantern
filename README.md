@@ -41,6 +41,10 @@ To add an algorithm problem, add it to `problems.ts` and put a solution with the
 
 Every step in `hops.ts` has one task (`do`). The machine for that step shows only what the task needs and calls `done()` when it is finished.
 
+## The backend path
+
+`/path` leads through topics, database questions, coding problems, the project and interview questions in one order. The order is in `src/data/path.ts`. A test checks that every stop exists and that nothing is asked before it is explained. What counts as finished comes from the reader's saved progress.
+
 ## The guided project
 
 `/project` builds a link shortener in Python in nine steps. Each folder in `examples/shortener/` holds only the files that are new or changed in that step, and `src/data/project.ts` holds the text. The tests put the folders on top of each other and run the project's own tests after every step. From step 3 on they need a real PostgreSQL and Redis, and are skipped without them:
