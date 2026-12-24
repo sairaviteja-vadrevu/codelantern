@@ -67,7 +67,7 @@ function Lesson({ a }: { a: Algo }) {
       <Link to={next ? `/algorithms/${next.slug}` : '/algorithms'} viewTransition className={`next c-${next?.color ?? 'yellow'}`}>
         <div className="wrap">
           <Pip width={84} style={{ flex: 'none' }} mood={next ? 'ok' : 'yay'} />
-          <div><h2>{next ? `Next: ${next.name}` : 'That is all three. Back to the list'}</h2></div>
+          <div><h2>{next ? `Next: ${next.name}` : 'That is all of them. Back to the list'}</h2></div>
           <ArrowRight className="go" strokeWidth={3} aria-hidden />
         </div>
       </Link>

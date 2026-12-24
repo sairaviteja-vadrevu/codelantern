@@ -8,6 +8,14 @@ import { longestTrip } from '../algorithms/longest.js'
 import { findPair } from '../algorithms/pair.js'
 import { removeRepeats } from '../algorithms/repeats.js'
 import { search } from '../algorithms/search.js'
+import { bestFew } from '../algorithms/best-few.js'
+import { cheapestWay } from '../algorithms/cheapest.js'
+import { fewestCoins } from '../algorithms/coins.js'
+import { shortestWay } from '../algorithms/fewest-doors.js'
+import { pop, push } from '../algorithms/heap.js'
+import { pickExactly } from '../algorithms/pick.js'
+import { pondSize } from '../algorithms/pond.js'
+import { seatRivals } from '../algorithms/rivals.js'
 import { problems, pyName } from '../../src/data/algorithms/problems.ts'
 import * as traces from '../../src/data/algorithms/traces.ts'
 import { env, py, skip } from './py.js'
@@ -31,6 +39,11 @@ const good = (r, n, name) => {
   assert.equal(r.replies.length, n + 1, name)
 }
 
+const rooms = (n) => Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_, b) => b).filter((b) => b !== a && Math.random() < 0.3))
+const field = (h, w, chars, chance = 0.5) => Array.from({ length: h }, () => Array.from({ length: w }, () => chars[Number(Math.random() < chance)]).join(''))
+const few = (n, top) => [...new Set(list(n, top))]
+const heapRun = (u, n) => { const h = []; for (const x of u) push(h, x); return [Array.from({ length: Math.min(n, u.length) }, () => pop(h)), h] }
+
 /** Lists for each problem that follow its rules */
 const make = {
   heaviestPair: () => [sorted(rnd(10), 30), rnd(60)],
@@ -41,6 +54,26 @@ const make = {
   firstAlarm: () => [sorted(rnd(10), 30), 1 + rnd(4), 1 + rnd(10)],
   placeFor: () => [sorted(rnd(10), 30).reverse(), rnd(32)],
   hottestHour: () => { const s = uniq(1 + rnd(10), 90), c = rnd(s.length); return [[...s.slice(0, c), ...s.slice(c).reverse()]] },
+  canReach: () => { const d = rooms(1 + rnd(8)); return [d, 0, rnd(d.length)] },
+  countPonds: () => [field(4, 6, '.~')],
+  wayOut: () => { const m = field(4, 4, '.#', 0.3); m[0] = `.${m[0].slice(1)}`; m[3] = `${m[3].slice(0, 3)}.`; return [m] },
+  newsTime: () => { const d = rooms(1 + rnd(8)); return [d, few(1 + rnd(2), d.length)] },
+  daysToFinish: () => { const n = rnd(7); return [n, n > 1 ? list(rnd(7), n).map((x) => [x, rnd(n)]) : []] },
+  fairSoup: () => [list(1 + rnd(6), 9), rnd(20)],
+  mergeTime: () => [list(rnd(8), 9)],
+  closingTime: () => [list(rnd(9), 9), 1 + rnd(4)],
+  quickestRoute: () => { const d = rooms(1 + rnd(8)); return [d.map((to) => to.map((b) => [b, rnd(9)])), 0, rnd(d.length)] },
+  runningMiddle: () => [list(rnd(12), 20)],
+  waysUp: () => { const n = 1 + rnd(12); return [n, few(rnd(3), n).map((x) => x + 1)] },
+  bestShows: () => [list(rnd(12), 20)],
+  canRead: () => [field(1, rnd(9), 'ab')[0], few(rnd(4), 5).map((i) => ['a', 'ab', 'ba', 'bb', 'aab'][i])],
+  keptLines: () => [[...field(1, rnd(9), 'xy')[0]], [...field(1, rnd(9), 'xy')[0]]],
+  packTrunk: () => { const w = list(rnd(7), 9).map((x) => x + 1); return [w, w.map(() => rnd(9)), rnd(25)] },
+  allOrders: () => [[...'ABCDE'].slice(0, rnd(5))],
+  allTeams: () => [[...'ABCDEF'].slice(0, rnd(7)), rnd(4)],
+  findWord: () => [field(3, 3, 'ab'), field(1, 1 + rnd(6), 'ab')[0]],
+  splitWork: () => [list(rnd(7), 9).map((x) => x + 1), 1 + rnd(3), 5 + rnd(12)],
+  countSeatings: () => [1 + rnd(5)],
   slowestPrinter: () => { const j = list(1 + rnd(8), 30).map((x) => x + 1); return [j, j.length + rnd(20)] },
 }
 
@@ -67,12 +100,22 @@ test('Python walkthroughs: same answers as the animations, and one line for each
     ['longest', 'longest_trip', many(() => { const a = [list(rnd(12), 20), rnd(60)]; return { args: a, want: longestTrip(...a) } })],
     ['search', 'search', many(() => { const a = [uniq(rnd(12), 30), rnd(30)]; return { args: a, want: search(...a) } })],
     ['first_broken', 'first', many(() => { const n = 1 + rnd(20), bad = rnd(n); return { args: [n, bad], want: bad } }), '\ndef first(n, bad): return first_broken(range(n), lambda i: i >= bad)'],
+    ['fewest_doors', 'shortest_way', many(() => { const d = rooms(1 + rnd(8)), a = [d, 0, rnd(d.length)]; return { args: a, want: shortestWay(...a) } })],
+    ['pond', 'pond_size', many(() => { const m = field(4, 5, '.~', 0.6); m[1] = `~${m[1].slice(1)}`; return { args: [m, 1, 0], want: pondSize(m, 1, 0) } })],
+    ['heap', 'both', many(() => { const a = [list(1 + rnd(9), 20), rnd(5)]; return { args: a, want: heapRun(...a) } }), '\ndef both(u, n):\n    h = []\n    for x in u: push(h, x)\n    return [[pop(h) for _ in range(min(n, len(u)))], h]'],
+    ['best_few', 'best_few', many(() => { const a = [list(rnd(12), 20), 1 + rnd(4)]; return { args: a, want: bestFew(...a) } })],
+    ['coins', 'fewest_coins', many(() => { const a = [few(1 + rnd(3), 6).map((x) => x + 1), rnd(20)]; return { args: a, want: fewestCoins(...a) } })],
+    ['cheapest', 'cheapest_way', many(() => { const w = 1 + rnd(4), a = [Array.from({ length: 1 + rnd(4) }, () => list(w, 9))]; return { args: a, want: cheapestWay(...a) } })],
+    ['pick', 'pick_exactly', many(() => { const a = [list(rnd(7), 9).map((x) => x + 1), rnd(25)]; return { args: a, want: pickExactly(...a) } })],
+    ['rivals', 'seat_rivals', [1, 2, 3, 4, 5, 6].map((n) => ({ args: [n], want: seatRivals(n) }))],
   ].map(([f, name, cases, extra = '']) => ({ code: file(`${f}.py`) + extra, name, cases }))
   run(jobs).forEach((r, i) => good(r, jobs[i].cases.length, jobs[i].name))
 
   const frames = {
     pair: [traces.pair([1, 5, 9], 6), traces.pair([1, 5, 9], 14), traces.pair([1, 5, 9], 2)], repeats: [traces.repeats([1, 1, 2])], busiest: [traces.busiest([1, 5, 9, 1, 1], 2)],
     longest: [traces.longest([4, 9, 2], 6)], search: [traces.search([1, 5, 9], 1), traces.search([1, 5, 9], 10)], first_broken: [traces.broken(10, 6)],
+    fewest_doors: [traces.shortest([[1], [0], []], 0, 1, []), traces.shortest([[1], [0], []], 0, 2, [])], pond: [traces.pond(['~~'], 0, 0)], heap: [traces.heap([5, 3, 8, 1, 9], 2)],
+    best_few: [traces.bestFew([1, 2, 3], 2)], coins: [traces.coins([1, 3], 4)], cheapest: [traces.cheapest([[1, 2], [3, 4]])], pick: [traces.pick([7, 5, 3], 8), traces.pick([2], 1)], rivals: [traces.rivals(4)],
   }
   for (const [name, runs] of Object.entries(frames)) {
     const lines = file(`${name}.py`).split('\n')

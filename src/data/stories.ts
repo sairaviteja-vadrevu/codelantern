@@ -1,12 +1,13 @@
-/** Four mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24),
-    the dots under the picture (25 to 30) and the bowl too many (31 to 35).
+/** Five mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24),
+    the dots under the picture (25 to 30), the bowl too many (31 to 35)
+    and the half map (36 to 39).
     The school, its people and its magic are our own. Do not borrow names, places or details from existing books or films.
     Each chapter is also one topic. Keep this file free of imports, so the tests can load it. */
 export type Mood = 'ok' | 'yay' | 'sad' | 'sleep'
 export type Place = 'town' | 'lake' | 'meadow' | 'shore' | 'yard' | 'study' | 'hall'
 export type Time = 'dusk' | 'night' | 'dawn'
-export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'vera' | 'nell' | 'guest1' | 'guest2'
-export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block' | 'wall' | 'stamp' | 'dots' | 'sack'
+export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'vera' | 'nell' | 'willa' | 'guest1' | 'guest2'
+export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block' | 'wall' | 'stamp' | 'dots' | 'sack' | 'paths' | 'lines'
 type More = {
   /** lift off the ground */ y?: number
   m?: Mood
@@ -77,6 +78,13 @@ const wall = (x: number, o: More = {}, s = 46) => a('wall', 'wall', x, s, { y: 1
 const lampAt = (id: string) => (x: number, o: More = {}) => a(id, 'lantern', x, 12, o)
 const lamp1 = lampAt('l1'), lamp2 = lampAt('l2'), lamp3 = lampAt('l3')
 
+/** Six rooms with corridors. A lit lamp shows how many corridors away its room is. */
+const lamps = (far: number[]) => [a('paths', 'paths', 50, 72, { y: 9 }), ...[[14, 14], [38, 27], [38, 2], [62, 27], [62, 2], [86, 14]].map(([x, y], i) => a(`r${i}`, 'lantern', x, 11, { y, ...(far[i] === undefined ? { m: 'sad' as const } : { t: String(far[i]) }) }))]
+/** Letters in a pyramid. Below letter i hang 2i + 1 and 2i + 2. */
+const post = (n: number[]) => [a('lines', 'lines', 50, 72, { y: 6 }), ...n.map((t, i) => a(`e${i}`, 'letter', [50, 27, 73, 14, 38, 62, 86][i], 18, { y: [31, 17, 17, 2, 2, 2, 2][i], t: String(t) }))]
+/** Five stairs. Those with a known total are yellow, the others show their price. */
+const stairs = (done: number[]) => [3, 1, 4, 1, 5].map((n, i) => a(`s${i}`, 'block', 12 + i * 19, 18, { y: i * 7, ...(done[i] === undefined ? { t: `pay ${n}` } : { t: String(done[i]), m: 'yay' as const }) }))
+
 /** The menu: every topic, in the order that makes sense to learn them. Same order as the tale. */
 export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'How the web works', line: 'What happens between a click and a page.', slugs: ['request', 'network', 'names-and-locks', 'apis'] },
@@ -87,6 +95,7 @@ export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'When it grows', line: 'The big choices, and how to keep code easy to change.', slugs: ['sql-nosql', 'message-queues', 'rate-limiting', 'microservices', 'solid'] },
   { name: 'Frontend', line: 'The part that people see and touch.', slugs: ['browser', 'event-loop', 'components', 'web-performance', 'accessibility', 'testing'] },
   { name: 'Ask a database', line: 'SQL and MongoDB. You write real queries, right on the page.', slugs: ['sql-joins', 'sql-grouping', 'sql-indexes', 'mongodb', 'mongodb-aggregation'] },
+  { name: 'Harder algorithms', line: 'Maps, piles, tables and dead ends. Solve them in Python, right on the page.', slugs: ['graphs', 'heaps', 'dynamic-programming', 'backtracking'] },
 ]
 
 export const stories: Story[] = [
@@ -769,11 +778,90 @@ export const stories: Story[] = [
       { place: 'yard', time: 'night', say: 'Rafe took the first pile: the star tower! And there she sat. She had run away from the town.', talk: ['nell', 'Do I have to go?'], do: 'Tap Nell.', tap: 'nell', things: [a('tower', 'tower', 77, 26), a('nell', 'nell', 52, 16, { m: 'sad' }), rafe(18)] },
       { place: 'hall', time: 'dawn', say: 'Professor Alder smiled. “Who do you think put out that bowl every evening?” she asked.', talk: ['alder', 'It was always yours.'], do: 'Tap the bowl.', tap: 'soup', things: [alder(17, { m: 'yay' }), a('soup', 'soup', 43, 18), a('nell', 'nell', 67, 16, { m: 'yay' }), mira(89, { m: 'yay' }, 16)] },
     ],
-    then: 'That night Rafe wrote a name beside bed number four. And if you forget something, the gates of Moonwell are always open.',
+    then: 'That night Rafe wrote a name beside bed number four. But under Nell’s pillow lay something strange…',
     words: [
       { art: 'mira', here: 'Only the notes about Nell', word: '$match', real: 'Keeps some documents. Put it first, so that all the other steps have less to do.' },
       { art: 'basket', t: 'tower 9', here: 'A pile for each place', word: '$group', real: 'Like `GROUP BY` in SQL. Its `_id` says what makes a pile.' },
       { art: 'letter', here: 'Handing it on', word: 'pipeline', real: 'A list of steps. What comes out of one goes into the next.' },
+    ],
+  },
+  {
+    slug: 'graphs', topic: 'Graphs', color: 'yellow', cover: 3,
+    what: 'A graph is a set of things with lines between them, such as rooms and doors, or friends.',
+    why: 'Maps, friend lists and package managers are graphs. Interviewers ask about them all the time.',
+    title: 'The half map', ask: 'How do you find the shortest way?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'Under Nell’s pillow lay half a map. Her grandmother had drawn it, long ago.', talk: ['nell', 'She went to school here!'], do: 'Tap the map.', tap: 'map', things: [a('nell', 'nell', 22, 16), a('map', 'scroll', 52, 26, { y: 3 }), mira(82)] },
+      { place: 'study', time: 'night', say: 'Every lamp was a room, and every line was a corridor. One room far away had no name.', do: 'They are in the first room. Tap it.', tap: 'r0', oops: { r5: 'Nobody knows the way there yet.' }, things: lamps([]) },
+      { place: 'study', time: 'night', say: 'First they went to every room that was one corridor away. There were two.', do: 'Now go two corridors away. Tap a dark lamp.', tap: ['r3', 'r4'], oops: { r5: 'That one is further. The near rooms come first.' }, things: lamps([0, 1, 1]) },
+      { place: 'study', time: 'night', say: 'Juno lit a lamp in each room they had seen. So nobody went to the same room twice.', do: 'One room is still dark. Tap it.', tap: 'r5', oops: { r4: 'Its lamp is lit. We have been there.', r3: 'Its lamp is lit. We have been there.' }, things: lamps([0, 1, 1, 2, 2]) },
+      { place: 'study', time: 'night', say: 'Three corridors! No way could be shorter, because they had seen all the nearer rooms first.', do: 'Tap the last room.', tap: 'r5', things: lamps([0, 1, 1, 2, 2, 3]) },
+    ],
+    then: 'Behind the last door, hundreds of old letters were flying around in circles…',
+    words: [
+      { art: 'lantern', here: 'Rooms and corridors', word: 'nodes and edges', real: 'The things in a graph, and the lines between them.' },
+      { art: 'lantern', t: '1', here: 'Near rooms first', word: 'breadth-first search', real: 'Go out ring by ring. The first time you arrive, it is the shortest way.' },
+      { art: 'lantern', t: '2', here: 'A lit lamp', word: 'visited', real: 'Remember where you have been, or you walk in circles for ever.' },
+    ],
+  },
+  {
+    slug: 'heaps', topic: 'Heaps', color: 'pink', cover: 1,
+    what: 'A heap always keeps the smallest thing on top, without sorting all the others.',
+    why: 'Use it when new things keep coming, and you always need the most urgent one next.',
+    title: 'The letters that would not wait', ask: 'How do you always know what comes next?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'It was the old letter room. Some of the letters had waited here for years.', talk: ['juno', 'Which one is the oldest?'], do: 'Tap the sack.', tap: 'sack', things: [juno(20), a('sack', 'sack', 52, 30, { t: 'post' }), a('nell', 'nell', 84, 16)] },
+      { place: 'study', time: 'night', say: 'The letters hung themselves up. Low numbers were old, and each hung above two younger ones.', do: 'Tap the oldest letter.', tap: 'e0', oops: { e2: 'Look higher. The oldest is always on top.', e1: 'Look higher. The oldest is always on top.', e6: 'Look higher. The oldest is always on top.' }, things: post([2, 5, 3, 9, 7, 8, 4]) },
+      { place: 'study', time: 'night', say: 'Off flew the 2. The last letter, the 4, jumped into the hole.', do: 'Who should be on top? Tap that one.', tap: 'e2', oops: { e0: 'The 4 is not the oldest. Look at the two below.', e1: 'The 3 is older than the 5.' }, things: post([4, 5, 3, 9, 7, 8]) },
+      { place: 'study', time: 'night', say: 'The 3 and the 4 changed places. All the others just stayed where they were.', do: 'Tap the oldest letter now.', tap: 'e0', things: post([3, 5, 4, 9, 7, 8]) },
+      { place: 'study', time: 'night', say: 'Off flew the 3. Then a very old letter came in, with a 1. It got the last place.', do: 'It moves up. Tap the letter it changes places with.', tap: 'e2', oops: { e0: 'One step at a time. First the one right above it.', e1: 'Follow the line up from the 1.' }, things: post([4, 5, 8, 9, 7, 1]) },
+      { place: 'study', time: 'night', say: 'Up it went, past the 8 and past the 4. Now it was next.', do: 'Tap the oldest letter.', tap: 'e0', things: post([1, 5, 4, 9, 7, 8]) },
+    ],
+    then: 'It was for Nell! “Come and find me,” it said. “But the stairs cost coins, so count first.”',
+    words: [
+      { art: 'letter', t: '1', here: 'The oldest letter on top', word: 'heap', real: 'Nobody is smaller than the one above them. So the smallest is on top.' },
+      { art: 'sack', t: 'post', here: 'Who comes next?', word: 'priority queue', real: 'A line where the most urgent goes first. A heap is the usual way to build one.' },
+      { art: 'letter', t: '4', here: 'Changing places', word: 'O(log n)', real: 'Only one path from top to bottom changes. For a million letters, about 20 steps.' },
+    ],
+  },
+  {
+    slug: 'dynamic-programming', topic: 'Dynamic programming', color: 'sky', cover: 3,
+    what: 'You solve small questions first, write the answers down, and use them for the big question.',
+    why: 'It turns work that would take years into a short walk. Many interview questions need it.',
+    title: 'The stairs that cost coins', ask: 'How do you find the cheapest way without trying them all?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'Each stair wanted coins. You could take one step, or jump over one.', talk: ['tobin', 'So many ways up!'], do: 'Tap the first stair.', tap: 's0', things: [...stairs([]), tobin(12, { y: 7 }, 14)] },
+      { place: 'hall', time: 'night', say: 'Mira wrote on each stair the fewest coins to get there. The first one: 3.', do: 'You can jump right to the second. It costs 1. What is its number?', tap: 'c1', oops: { c4: 'You could jump over the first stair. Then you only pay 1.' }, things: [...stairs([3]), a('c1', 'card', 15, 18, { t: '1', y: 34 }), a('c4', 'card', 37, 18, { t: '4', y: 34 })] },
+      { place: 'hall', time: 'night', say: 'To the third stair you come from the 3 or from the 1.', do: 'Where is it cheaper to come from? Tap it.', tap: 's1', oops: { s0: 'There you have already paid 3.' }, things: [...stairs([3, 1]), mira(12, { y: 7 }, 14)] },
+      { place: 'hall', time: 'night', say: '1 and 4 made 5. To the fourth stair you come from the 1 or from the 5.', do: 'Where is it cheaper to come from? Tap it.', tap: 's1', oops: { s2: 'There you have already paid 5.' }, things: [...stairs([3, 1, 5]), mira(12, { y: 7 }, 14)] },
+      { place: 'hall', time: 'night', say: '1 and 1 made 2. And from there, the last stair cost 5 more. That made 7.', do: 'Tap the last stair.', tap: 's4', things: [...stairs([3, 1, 5, 2, 7]), mira(12, { y: 7, m: 'yay' }, 14)] },
+      { place: 'hall', time: 'night', say: 'They never tried all the ways. For each stair, they only looked at the two before it.', do: 'Tap the door.', tap: 'door', things: [mira(20), tobin(42), a('door', 'door', 78, 25)] },
+    ],
+    then: 'Behind the door it was dark. And there was not one way to go. There were many…',
+    words: [
+      { art: 'block', m: 'yay', t: '5', here: 'The number on a stair', word: 'subproblem', real: 'A smaller version of the same question, with its answer.' },
+      { art: 'block', m: 'yay', t: '2', here: 'Writing it down', word: 'memoization', real: 'Keep each answer, so that you never work it out twice.' },
+      { art: 'coin', here: 'From the first stair up', word: 'dynamic programming', real: 'Build the big answer from the small ones.' },
+    ],
+  },
+  {
+    slug: 'backtracking', topic: 'Backtracking', color: 'lilac', cover: 0,
+    what: 'You try one choice after another. When it goes wrong, you undo the last one and try the next.',
+    why: 'It finds every order, every team and every seat in a puzzle, without trying things that cannot work.',
+    title: 'The thread in the maze', ask: 'How do you try everything without getting lost?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'It was a maze. Rafe tied a thread to the wall and held the other end.', talk: ['rafe', 'Now we cannot get lost.'], do: 'Try the first door.', tap: 'd1', oops: { d2: 'From left to right, so that we forget none.' }, things: [rafe(16), a('d1', 'door', 50, 22), a('d2', 'door', 82, 22)] },
+      { place: 'study', time: 'night', say: 'Behind it were two more doors. They went on, always the left one first.', do: 'Try the left door.', tap: 'd3', oops: { d4: 'From left to right, so that we forget none.' }, things: [rafe(16), a('d3', 'door', 50, 22), a('d4', 'door', 82, 22)] },
+      { place: 'study', time: 'night', say: 'A wall! But they did not run all the way back to the entrance.', do: 'How far should they go back?', tap: 'c1', oops: { c2: 'Then they would do the first part all over again.' }, things: [rafe(15, { m: 'sad' }), a('c1', 'card', 52, 38, { t: 'one door', y: 26 }), a('c2', 'card', 52, 38, { t: 'to the start', y: 8 })] },
+      { place: 'study', time: 'night', say: 'They followed the thread back to the last two doors. One of them was done.', do: 'Try the next door.', tap: 'd4', oops: { d3: 'Behind that one is the wall.' }, things: [rafe(16), a('d3', 'door', 50, 22, { off: true }), a('d4', 'door', 82, 22)] },
+      { place: 'study', time: 'night', say: 'Another wall. So everything behind the first door was wrong. They went back one more.', do: 'Try the next door.', tap: 'd2', oops: { d1: 'We have tried everything behind that one.' }, things: [rafe(16), a('d1', 'door', 50, 22, { off: true }), a('d2', 'door', 82, 22)] },
+      { place: 'study', time: 'dawn', say: 'Light! In a warm little room sat an old woman, sorting letters.', talk: ['willa', 'You took your time, Nell.'], do: 'Tap Nell’s grandmother.', tap: 'willa', things: [a('nell', 'nell', 18, 16, { m: 'yay' }), rafe(40), a('willa', 'willa', 72, 16, { m: 'yay' }), a('mail', 'letter', 90, 15, { y: 16 })] },
+    ],
+    then: 'From that day on, every lost letter in the world had somebody who read it. And the gates of Moonwell are always open.',
+    words: [
+      { art: 'door', here: 'Trying a door', word: 'choose', real: 'Make one choice, then solve the rest in the same way.' },
+      { art: 'rafe', here: 'One door back', word: 'backtrack', real: 'Undo the last choice, and only that one. Then try the next.' },
+      { art: 'door', m: 'yay', here: 'Not going in at all', word: 'pruning', real: 'If you can see that a choice must fail, skip it, and everything behind it.' },
     ],
   },
 ]

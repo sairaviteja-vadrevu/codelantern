@@ -31,6 +31,10 @@ pages = [2, 4, 5, 7, 9, 11, 14]
 assert [find(pages, p) for p in pages] == list(range(7)) and find(pages, 8) == -1
 
 assert build(row('sliding-window', 0) + '\n' + row('sliding-window', 1), row=[2, 1, 4, 3, 5, 1])['best'] == 12
+assert build('\n'.join(row('graphs', i) for i in (1, 2, 3)))['far'] == {'kitchen': 0, 'stairs': 1, 'hall': 1, 'attic': 2, 'cellar': 2, 'post': 3}
+assert build(row('heaps', 1) + '\n' + row('heaps', 2))['oldest'] == 2
+assert build('\n'.join(row('dynamic-programming', i) for i in (0, 1, 3)))['total'] == [3, 1, 5, 2, 7]
+assert build(f"{row('backtracking', 0)}\ndef find(place):\n{pad(row('backtracking', 2))}\n{pad(row('backtracking', 3))}\nfind(maze)")['way'] == ['second']
 assert build(row('hash-maps', 2), cloaks=[{'name': 'Juno'}, {'name': 'Tobin'}])['mine'] == {'name': 'Tobin'}
 assert build(row('hash-maps', 3))['hook']('Tobin') == 5
 assert build(row('hash-maps', 4))['cloaks'] == {'Mira': 'the blue cloak'}

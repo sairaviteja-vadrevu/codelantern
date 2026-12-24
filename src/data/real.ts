@@ -373,4 +373,44 @@ export const real: Record<string, Real> = {
     keep: 'Small steps, one after the other. Make the pile small as early as you can.',
     tryIt: { say: 'Build it one step at a time. Run it after each new step, and look at what comes out.', code: "db.notes.aggregate([ { $match: { about: 'Nell' } } ])" },
   },
+  graphs: {
+    rows: [
+      { scene: 1, say: 'Write down for each room where its doors lead. That is the whole graph.', in: 'JavaScript', code: "const doors = {\n  kitchen: ['stairs', 'hall'], stairs: ['kitchen', 'attic'],\n  hall: ['kitchen', 'cellar'], attic: ['stairs', 'post'],\n  cellar: ['hall'], post: ['attic'],\n}", py: { in: 'Python', code: "doors = {\n    'kitchen': ['stairs', 'hall'],\n    'stairs': ['kitchen', 'attic'],\n    'hall': ['kitchen', 'cellar'],\n    'attic': ['stairs', 'post'],\n    'cellar': ['hall'],\n    'post': ['attic'],\n}" } },
+      { scene: 2, say: 'Keep a queue of rooms to look into, and remember how far away each one is.', in: 'JavaScript', code: "const queue = ['kitchen']\nconst far = { kitchen: 0 }", py: { in: 'Python', code: "from collections import deque\n\nqueue = deque(['kitchen'])\nfar = {'kitchen': 0}" } },
+      { scene: 3, say: 'A room that is in `far` has a lit lamp. Skip it. A new one goes to the end of the queue.', in: 'JavaScript', code: 'for (const room of queue) {\n  for (const next of doors[room]) {\n    if (next in far) continue\n    far[next] = far[room] + 1\n    queue.push(next)\n  }\n}', py: { in: 'Python', code: 'while queue:\n    room = queue.popleft()\n    for next_room in doors[room]:\n        if next_room not in far:\n            far[next_room] = far[room] + 1\n            queue.append(next_room)' } },
+      { scene: 4, say: 'The queue goes ring by ring. So the first number you write down is always the smallest.', in: 'The answer', code: 'kitchen 0   stairs 1   hall 1   attic 2   cellar 2   post 3' },
+    ],
+    keep: 'A queue finds the shortest way. A set of visited places keeps you from walking in circles.',
+    tryIt: { say: 'Your own project is full of graphs. In a folder with a package.json, see which package needs which.', code: 'npm ls --all' },
+  },
+  heaps: {
+    rows: [
+      { scene: 1, say: 'Python has a heap built in. In JavaScript you write a small one, as on the practice page.', in: 'JavaScript, with your own push', code: 'const post = []\nfor (const year of [5, 2, 9, 3]) push(post, year)\npost[0]   // 2, the oldest', py: { in: 'Python', code: 'import heapq\n\npost = []\nfor year in [5, 2, 9, 3]:\n    heapq.heappush(post, year)\npost[0]  # 2, the oldest' } },
+      { scene: 2, say: 'Taking the top out puts one path right again. The rest does not move.', in: 'JavaScript, with your own pop', code: 'const oldest = pop(post)', py: { in: 'Python', code: 'oldest = heapq.heappop(post)' } },
+      { scene: 4, say: 'The pyramid is just a list. A little sum tells you who hangs below whom.', in: 'Places in the list', code: 'post[i]           this letter\npost[2 * i + 1]   below it, on the left\npost[2 * i + 2]   below it, on the right' },
+      { scene: 5, say: 'In a real app, jobs must survive a restart. So a database often does this work.', in: 'SQL', code: 'SELECT * FROM jobs ORDER BY priority, created_at LIMIT 1;' },
+    ],
+    keep: 'When you need the smallest again and again, and new things keep coming, use a heap.',
+    tryIt: { say: 'Let Python find the three smallest with a heap.', code: 'python3 -c "import heapq; print(heapq.nsmallest(3, [9, 4, 7, 1, 8]))"' },
+  },
+  'dynamic-programming': {
+    rows: [
+      { scene: 0, say: 'Going up is a chain of small choices. With 50 stairs there are billions of ways.', in: 'What each stair costs, in JavaScript', code: 'const pay = [3, 1, 4, 1, 5]', py: { in: 'What each stair costs, in Python', code: 'pay = [3, 1, 4, 1, 5]' } },
+      { scene: 1, say: 'Say what one box means: `total[i]` is the fewest coins to stand on stair i. The first two are easy.', in: 'JavaScript', code: 'const total = [pay[0], pay[1]]', py: { in: 'Python', code: 'total = [pay[0], pay[1]]' } },
+      { scene: 3, say: 'Every other stair needs only the two answers before it. Take the smaller, and add its own price.', in: 'JavaScript', code: 'for (let i = 2; i < pay.length; i++) {\n  total[i] = pay[i] + Math.min(total[i - 1], total[i - 2])\n}', py: { in: 'Python', code: 'for i in range(2, len(pay)):\n    total.append(pay[i] + min(total[i - 1], total[i - 2]))' } },
+      { scene: 4, say: 'One walk, and the last box holds the answer.', in: 'total', code: '3   1   5   2   7' },
+    ],
+    keep: 'Say what one box means, find which smaller boxes it needs, and fill them in order.',
+    tryIt: { say: 'Without `cache`, this would run for years. With it, Python remembers every answer.', code: 'python3 -c "from functools import cache; f = cache(lambda n: n if n < 2 else f(n-1) + f(n-2)); print(f(90))"' },
+  },
+  backtracking: {
+    rows: [
+      { scene: 0, say: 'This is the maze. Behind a door is another place, a wall, or the light.', in: 'JavaScript', code: "const maze = {\n  first: { left: 'wall', right: 'wall' },\n  second: 'light',\n}\nconst way = []", py: { in: 'Python', code: "maze = {\n    'first': {'left': 'wall', 'right': 'wall'},\n    'second': 'light',\n}\nway = []" } },
+      { scene: 2, say: 'First the two endings: we are there, or it is a dead end.', in: 'Inside the function find(place), in JavaScript', code: "if (place === 'light') return true\nif (place === 'wall') return false", py: { in: 'Inside the function find(place), in Python', code: "if place == 'light':\n    return True\nif place == 'wall':\n    return False" } },
+      { scene: 3, say: 'Then the pattern for every such problem: choose, go on, undo.', in: 'The rest of find(place), in JavaScript', code: 'for (const door in place) {\n  way.push(door)                      // choose\n  if (find(place[door])) return true  // go on\n  way.pop()                           // undo\n}\nreturn false', py: { in: 'The rest of find(place), in Python', code: 'for door in place:\n    way.append(door)       # choose\n    if find(place[door]):  # go on\n        return True\n    way.pop()              # undo\nreturn False' } },
+      { scene: 5, say: 'At the end, `way` holds only the doors that led to the light.', in: 'way', code: "['second']" },
+    ],
+    keep: 'Choose, go on, undo. And stop as soon as you can see that it must fail.',
+    tryIt: { say: 'Paste this in your browser’s console. This pattern steps back millions of times before it says no. Such patterns have frozen real servers.', code: "/^(a+)+$/.test('a'.repeat(25) + 'b')" },
+  },
 }

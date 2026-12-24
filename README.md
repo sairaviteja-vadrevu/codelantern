@@ -1,6 +1,6 @@
 # Ten Hops
 
-For developers: hard ideas told as one simple picture story at a school of magic. Thirty-five topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has five things: a guided project, a skills check, interview questions one at a time, coding problems and a cheat sheet.
+For developers: hard ideas told as one simple picture story at a school of magic. Thirty-nine topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has five things: a guided project, a skills check, interview questions one at a time, coding problems and a cheat sheet.
 
 ```bash
 npm install

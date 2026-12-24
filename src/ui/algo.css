@@ -28,6 +28,18 @@
 .ptr { position: relative; height: 34px }
 .ptr .arrow { position: absolute; top: 1px; width: 0; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--line); transition: left 0.45s var(--out) }
 .ptr b { position: absolute; top: 9px; padding: 1px 9px; border-radius: 99px; background: var(--line); color: var(--sheet); font: 600 0.875rem/1.45 var(--sans); transition: left 0.45s var(--out), transform 0.45s var(--out) }
+/* A small number in a cell: the index, the distance or what was added */
+.strip small { font: 500 0.75rem/1 var(--sans); opacity: 0.8 }
+.strip small + * { margin: 0 }
+.strip i:has(small) { align-content: center; gap: 3px; line-height: 1 }
+.spots { position: relative; aspect-ratio: 2; max-width: 560px; margin-inline: auto }
+.spots svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.spots path { fill: none; stroke: var(--line); stroke-width: 2; vector-effect: non-scaling-stroke }
+.spots i { position: absolute; width: clamp(38px, 11%, 54px); height: clamp(38px, 5vw, 50px); margin: 0; translate: -50% -50%; border-radius: 12px }
+/* Rooms stand on lines, so they stay solid and lose their colour instead */
+.spots .out { opacity: 1; border-style: dashed; color: var(--ink-2, inherit) }
+.squares { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 60px)); gap: 5px; justify-content: center }
+.squares i { margin: 0; height: auto; aspect-ratio: 1 }
 .strip dl { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; padding-inline: 3px }
 .strip dl div { display: flex; gap: 7px }
 .strip dd { font: 500 1rem/1.6 var(--mono) }
@@ -82,3 +94,4 @@
   .top nav a { flex: 1 1 auto; padding-inline: 0.3em }
   .player .deck .step-no { margin-left: 0 }
 }
+.squares .on { transform: none }

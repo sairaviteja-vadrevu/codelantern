@@ -2,6 +2,26 @@ import { hops, type Question } from './hops'
 
 /** Questions for topics that have no lesson with a machine. `a` is the right option, counted from 0. */
 const more: Record<string, Question[]> = {
+  graphs: [
+    { q: 'You want the way with the fewest doors. Which room do you look into next?', options: ['The one you found last', 'The one that has waited longest', 'Any one, it makes no difference'], a: 1, why: 'The oldest first means ring by ring: all rooms one door away, then two. That is a queue.' },
+    { q: 'Why do you remember the rooms you have seen?', options: ['Or you may walk in circles for ever', 'So that you can sort them', 'To find the biggest room'], a: 0, why: 'Doors often lead back. Without the marks, two rooms can send you to each other without end.' },
+    { q: 'Which of these is a graph?', options: ['A list of prices', 'The name of a user', 'Packages that need other packages'], a: 2, why: 'Things with lines between them. The package manager follows the lines to see what to install.' },
+  ],
+  heaps: [
+    { q: 'What do you know for sure about a heap with the smallest on top?', options: ['The whole list is in order', 'The last one is the biggest', 'Nobody is smaller than the one above them'], a: 2, why: 'That one rule is enough to put the smallest on top. Everything else is only half in order.' },
+    { q: 'You read a billion scores and want the best 10. What do you keep?', options: ['A heap with 10 scores', 'All scores, sorted', 'Only the best one'], a: 0, why: 'A new score only has to beat the weakest of the 10. That one sits on top of the heap.' },
+    { q: 'A letter comes into a heap with a million others. About how many steps does it take?', options: ['A million', '20', '1,000'], a: 1, why: 'It only moves up along one path, and the pyramid is about 20 floors high.' },
+  ],
+  'dynamic-programming': [
+    { q: 'Coins of 1, 3 and 4. What are the fewest coins that make 6?', options: ['2', '3', '4'], a: 0, why: '3 + 3. If you take the biggest coin first, you get 4 + 1 + 1, which is three coins.' },
+    { q: 'What makes dynamic programming fast?', options: ['It skips the hard cases', 'It runs on many processors', 'It answers each small question only once'], a: 2, why: 'The same small questions come back again and again. Written down, each costs one look.' },
+    { q: 'You start on such a problem. What do you do first?', options: ['Write the loops', 'Say in one sentence what a box means', 'Sort the input'], a: 1, why: 'For example: “this box holds the fewest coins to stand on stair i”. The rule follows from that.' },
+  ],
+  backtracking: [
+    { q: 'You reach a dead end. How far do you go back?', options: ['To the very beginning', 'To the last choice', 'Two choices at a time'], a: 1, why: 'Only the last choice is undone. Everything before it may still be right.' },
+    { q: 'All teams in your result look the same. What did you forget?', options: ['To save a copy of the list', 'To sort the names', 'To use a bigger list'], a: 0, why: 'You saved the same list many times, and it went on changing. Save `team[:]` or `[...team]`.' },
+    { q: 'Which question fits backtracking?', options: ['Find a name among a million', 'Add up all the prices', 'List every way to seat 6 guests by the rules'], a: 2, why: 'You need all the ways, there are rules, and the list is short.' },
+  ],
   apis: [
     { q: 'You ask an API for spell 99, and there is no such spell. Which status code should come back?', options: ['200', '404', '500'], a: 1, why: '404 means “not found”. A 500 would mean that the server itself broke.' },
     { q: 'Thousands of apps use your API. Which change is safe?', options: ['Rename a field', 'Remove a field nobody should need', 'Add a new optional field'], a: 2, why: 'Old apps simply ignore a new field. Renaming or removing one breaks every app that reads it.' },

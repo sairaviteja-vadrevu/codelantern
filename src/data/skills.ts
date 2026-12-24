@@ -62,6 +62,10 @@ export const skillGroups: { name: string; skills: Skill[] }[] = [
       { slug: 'binary-search', name: 'Binary search', say: 'binary search', find: /\b(binary search|bisect)\b/i, can: ['I have seen it work on a list', 'I can explain why a million items need only 20 looks', 'I can write it without looking, also for an empty list'] },
       { slug: 'sliding-window', name: 'Sliding window', say: 'the sliding window', find: /\b(sliding window|moving average|rolling (sum|average))\b/i, can: ['I have solved one problem with it', 'I can explain which words in a problem point to it', 'I can solve a new one in about 20 minutes'] },
       { slug: 'two-pointers', name: 'Two pointers', say: 'two pointers', find: /\b(two pointers?)\b/i, can: ['I have solved one problem with it', 'I can explain why it needs a sorted list', 'I can solve a new one in about 20 minutes'] },
+      { slug: 'graphs', name: 'Graphs', say: 'graphs', find: /\b(graphs?|bfs|dfs|breadth.first|depth.first|shortest (path|way|route)|dependency (graph|tree|order))\b/i, can: ['I can name a graph in an app I know', 'I can explain why a queue finds the shortest way', 'I can count the ponds in a grid, without help'] },
+      { slug: 'heaps', name: 'Heaps', say: 'heaps and priority queues', find: /\b(heaps?|heapq|priority queues?|top[ -]?(k|\d+))\b/i, can: ['I have used a priority queue or `heapq`', 'I can explain why the smallest is always on top', 'I can find the best 10 of a huge list'] },
+      { slug: 'dynamic-programming', name: 'Dynamic programming', say: 'dynamic programming', find: /\b(dynamic programming|memoi[sz]\w*|knapsack)\b/i, can: ['I have solved one problem with a table', 'I can explain why writing answers down is so much faster', 'I can say what a box means in a new problem, and solve it'] },
+      { slug: 'backtracking', name: 'Backtracking', say: 'backtracking', find: /\b(backtrack\w*|permutations?|combinations?|sudoku)\b/i, can: ['I have written a function that tries, and undoes', 'I can explain what pruning saves', 'I can list every team of three, without help'] },
     ],
   },
   {

@@ -8,7 +8,7 @@ import { env, py, skip } from './py.js'
 
 test('the Python lines beside the pictures run', { skip }, () => {
   const rows = Object.fromEntries(Object.entries(real).map(([slug, r]) => [slug, Object.fromEntries(r.rows.filter((x) => x.py).map((x) => [x.scene, x.py.code]))]))
-  const commands = [[real['sql-nosql'].tryIt.code, '2'], [real['hash-maps'].tryIt.py.code, "'l': 2"], [real['stacks-queues'].tryIt.py.code, "['three', 'two', 'one']"]]
+  const commands = [[real['sql-nosql'].tryIt.code, '2'], [real['hash-maps'].tryIt.py.code, "'l': 2"], [real['stacks-queues'].tryIt.py.code, "['three', 'two', 'one']"], [real.heaps.tryIt.code, '[1, 4, 7]'], [real['dynamic-programming'].tryIt.code, '2880067194370816120']]
   assert.match(execFileSync(py, ['test/python/rows_check.py'], { cwd: root, env, input: JSON.stringify({ rows, commands }) }).toString(), /all fine/)
   for (const r of Object.values(real)) for (const x of r.rows) for (const l of (x.py?.code ?? '').split('\n')) assert.ok(l.length <= 64, l)
 })

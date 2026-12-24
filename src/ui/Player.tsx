@@ -84,20 +84,45 @@ function Stage({ frames: make, demo, guess }: { frames: () => Frame[]; demo: Dem
   )
 }
 
+/** Where each place of a heap hangs. The two below number i are 2i + 1 and 2i + 2. */
+const pyramid = (n: number, floors: number) => ({
+  xy: Array.from({ length: n }, (_, i): [number, number] => { const d = Math.floor(Math.log2(i + 1)); return [((i + 1.5 - 2 ** d) / 2 ** d) * 100, ((d + 0.5) / floors) * 100] }),
+  links: Array.from({ length: Math.max(0, n - 1) }, (_, i): [number, number] => [i >> 1, i + 1]),
+})
+
 function Cells({ f }: { f: Frame }) {
   const n = f.cells.length
   const has = (l: number[] | undefined, i: number) => l?.includes(i)
   const said = Object.entries(f.ptr).map(([k, v]) => `${k} at ${f.cells[v]}`).join(', ')
+  const cls = (i: number) => `${has(f.bad, i) ? 'bad' : has(f.good, i) ? 'good' : has(f.on, i) ? 'on' : ''} ${has(f.out, i) ? 'out' : ''}`
+  const inside = (i: number) => <>{f.tags && <small>{f.tags[i]}</small>}{f.cells[i]}</>
+  const vars = <dl>{f.vars.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  const spots = f.map ?? (f.tree ? pyramid(n, f.tree) : undefined)
+  if (spots) return (
+    <div className="strip" role="img" aria-label={f.map ? `Rooms ${f.cells.join(', ')}, with doors between them.` : `Heap: ${f.cells.join(', ')}`}>
+      <div className={`spots ${f.tree ? 'tree' : ''}`}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{spots.links.map(([a, b]) => <path key={`${a}-${b}`} d={`M${spots.xy[a]}L${spots.xy[b]}`} />)}</svg>
+        {f.cells.map((_, i) => <i key={i} className={cls(i)} style={{ left: `${spots.xy[i][0]}%`, top: `${spots.xy[i][1]}%` }}>{inside(i)}</i>)}
+      </div>
+      {vars}
+    </div>
+  )
+  if (f.cols) return (
+    <div className="strip" role="img" aria-label={`Grid with ${f.cols} columns: ${f.cells.map((c) => c || 'empty').join(', ')}`}>
+      <div className="squares" style={{ '--n': f.cols } as React.CSSProperties}>{f.cells.map((_, i) => <i key={i} className={cls(i)}>{inside(i)}</i>)}</div>
+      {f.vars.length > 0 && vars}
+    </div>
+  )
   return (
     <div className="strip" style={{ '--n': n } as React.CSSProperties} role="img" aria-label={`List: ${f.cells.join(', ')}. ${said}`}>
       <div className="row">
         {f.win && <span className="win" style={{ left: `${(f.win[0] / n) * 100}%`, width: `${((f.win[1] - f.win[0] + 1) / n) * 100}%` }} />}
-        {f.cells.map((c, i) => <i key={i} className={`${has(f.bad, i) ? 'bad' : has(f.good, i) ? 'good' : has(f.on, i) ? 'on' : ''} ${has(f.out, i) ? 'out' : ''}`}>{c}</i>)}
+        {f.cells.map((_, i) => <i key={i} className={cls(i)}>{inside(i)}</i>)}
       </div>
       {Object.entries(f.ptr).map(([k, v]) => (
         <div className="ptr" key={k}><span className="arrow" style={{ left: `${((v + 0.5) / n) * 100}%` }} /><b style={{ left: `${(v / Math.max(1, n - 1)) * 100}%`, transform: `translateX(${(-v / Math.max(1, n - 1)) * 100}%)` }}>{k}</b></div>
       ))}
-      <dl>{f.vars.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {vars}
     </div>
   )
 }

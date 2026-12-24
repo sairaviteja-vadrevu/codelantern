@@ -73,6 +73,9 @@ const people = {
   nell: person({ skin: '#e8b48c', hair: '#8c3f2a', robe: '#8fa3b8', neck: 'var(--lime)', brow: '#8c3f2a',
     back: flip(<path d="M30 26C12 30 12 56 20 68l14-8z" fill="#8c3f2a" />),
     front: <path d="M23 45C15 4 85 4 77 45 73 36 70 32 64 34 60 28 55 28 50 33 45 28 40 28 36 34 30 32 27 36 23 45z" fill="#8c3f2a" /> }),
+  willa: person({ skin: '#e8b48c', hair: '#e4e4f0', robe: '#8fa3b8', neck: 'var(--lime)', old: true, brow: '#8d8aa8',
+    back: <circle cx="50" cy="6" r="14" fill="#e4e4f0" />, front: <path d="M23 45C15 4 85 4 77 45 73 36 70 32 64 34 60 28 55 28 50 33 45 28 40 28 36 34 30 32 27 36 23 45z" fill="#e4e4f0" />,
+    over: <g fill="#ffffff55">{flip(<circle cx="39" cy="46" r="8" />)}<path d="M47 45h6" /></g> }),
   guest1: person({ skin: '#f4cda6', hair: '#c98f3f', robe: '#7bb886', neck: 'var(--pink)', front: <path d="M22 46C12 6 88 6 78 46 74 30 60 26 50 27 40 26 26 30 22 46z" fill="#c98f3f" /> }),
   guest2: person({ skin: '#6f4430', hair: '#2f2430', robe: '#d98bb0', neck: 'var(--lime)', back: <circle cx="50" cy="34" r="35" fill="#2f2430" />, front: <path d="M25 40C26 16 74 16 75 40 66 28 34 28 25 40z" fill="#2f2430" /> }),
 }
@@ -151,6 +154,8 @@ const draw: Record<Art, [height: number, (m: Mood, t?: string) => ReactNode]> = 
   stamp: [104, () => <><circle cx="50" cy="18" r="16" fill={wood} /><path d="M42 32h16l4 34H38z" fill={wood} /><path d="M10 66h80v18H10z" fill="#5b6fb5" /><path d="M16 84h68v8H16z" fill="var(--bad)" /><path d="M6 101h88" strokeDasharray="6 6" /></>],
   dots: [58, () => <><rect x="2" y="2" width="96" height="54" rx="9" fill={paper} />{[[16, 1, 1, 0, 1, 0, 0], [40, 1, 0, 1, 1, 0, 1], [64, 1, 1, 1, 0, 0, 0]].map(([x, ...on]) => on.map((v, i) => <circle key={`${x}${i}`} cx={x + (i % 2) * 11 + 2} cy={15 + Math.floor(i / 2) * 14} r={v ? 4 : 1} fill="var(--ink)" stroke="none" />))}</>],
   sack: [104, (_, t) => <><path d="M34 22C6 40-6 100 14 102h72c20-2 8-62-20-80z" fill="#d9b07a" /><path d="M34 22C26 14 24 6 28 2q11 7 22 0 11 7 22 0c4 4 2 12-6 20z" fill="#c99a5e" /><path d="M32 22h36" strokeWidth="5" />{label(t, 50, 74, (t?.length ?? 0) > 5 ? 20 : (t?.length ?? 0) > 4 ? 23 : 32)}</>],
+  paths: [34, () => <path d="M0 17 33 0H67L100 17M0 17 33 34H67M33 0v34" fill="none" strokeWidth="4" />],
+  lines: [43, () => <path d="M50 2 18 23 0 43M18 23 33 43M50 2 82 23 67 43M82 23 100 43" fill="none" strokeWidth="2" />],
   frame: [44, () => <rect x="1.500" y="1.500" width="97" height="41" rx="9" fill="#ffffff55" />],
 }
 

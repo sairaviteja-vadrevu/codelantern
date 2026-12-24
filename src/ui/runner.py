@@ -36,6 +36,8 @@ def explain(error):
         own = [f.lineno for f in traceback.extract_tb(error.__traceback__) if f.filename == 'answer.py']
         line = own[-1] if own else None
     name = type(error).__name__
+    if isinstance(error, RecursionError):
+        said = 'the function called itself too many times. Does it always stop? If it does, try a list and a loop instead.'
     return (f'Line {line}. ' if line else '') + (f'{name}: {said}' if said else name)
 
 

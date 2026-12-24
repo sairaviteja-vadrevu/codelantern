@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { load } from './helpers.js'
 import { stories } from '../../src/data/stories.ts'
 import { real } from '../../src/data/real.ts'
@@ -41,6 +42,22 @@ test('the algorithm lines work when put together', () => {
   assert.equal(find(pages, 8), -1)
   assert.equal(new Function('row', `${code('sliding-window', 0)}\n${code('sliding-window', 1)}\nreturn best`)([2, 1, 4, 3, 5, 1]), 12)
   assert.equal((0, eval)(`{ ${real['sliding-window'].tryIt.code} }`), 12)
+})
+test('the lines about graphs, heaps, tables and mazes work', () => {
+  const far = new Function(`${code('graphs', 1)}\n${code('graphs', 2)}\n${code('graphs', 3)}\nreturn far`)()
+  assert.equal(Object.entries(far).map((x) => x.join(' ')).join('   '), code('graphs', 4))
+  const heap = readFileSync(new URL('../algorithms/heap.js', import.meta.url), 'utf8').replaceAll('export ', '')
+  assert.deepEqual(new Function(`${heap}\n${code('heaps', 1)}\n${code('heaps', 2)}\nreturn [oldest, post[0]]`)(), [2, 3])
+  const total = new Function(`${[0, 1, 3].map((i) => code('dynamic-programming', i)).join('\n')}\nreturn total`)()
+  assert.equal(total.join('   '), code('dynamic-programming', 4))
+  const numbers = stories.find((s) => s.slug === 'dynamic-programming').scenes[4].things.filter((t) => t.art === 'block').map((t) => +t.t)
+  assert.deepEqual(numbers, total)
+  const way = new Function(`${code('backtracking', 0)}\nfunction find(place) {\n${code('backtracking', 2)}\n${code('backtracking', 3)}\n}\nfind(maze)\nreturn way`)()
+  assert.deepEqual(way, ['second'])
+  assert.equal((0, eval)(real.backtracking.tryIt.code), false)
+  // Each picture with letters is a proper heap, except where the story says that one is in the wrong place
+  const odd = stories.find((s) => s.slug === 'heaps').scenes.slice(1).map((s) => { const n = s.things.filter((t) => t.art === 'letter').map((t) => +t.t); return n.filter((x, i) => i && n[(i - 1) >> 1] > x) })
+  assert.deepEqual(odd, [[], [3], [], [1], []])
 })
 test('the lines from the school of magic work', () => {
   const run = (body, ...names) => new Function(...names, body)
