@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
-import { Check, Play, RotateCcw } from 'lucide-react'
+import { Check, Play } from 'lucide-react'
 import { pyName, solution, type Problem } from '../data/algorithms'
 import { markDid, saveCode, useProgress } from '../store'
 import { Code } from './Code'
 import { Rich } from './bits'
+import { Editor } from './Editor'
 import { start as startRun, warmUp } from './run'
 
 type Row = { ok: boolean; got: string; logs: string[] }
@@ -79,29 +80,8 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
           {hints < tips.length && <button type="button" className="btn small" onClick={() => setHints(hints + 1)}>{hints ? 'Another hint' : 'Give me a hint'}</button>}
         </div>
         <div className="desk">
-          <div className="code">
-            <div className="code-top"><label htmlFor={`e-${p.fn}`}><b>Your answer, in {py ? 'Python' : 'JavaScript'}</b></label>
-              <button type="button" className="btn small" disabled={code === start} onClick={() => { edit(start); setRun({ state: 'idle', rows: [] }) }}><RotateCcw />Start over</button></div>
-            <textarea id={`e-${p.fn}`} value={code} rows={Math.max(9, code.split('\n').length)} spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" wrap="off"
-              onChange={(e) => edit(e.target.value)}
-              onKeyDown={(e) => {
-                const t = e.currentTarget
-                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); return }
-                if (e.nativeEvent.isComposing) return
-                const line = code.slice(code.lastIndexOf('\n', t.selectionStart - 1) + 1, t.selectionStart)
-                // In Python, spaces at the start of a line mean something, so go back one whole step
-                if (py && e.key === 'Backspace' && t.selectionStart === t.selectionEnd && line.length > 1 && !line.trim()) {
-                  e.preventDefault()
-                  t.setRangeText('', t.selectionStart - (line.length % 4 || 4), t.selectionStart, 'end')
-                  return edit(t.value)
-                }
-                if (e.key !== 'Enter') return
-                // Keep the indent of this line, and add one after an opening bracket or a colon
-                e.preventDefault()
-                t.setRangeText(`\n${line.match(/^ */)![0]}${(py ? /[{([:]\s*(#.*)?$/ : /[{([]\s*$/).test(line) ? (py ? '    ' : '  ') : ''}`, t.selectionStart, t.selectionEnd, 'end')
-                edit(t.value)
-              }} />
-          </div>
+          <Editor id={`e-${p.fn}`} label={`Your answer, in ${py ? 'Python' : 'JavaScript'}`} value={code} start={start} indent={py ? '    ' : '  '} opens={py ? /[{([:]\s*(#.*)?$/ : /[{([]\s*$/}
+            onChange={edit} onRun={go} onReset={() => { edit(start); setRun({ state: 'idle', rows: [] }) }} />
           <div className="lab-row">
             <button type="button" className="btn hot" onClick={go}><Play />Run it</button>
             <p className="tip">or press Ctrl or ⌘ and Enter</p>

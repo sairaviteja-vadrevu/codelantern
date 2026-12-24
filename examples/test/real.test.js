@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { load } from './helpers.js'
 import { stories } from '../../src/data/stories.ts'
 import { real } from '../../src/data/real.ts'
 
@@ -62,4 +63,35 @@ test('the sums and hooks in the school are right', () => {
   assert.equal(at('hash-maps').scenes[3].tap, `h${'Tobin'.length}`)
   assert.equal(at('hash-maps').scenes[4].tap, `h${'Mira'.length}`)
   assert.equal('Juno'.length, 4); assert.equal('Rafe'.length, 4)
+})
+
+test('the SQL and MongoDB lines in the last group run', async () => {
+  const { PGlite } = await import('@electric-sql/pglite')
+  const db = await PGlite.create()
+  const rows = async (sql) => (await db.query(sql)).rows
+  await db.exec(`CREATE TABLE pupils (id int PRIMARY KEY, name text); INSERT INTO pupils VALUES (1, 'Mira'), (2, 'Tobin'); ${code('sql-joins', 1)} INSERT INTO loans VALUES (1, 1, 'Old maps')`)
+  assert.deepEqual(await rows(code('sql-joins', 2)), [{ name: 'Mira', title: 'Old maps' }])
+  assert.deepEqual(await rows(code('sql-joins', 3)), [{ name: 'Tobin' }])
+  assert.deepEqual(await rows(real['sql-joins'].tryIt.code), [{ id: 1, name: 'Mira', bed: 'bed 1' }, { id: 2, name: 'Tobin', bed: null }])
+  await db.exec("CREATE TABLE soup (id int, tower text, eaten_on date, eater text); INSERT INTO soup SELECT n, 'East', '2026-10-06', 'e' || n FROM generate_series(1, 13) n; INSERT INTO soup VALUES (14, 'East', '2026-10-07', 'x')")
+  assert.equal((await rows(code('sql-grouping', 1)))[0].bowls, 14)
+  assert.equal((await rows(code('sql-grouping', 2))).length, 1)
+  assert.equal((await rows(code('sql-grouping', 3))).length, 1)
+  assert.deepEqual((await rows(code('sql-grouping', 4))).map((r) => r.eater).sort(), ['e13', 'x'])
+  assert.deepEqual((await rows(real['sql-grouping'].tryIt.code)).map((r) => r.count), [5, 5])
+  await db.exec("CREATE TABLE visits (name text, day date)")
+  assert.match(JSON.stringify(await rows(code('sql-indexes', 1).split('\n')[0])), /Seq Scan on visits/)
+  for (const i of [2, 3, 4]) await db.exec(code('sql-indexes', i))
+  assert.equal((await rows(real['sql-indexes'].tryIt.code)).filter((r) => r.tablename === 'visits').length, 2)
+  await db.close()
+
+  const { askMongo } = await load('../src/ui/ask-mongo.ts', { bundle: true })
+  const docs = (...lines) => askMongo(lines.join(';\n')).mine.docs
+  assert.equal(docs(code('mongodb', 1), "db.trunks.find({ 'things.name': 'book' })").length, 1)
+  assert.equal(docs(code('mongodb', 1), code('mongodb', 2)).length, 0)
+  assert.match(docs(code('mongodb', 1), code('mongodb', 3), code('mongodb', 4), 'db.trunks.find()')[0], /rules: 'new text', rules_id: 'house'/)
+  const notes = "db.notes.insertMany([{ about: 'Nell', place: 'tower' }, { about: 'Nell', place: 'tower' }, { about: 'Nell', place: 'yard' }, { about: 'soup', place: 'hall' }])"
+  assert.deepEqual(docs(notes, code('mongodb-aggregation', 4)), ["{ _id: 'tower', notes: 2 }"])
+  assert.deepEqual(docs(notes, `db.notes.aggregate([${code('mongodb-aggregation', 1)}, ${code('mongodb-aggregation', 2)}])`).length, 2)
+  assert.equal(docs(notes, real['mongodb-aggregation'].tryIt.code).length, 3)
 })

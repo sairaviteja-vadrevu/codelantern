@@ -22,4 +22,4 @@ const python: Plugin = {
   },
 }
 
-export default defineConfig({ plugins: [react(), python], define: { __PYTHON__: JSON.stringify(base) }, worker: { format: 'es' }, build: { chunkSizeWarningLimit: 900 } })
+export default defineConfig({ plugins: [react(), python], define: { __PYTHON__: JSON.stringify(base) }, worker: { format: 'es' }, optimizeDeps: { exclude: ['@electric-sql/pglite'], include: ['mingo'] }, build: { chunkSizeWarningLimit: 900 } })

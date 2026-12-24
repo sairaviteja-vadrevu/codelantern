@@ -102,6 +102,31 @@ const more: Record<string, Question[]> = {
     { q: 'How should a test find the “Buy” button?', options: ['By its CSS class', 'By its role and its name', 'As the third button on the page'], a: 1, why: 'That is how people find it. Classes and places change, although the button still works.' },
     { q: 'Which path most deserves a test through the whole app?', options: ['The search filters', 'The profile picture', 'Paying'], a: 2, why: 'These tests are slow. Keep them for what would hurt the most if it broke.' },
   ],
+  'sql-joins': [
+    { q: 'You join customers and orders with a plain `JOIN`. What happens to a customer with no orders?', options: ['They show up once, with empty fields', 'They are not in the result', 'The query stops with an error'], a: 1, why: 'A plain join keeps only pairs. With `LEFT JOIN`, the customer stays and the order fields are `NULL`.' },
+    { q: 'How do you find the loans where `back` is empty?', options: ['`WHERE back = NULL`', "`WHERE back = ''`", '`WHERE back IS NULL`'], a: 2, why: '`NULL` means “not known”, so comparing with `=` is never true.' },
+    { q: 'An order has 2 items and 3 payments. You join both to the order. How many rows do you get?', options: ['6', '5', '3'], a: 0, why: 'Every item with every payment: 2 times 3. That is why sums are suddenly too high.' },
+  ],
+  'sql-grouping': [
+    { q: 'You want only the towers with more than 10 pupils. Where does that rule go?', options: ['In `HAVING`', 'In `WHERE`', 'In `ORDER BY`'], a: 0, why: '`WHERE` runs before there are groups, so it cannot know how many there are.' },
+    { q: 'After a `LEFT JOIN`, Lotte has no loans. What does `count(*)` say for her?', options: ['0', '1', '`NULL`'], a: 1, why: 'She is still one row, just with an empty loan. `count(l.id)` says 0.' },
+    { q: 'You want each pupil, and next to it their place in the class. Every pupil keeps their own row. What do you use?', options: ['`GROUP BY`', '`DISTINCT`', 'A window function'], a: 2, why: '`rank() OVER (…)` looks at the other rows, but keeps each one. `GROUP BY` makes one row out of many.' },
+  ],
+  'sql-indexes': [
+    { q: 'The plan says “Seq Scan” on a table with 30 rows. What do you do?', options: ['Add an index at once', 'Run `ANALYZE` until it changes', 'Nothing, that is fine'], a: 2, why: 'With so few rows, reading them all is the fastest way. An index would not even be used.' },
+    { q: 'There is an index on `email`. Which one can use it?', options: ["`WHERE email = 'mira@moonwell.example'`", "`WHERE lower(email) = 'mira@moonwell.example'`", "`WHERE email LIKE '%moonwell.example'`"], a: 0, why: 'The index is sorted by `email` as it is, from the first letter on. The other two ask something else.' },
+    { q: 'You often ask for one customer’s orders, newest first. Which index is best?', options: ['`(created_at, customer_id)`', '`(customer_id, created_at)`', 'Two indexes, one on each column'], a: 1, why: 'First the column that you compare with `=`, then the one that you sort by. Then the rows are already in order.' },
+  ],
+  mongodb: [
+    { q: 'Where do you keep the lines of an order?', options: ['Inside the order', 'In their own collection, with a reference', 'In one long text'], a: 0, why: 'They belong to one order, there are only a few, and you nearly always read them together.' },
+    { q: 'A page gets a million likes. Where do you keep who liked it?', options: ['In a list inside the page', 'In the name of the collection', 'In their own collection'], a: 2, why: 'A list that grows without end makes the document slow, and at 16 MB it is over.' },
+    { q: 'Two people press “like” at the same time. What counts both?', options: ['Read the number, add 1, save it', 'Use `$inc`', 'Save the whole document again'], a: 1, why: 'The database adds them one after the other. If your code does the sum, both may write the same number.' },
+  ],
+  'mongodb-aggregation': [
+    { q: 'Where does `$match` go, if you can choose?', options: ['At the end', 'After `$group`', 'At the beginning'], a: 2, why: 'There it can use an index, and all the other steps get fewer documents.' },
+    { q: 'What does `$lookup` give you when it finds one match?', options: ['A list with one document in it', 'The document itself', 'Only its `_id`'], a: 0, why: 'It is always a list, also with one match or none. `$unwind` takes the document out.' },
+    { q: 'Sam has no `trunk`. You use `$unwind` on it. What happens to Sam?', options: ['He stays, with an empty trunk', 'He disappears', 'MongoDB stops with an error'], a: 1, why: 'Without a word! Add `preserveNullAndEmptyArrays: true` if you need him.' },
+  ],
 }
 
 export const quizFor = (slug: string) => more[slug] ?? hops.find((h) => h.slug === slug)?.quiz

@@ -44,6 +44,16 @@ export const skillGroups: { name: string; skills: Skill[] }[] = [
     ],
   },
   {
+    name: 'Ask a database',
+    skills: [
+      { slug: 'sql-joins', name: 'SQL joins', say: 'SQL', find: /\b(joins?(?= (on|two|the|three|several|tables?))|joined tables|n\+1|foreign keys?|subquer(y|ies))\b/i, can: ['I have joined two tables to answer a question', 'I can explain when a `LEFT JOIN` becomes a normal one by mistake', 'I can write a query over three tables, without help'] },
+      { slug: 'sql-grouping', name: 'SQL grouping', say: 'reports in SQL', find: /\b(group by|dashboards?|reports?|analytics|aggregat\w+|window functions?)\b/i, can: ['I have used `GROUP BY` for a report or a chart', 'I can explain `WHERE` and `HAVING`, and which runs first', 'I can find the newest order of each customer with one query'] },
+      { slug: 'sql-indexes', name: 'SQL indexes', say: 'query tuning', find: /\b(index(es)?|explain analyze|query plans?|slow quer(y|ies)|query tuning)\b/i, can: ['I have added an index, and the page got faster', 'I can explain why the order of the columns in an index matters', 'I can read a query plan and mend a slow query'] },
+      { slug: 'mongodb', name: 'MongoDB', say: 'MongoDB', find: /\b(mongo\w*|embedded documents?)\b/i, can: ['I have saved and changed documents in MongoDB', 'I can explain when to embed, and when to reference', 'I can design the documents for a small shop, and defend them'] },
+      { slug: 'mongodb-aggregation', name: 'MongoDB aggregation', say: 'MongoDB pipelines', find: /\b(aggregation pipelines?|\$(lookup|group|match|unwind))/i, can: ['I have used a pipeline with `$match` and `$group`', 'I can explain why the order of the steps matters', 'I can turn a SQL report into a pipeline'] },
+    ],
+  },
+  {
     name: 'Data structures and algorithms',
     skills: [
       { slug: 'hash-maps', name: 'Hash maps', say: 'hash maps', find: /\b(hash ?maps?|look-?ups?|new map|dedup\w*|duplicates?|group(ed|ing)? by)\b/i, can: ['I use objects or a `Map` to look things up', 'I can explain why a lookup takes about one step', 'I can find two numbers with a given sum in one pass'] },

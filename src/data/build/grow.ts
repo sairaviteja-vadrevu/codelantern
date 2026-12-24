@@ -32,6 +32,7 @@ export const grow: Record<string, Extra> = {
         packages: [], check: standIn, setup: [{ cmd: 'createdb school', does: 'Make an empty PostgreSQL database' }, { cmd: 'psql school -f tables.sql', does: 'Run the file' }], files: [{ name: 'tables.sql', code: tables }],
         notes: ['`REFERENCES` means that a loan must belong to a real pupil. A mistake in your code cannot break that.', 'The name is saved once. If Tobin changes his name, you change one row.', '`JOIN` puts the two tables together for one question.'],
         mistake: 'Saving a list in one text column, such as “Cakes, Pens”. You cannot search it, count it or check it. Make a second table.',
+        more: { to: '/story/sql-joins#ask', label: 'Write joins yourself' },
       },
       {
         id: 'documents', tab: 'Documents', title: 'Things of any shape, in PostgreSQL',
@@ -39,6 +40,7 @@ export const grow: Record<string, Extra> = {
         packages: [], check: standIn, setup: [{ cmd: 'createdb shop', does: 'Make an empty PostgreSQL database' }, { cmd: 'psql shop -f documents.sql', does: 'Run the file' }], files: [{ name: 'documents.sql', code: documents }],
         notes: ['What every product has is a normal column. Only the odd details go in the document.', '`@>` means “contains”. The GIN index makes it quick.', '`->>` always gives back text, so turn it into a number before you calculate.'],
         mistake: 'Putting everything in one document because it feels easy. Then nothing checks that a price is really there.',
+        more: { to: '/story/mongodb#ask', label: 'Try MongoDB yourself' },
       },
     ],
     interview: [

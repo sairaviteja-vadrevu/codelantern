@@ -1,11 +1,11 @@
-/** Three mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24)
-    and the dots under the picture (25 to 30).
+/** Four mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24),
+    the dots under the picture (25 to 30) and the bowl too many (31 to 35).
     The school, its people and its magic are our own. Do not borrow names, places or details from existing books or films.
     Each chapter is also one topic. Keep this file free of imports, so the tests can load it. */
 export type Mood = 'ok' | 'yay' | 'sad' | 'sleep'
 export type Place = 'town' | 'lake' | 'meadow' | 'shore' | 'yard' | 'study' | 'hall'
 export type Time = 'dusk' | 'night' | 'dawn'
-export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'vera' | 'guest1' | 'guest2'
+export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'vera' | 'nell' | 'guest1' | 'guest2'
 export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block' | 'wall' | 'stamp' | 'dots' | 'sack'
 type More = {
   /** lift off the ground */ y?: number
@@ -86,6 +86,7 @@ export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'Build it for real', line: 'Many users, many parts, many people.', slugs: ['scale', 'design', 'git'] },
   { name: 'When it grows', line: 'The big choices, and how to keep code easy to change.', slugs: ['sql-nosql', 'message-queues', 'rate-limiting', 'microservices', 'solid'] },
   { name: 'Frontend', line: 'The part that people see and touch.', slugs: ['browser', 'event-loop', 'components', 'web-performance', 'accessibility', 'testing'] },
+  { name: 'Ask a database', line: 'SQL and MongoDB. You write real queries, right on the page.', slugs: ['sql-joins', 'sql-grouping', 'sql-indexes', 'mongodb', 'mongodb-aggregation'] },
 ]
 
 export const stories: Story[] = [
@@ -670,11 +671,109 @@ export const stories: Story[] = [
       { place: 'hall', time: 'night', say: 'They mended it, and kept the test. If it ever breaks again, they will know at once.', do: 'Tap the list.', tap: 'scroll', things: [juno(18, { m: 'yay' }), a('scroll', 'scroll', 49, 23), rafe(80, { m: 'yay' })] },
       { place: 'hall', time: 'dawn', say: 'And the show? It was wonderful. Vera read every picture aloud, and the town cheered.', do: 'Tap Vera.', tap: 'vera', things: [a('vera', 'vera', 16, 16, { m: 'yay' }), wall(55, { m: 'yay' }), mira(89, { m: 'yay' }, 15)] },
     ],
-    then: 'The end, for now. And if you forget something, the gates of Moonwell are always open.',
+    then: 'All was well at Moonwell. Until one evening, when there was one bowl of soup too many…',
     words: [
       { art: 'spark', here: 'The quick little spell', word: 'unit test', real: 'Tries one small piece by itself. Fast, so you have many.' },
       { art: 'gate', m: 'yay', here: 'The whole show', word: 'end-to-end test', real: 'Uses the real app in a real browser. Slow, so you have a few.' },
       { art: 'scroll', here: 'The test they kept', word: 'regression test', real: 'Written for a bug, so the same bug cannot come back unseen.' },
+    ],
+  },
+  {
+    slug: 'sql-joins', topic: 'SQL joins', color: 'sky', cover: 2,
+    what: 'A join puts two tables side by side, and matches the rows that belong together.',
+    why: 'Each fact lives in one table. Nearly every real question needs two or three of them at once.',
+    title: 'The bed without a name', ask: 'How do you ask two lists one question?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'It was the fourth year. At supper, there was one bowl of soup too many.', talk: ['juno', 'Who is that for?'], do: 'Tap the bowl.', tap: 'soup', things: [juno(19), a('soup', 'soup', 50, 20), tobin(81)] },
+      { place: 'study', time: 'dusk', say: 'Rafe had two lists. One said who lives here. The other said which beds are used.', do: 'Tap Rafe.', tap: 'rafe', things: [a('table', 'table', 20, 27), a('c1', 'card', 20, 26, { t: 'names', y: 25 }), rafe(50), a('t2', 'table', 80, 27), a('c2', 'card', 80, 26, { t: 'beds', y: 25 })] },
+      { place: 'study', time: 'night', say: 'Each pupil had a number, and each bed had one too. The same number means: they belong together.', do: 'Tobin is number 2. Tap his bed.', tap: 'b2', oops: { b1: 'That is number 1. Look for a 2.', b3: 'That is number 3. Look for a 2.' }, things: [tobin(16), a('c1', 'card', 16, 24, { t: 'number 2', y: 28 }), a('b1', 'block', 47, 22, { t: 'bed 1', y: 4 }), a('b2', 'block', 86, 22, { t: 'bed 2', y: 4 }), a('b3', 'block', 66, 22, { t: 'bed 3', y: 18 })] },
+      { place: 'study', time: 'night', say: 'Soon each bed had a name beside it. But one bed had none, and it was still warm!', talk: ['rafe', 'Nobody lives there!'], do: 'Tap the bed without a name.', tap: 'b4', oops: { b1: 'That one is Mira’s.', b2: 'That one is Tobin’s.' }, things: [rafe(15), a('b1', 'block', 58, 40, { t: 'Mira 1', y: 24 }), a('b2', 'block', 58, 40, { t: 'Tobin 2', y: 13 }), a('b4', 'block', 58, 40, { t: '? 4', y: 2, m: 'sad' })] },
+      { place: 'study', time: 'night', say: '“If I only write down the pairs, I never see it,” said Rafe.', do: 'Which list shows the empty place?', tap: 'c2', oops: { c1: 'Then the odd bed is gone, and the secret too.' }, things: [rafe(14), a('c1', 'card', 46, 34, { t: 'only pairs', y: 6 }), a('c2', 'card', 81, 33, { t: 'all beds', y: 6 })] },
+    ],
+    then: 'Somebody was sleeping at Moonwell in secret. And that somebody liked soup…',
+    words: [
+      { art: 'card', t: 'number 2', here: 'The same number', word: 'foreign key', real: 'A column that points to a row in another table, such as `pupil_id`.' },
+      { art: 'table', here: 'Two lists, side by side', word: 'JOIN', real: 'Keeps only the pairs. A row with no partner is left out.' },
+      { art: 'block', t: '? 4', m: 'sad', here: 'Every bed, also the odd one', word: 'LEFT JOIN', real: 'Keeps every row of the first table. Where there is no partner, you get `NULL`.' },
+    ],
+  },
+  {
+    slug: 'sql-grouping', topic: 'SQL grouping', color: 'yellow', cover: 1,
+    what: 'Grouping puts rows into piles, and gives you one line for each pile: how many, how much, the highest.',
+    why: 'Every report, chart and dashboard is built on it. It is also a favourite in SQL interviews.',
+    title: 'Who eats the soup?', ask: 'How do you turn many rows into one number?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'The cook wrote down every bowl of soup. The list was as long as the hall!', talk: ['rafe', 'I cannot read all this.'], do: 'Tap the long list.', tap: 'long', things: [rafe(17, { m: 'sad' }), a('long', 'long', 62, 56)] },
+      { place: 'hall', time: 'dusk', say: 'So he cut it up, and made a pile for each tower.', do: 'This one is for the North. Tap its pile.', tap: 'p1', oops: { p2: 'Those are the bowls of the South.', p3: 'Those are the bowls of the East.' }, things: [a('n', 'card', 50, 26, { t: 'North', y: 32 }), a('p1', 'basket', 20, 24, { t: 'North' }), a('p2', 'basket', 50, 24, { t: 'South' }), a('p3', 'basket', 80, 24, { t: 'East' })] },
+      { place: 'hall', time: 'night', say: 'Then he counted each pile. In every tower there are twelve hungry pupils.', do: 'Which tower eats one too many?', tap: 'p3', oops: { p1: 'Twelve pupils, twelve bowls. That is right.', p2: 'Twelve pupils, twelve bowls. That is right.' }, things: [a('p1', 'basket', 20, 25, { t: 'North 12' }), a('p2', 'basket', 50, 25, { t: 'South 12' }), a('p3', 'basket', 80, 25, { t: 'East 13' })] },
+      { place: 'hall', time: 'night', say: '“Now a pile for each evening,” said Rafe. “And I keep only what is more than twelve.”', do: 'Tap the pile that he keeps.', tap: 'p2', oops: { p1: 'That is just twelve. He lets it go.', p3: 'That is just twelve. He lets it go.' }, things: [rafe(12, {}, 16), a('p1', 'basket', 35, 22, { t: 'Mon 12' }), a('p2', 'basket', 60, 22, { t: 'Tue 13' }), a('p3', 'basket', 86, 22, { t: 'Wed 12' })] },
+      { place: 'hall', time: 'night', say: 'And who took the last bowl, on each of those evenings? Small steps led up to the old library.', do: 'Tap the door.', tap: 'door', things: [mira(18), rafe(42), a('door', 'door', 79, 27)] },
+    ],
+    then: 'In the library lay a book with twenty thousand lines. And not one ribbon in it…',
+    words: [
+      { art: 'basket', t: 'North', here: 'A pile for each tower', word: 'GROUP BY', real: 'Rows with the same value go together. You get one line for each group.' },
+      { art: 'basket', t: 'East 13', here: 'Count each pile', word: 'count, sum, max', real: 'Aggregate functions: many rows go in, one value comes out.' },
+      { art: 'basket', t: 'Tue 13', here: 'Keep only the big piles', word: 'HAVING', real: 'Chooses between groups. `WHERE` chooses between rows, before there are groups.' },
+    ],
+  },
+  {
+    slug: 'sql-indexes', topic: 'SQL indexes', color: 'orange', cover: 2,
+    what: 'An index is a small, sorted copy of a column that says where each row is. The database looks there first.',
+    why: 'A missing index is the most common reason for a slow page. Adding it is often one line.',
+    title: 'The book with no ribbons', ask: 'Why is my query slow?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'Everybody who came to the library wrote their name in one huge book. Twenty thousand lines!', do: 'Tap the book.', tap: 'book', things: [juno(18), a('book', 'book', 62, 44)] },
+      { place: 'study', time: 'night', say: 'Tobin started at the first line. When the clock rang, he was at line forty.', talk: ['tobin', 'This takes all year!'], do: 'Tap the clock.', tap: 'clock', things: [tobin(18, { m: 'sad' }), a('book', 'book', 51, 32), a('clock', 'clock', 84, 20)] },
+      { place: 'study', time: 'night', say: 'Orla laughed. She made a thin little book: every name in order, and the line to look at.', talk: ['orla', 'Look here first.'], do: 'Tap the little book.', tap: 'tome', things: [a('orla', 'orla', 19, 17), a('tome', 'tome', 48, 17, { t: 'A–Z' }), a('book', 'book', 80, 34)] },
+      { place: 'study', time: 'night', say: 'Names were quick to find now. But they wanted to know: who came last Tuesday?', do: 'Which little book helps? Tap it.', tap: 't2', oops: { t1: 'It is sorted by name. The Tuesdays are all over it.' }, things: [mira(16), a('t1', 'tome', 49, 21, { t: 'A–Z' }), a('t2', 'tome', 81, 21, { t: 'day' })] },
+      { place: 'study', time: 'night', say: '“Let us make ten of them!” said Tobin. But then each new line must go into all ten.', talk: ['orla', 'And who writes that?'], do: 'Tap poor Orla.', tap: 'orla', things: [a('orla', 'orla', 17, 17, { m: 'sad' }), ...['A–Z', 'day', 'hour', 'age', 'hat'].map((t, i) => a(`t${i}`, 'tome', 38 + i * 13, 12, { t }))] },
+      { place: 'study', time: 'night', say: 'So they kept two. They looked up last Tuesday, and found one line with no name. Just a small key!', do: 'Tap the key.', tap: 'key', things: [juno(18, { m: 'yay' }), a('key', 'key', 51, 20, { y: 8 }), tobin(83, { m: 'yay' })] },
+    ],
+    then: 'It was not a drawing. It was a real key. And under the roof stood a trunk…',
+    words: [
+      { art: 'book', here: 'Line after line', word: 'sequential scan', real: 'The database reads the whole table. Fine for 100 rows, bad for a million.' },
+      { art: 'tome', t: 'A–Z', here: 'The thin little book', word: 'index', real: 'Sorted, so it finds a value in a few steps. It then jumps to the row.' },
+      { art: 'orla', m: 'sad', here: 'Ten books to keep', word: 'write cost', real: 'Every new row must also go into every index. So make only those that you use.' },
+    ],
+  },
+  {
+    slug: 'mongodb', topic: 'MongoDB', color: 'lime', cover: 1,
+    what: 'MongoDB keeps documents: whole things, with lists and smaller things inside, much like JSON.',
+    why: 'Many teams use it, often with Node.js or Python. Its hardest question is what to put inside a document.',
+    title: 'The trunk under the roof', ask: 'What do you keep together, and what apart?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'Under the roof stood the trunks. There was one more trunk than there were pupils.', talk: ['mira', 'Whose is that?'], do: 'It has no name. Tap it.', tap: 't3', oops: { t1: 'That is Juno’s trunk.', t2: 'That is Rafe’s trunk.' }, things: [mira(13), a('t1', 'chest', 37, 22, { t: 'Juno' }), a('t2', 'chest', 62, 22, { t: 'Rafe' }), a('t3', 'chest', 87, 22)] },
+      { place: 'hall', time: 'night', say: 'The key fitted! Everything of one person lay there together: a bowl, a book and a lantern.', do: 'Tap the open trunk.', tap: 'chest', things: [mira(14, { m: 'yay' }), a('chest', 'chest', 40, 25, { t: '?' }), a('bowl', 'soup', 63, 11), a('tome', 'tome', 77, 11), a('lantern', 'lantern', 91, 10)] },
+      { place: 'hall', time: 'night', say: 'No two trunks were the same, and nobody minded. Juno had books. Ines had a kite.', do: 'Who has a kite? Tap her trunk.', tap: 't2', oops: { t1: 'Juno has books, not a kite.' }, things: [juno(14), a('t1', 'chest', 43, 27, { t: 'Juno' }), a('t2', 'chest', 80, 27, { t: 'Ines' })] },
+      { place: 'hall', time: 'night', say: 'But each trunk also held all the school rules. Then one rule changed, and every copy was wrong!', talk: ['rafe', 'Thirty-six copies!'], do: 'Tap poor Rafe.', tap: 'rafe', things: [rafe(16, { m: 'sad' }), a('s1', 'scroll', 42, 19), a('s2', 'scroll', 64, 19), a('s3', 'scroll', 86, 19)] },
+      { place: 'hall', time: 'night', say: 'So they hung the rules up once, for all. In the trunks lay only a note that said where.', do: 'Tap the rules.', tap: 'scroll', things: [a('t1', 'chest', 19, 24, { t: 'Juno' }), a('scroll', 'scroll', 51, 24, { y: 16 }), a('t2', 'chest', 82, 24, { t: 'Rafe' })] },
+      { place: 'hall', time: 'night', say: 'And at the bottom of the secret trunk lay an old letter. “Dear Nell,” it began.', talk: ['juno', 'Her name is Nell!'], do: 'Tap the letter.', tap: 'letter', things: [juno(17, { m: 'yay' }), letter(50, 9), a('chest', 'chest', 81, 26)] },
+    ],
+    then: 'Now they had a name. But where was Nell? There were a hundred notes, and no answer…',
+    words: [
+      { art: 'chest', t: 'Juno', here: 'One trunk', word: 'document', real: 'One thing with all its details. Documents live in a collection, as rows live in a table.' },
+      { art: 'soup', here: 'What lies inside', word: 'embedding', real: 'Keep it in the document when it belongs to one thing, and you read them together.' },
+      { art: 'scroll', here: 'The rules on the wall', word: 'reference', real: 'Keep it once, and save only its `_id`, when many share it or when the list grows without end.' },
+    ],
+  },
+  {
+    slug: 'mongodb-aggregation', topic: 'MongoDB aggregation', color: 'pink', cover: 2,
+    what: 'A pipeline is a row of small steps. Each step takes documents, changes them, and hands them on.',
+    why: 'It is how MongoDB counts, groups and joins. If you know SQL, you already know most of the ideas.',
+    title: 'Four helpers in a row', ask: 'How do you get one answer out of many documents?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'Everybody had written a note about what they saw. A whole sack full, about all kinds of things.', talk: ['tobin', 'Where do we begin?'], do: 'Tap the sack.', tap: 'sack', things: [tobin(20), a('sack', 'sack', 64, 34, { t: 'notes' })] },
+      { place: 'hall', time: 'night', say: '“Let us stand in a row,” said Mira. “I keep only the notes about Nell, and pass them on.”', do: 'Mira is the first. Tap her.', tap: 'mira', things: [a('sack', 'sack', 14, 21, { t: 'notes' }), mira(36), tobin(54, {}, 16), juno(72, {}, 16), rafe(90, {}, 15)] },
+      { place: 'hall', time: 'night', say: 'Tobin made a pile for each place, and counted. Then Juno put the biggest pile in front.', do: 'Which pile goes in front? Tap it.', tap: 'p2', oops: { p1: 'Only 2 notes. Look for the most.', p3: 'Only 4 notes. Look for the most.' }, things: [juno(12, {}, 16), a('p1', 'basket', 36, 22, { t: 'yard 2' }), a('p2', 'basket', 61, 22, { t: 'tower 9' }), a('p3', 'basket', 86, 22, { t: 'lake 4' })] },
+      { place: 'hall', time: 'night', say: 'Once they had tried it the other way: first count everything, then look for Nell. It took all night.', do: 'What should be the first step?', tap: 'c1', oops: { c2: 'Then everybody works with all the notes.' }, things: [mira(13), a('c1', 'card', 46, 34, { t: 'only Nell', y: 6 }), a('c2', 'card', 81, 33, { t: 'count all', y: 6 })] },
+      { place: 'yard', time: 'night', say: 'Rafe took the first pile: the star tower! And there she sat. She had run away from the town.', talk: ['nell', 'Do I have to go?'], do: 'Tap Nell.', tap: 'nell', things: [a('tower', 'tower', 77, 26), a('nell', 'nell', 52, 16, { m: 'sad' }), rafe(18)] },
+      { place: 'hall', time: 'dawn', say: 'Professor Alder smiled. “Who do you think put out that bowl every evening?” she asked.', talk: ['alder', 'It was always yours.'], do: 'Tap the bowl.', tap: 'soup', things: [alder(17, { m: 'yay' }), a('soup', 'soup', 43, 18), a('nell', 'nell', 67, 16, { m: 'yay' }), mira(89, { m: 'yay' }, 16)] },
+    ],
+    then: 'That night Rafe wrote a name beside bed number four. And if you forget something, the gates of Moonwell are always open.',
+    words: [
+      { art: 'mira', here: 'Only the notes about Nell', word: '$match', real: 'Keeps some documents. Put it first, so that all the other steps have less to do.' },
+      { art: 'basket', t: 'tower 9', here: 'A pile for each place', word: '$group', real: 'Like `GROUP BY` in SQL. Its `_id` says what makes a pile.' },
+      { art: 'letter', here: 'Handing it on', word: 'pipeline', real: 'A list of steps. What comes out of one goes into the next.' },
     ],
   },
 ]

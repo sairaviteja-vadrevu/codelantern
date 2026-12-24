@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { algos } from '../data/algorithms'
+import { asks } from '../data/queries'
 import { Link } from '../ui/bits'
 
 export default function Deeper() {
@@ -16,7 +17,8 @@ export default function Deeper() {
         <Link to="/me" viewTransition className="tile wide c-lilac"><h2>My skills</h2><p>See what you already know, what to learn next, and how to talk about your work.</p><ArrowRight aria-hidden /></Link>
         <Link to="/interview" viewTransition className="tile c-yellow"><h2>Interview practice</h2><p>One question at a time. Say it out loud, then compare.</p><ArrowRight aria-hidden /></Link>
         <Link to="/algorithms" viewTransition className="tile c-orange"><h2>Solve problems</h2><p>{algos.reduce((n, a) => n + a.problems.length, 0)} coding problems you can run right here.</p><ArrowRight aria-hidden /></Link>
-        <Link to="/cheatsheet" viewTransition className="tile c-lime"><h2>Cheat sheet</h2><p>Every idea on one page.</p><ArrowRight aria-hidden /></Link>
+        <Link to="/story/sql-joins#ask" viewTransition className="tile c-pink"><h2>Ask a database</h2><p>{Object.values(asks).reduce((n, a) => n + a.list.length, 0)} questions in SQL and MongoDB. You write the query, and see the rows.</p><ArrowRight aria-hidden /></Link>
+        <Link to="/cheatsheet" viewTransition className="tile wide c-lime"><h2>Cheat sheet</h2><p>Every idea on one page.</p><ArrowRight aria-hidden /></Link>
       </div>
     </main>
   )

@@ -323,4 +323,54 @@ export const real: Record<string, Real> = {
     keep: 'Test what people see and do, not how the code looks inside. Then you can change the inside freely.',
     tryIt: { say: 'You can write a test with no tools at all. Change the 4 and paste it again.', code: "console.assert(2 + 2 === 4, 'My maths is broken')" },
   },
+  'sql-joins': {
+    rows: [
+      { scene: 1, say: 'Each fact lives in one place. A loan does not hold the name of the pupil, only a number that points to it.', in: 'SQL', code: 'CREATE TABLE loans (\n  id       int PRIMARY KEY,\n  pupil_id int NOT NULL REFERENCES pupils (id),\n  title    text NOT NULL\n);' },
+      { scene: 2, say: 'A join puts the rows side by side. After `ON`, you say which numbers must be the same.', in: 'SQL', code: 'SELECT p.name, l.title\nFROM loans l\nJOIN pupils p ON p.id = l.pupil_id;' },
+      { scene: 3, say: 'Who has no loan at all? Keep everybody, and look for the empty places.', in: 'SQL', code: 'SELECT p.name\nFROM pupils p\nLEFT JOIN loans l ON l.pupil_id = p.id\nWHERE l.id IS NULL;' },
+      { scene: 4, say: 'This is the choice you make every time: only the pairs, or everybody.', in: 'Which one?', code: 'JOIN        only the pairs\nLEFT JOIN   every row of the first table\nFULL JOIN   every row of both tables' },
+    ],
+    keep: 'First ask what one row of the answer stands for. Then choose the join.',
+    tryIt: { say: 'You do not need any tables to try a join. This one shows Tobin with an empty bed.', code: "SELECT *\nFROM (VALUES (1, 'Mira'), (2, 'Tobin')) p (id, name)\nLEFT JOIN (VALUES (1, 'bed 1')) b (id, bed) USING (id);" },
+  },
+  'sql-grouping': {
+    rows: [
+      { scene: 1, say: 'Same tower, same pile. You get one row back for each pile.', in: 'SQL', code: 'SELECT tower, count(*) AS bowls\nFROM soup\nGROUP BY tower;' },
+      { scene: 2, say: 'There is more than counting. You can add up, or look for the smallest and the biggest.', in: 'SQL', code: 'SELECT tower, count(*), max(eaten_on), min(eaten_on)\nFROM soup\nGROUP BY tower;' },
+      { scene: 3, say: '`WHERE` chooses rows before the piles are made. `HAVING` chooses piles.', in: 'SQL', code: "SELECT eaten_on, count(*)\nFROM soup\nWHERE tower = 'East'\nGROUP BY eaten_on\nHAVING count(*) > 12;" },
+      { scene: 4, say: 'Do you need a whole row from each pile, such as the last one? Then number the rows inside it.', in: 'SQL', code: 'SELECT eaten_on, eater FROM (\n  SELECT *, row_number() OVER (\n    PARTITION BY eaten_on ORDER BY id DESC) AS n\n  FROM soup\n) numbered\nWHERE n = 1;' },
+    ],
+    keep: 'WHERE, then GROUP BY, then HAVING. If you know the order, most mistakes explain themselves.',
+    tryIt: { say: 'This makes the numbers 1 to 10, and counts the even and the odd ones.', code: 'SELECT n % 2 AS odd, count(*)\nFROM generate_series(1, 10) n\nGROUP BY odd;' },
+  },
+  'sql-indexes': {
+    rows: [
+      { scene: 1, say: 'Put `EXPLAIN` in front of a query. It shows the way the database wants to take.', in: 'PostgreSQL', code: "EXPLAIN SELECT * FROM visits WHERE name = 'Nell';\n\nSeq Scan on visits     (it reads every line)" },
+      { scene: 2, say: 'One line makes the thin little book. PostgreSQL uses a tree for it, a **B-tree**.', in: 'SQL', code: 'CREATE INDEX visits_name ON visits (name);' },
+      { scene: 3, say: 'An index on the name does not help with the day. For “this person, on these days”, put both in one.', in: 'SQL', code: 'CREATE INDEX visits_day ON visits (day);\nCREATE INDEX visits_name_day\nON visits (name, day);' },
+      { scene: 4, say: 'Each new row goes into every index too. So throw away the ones that nobody uses.', in: 'SQL', code: '-- visits_name_day does its job\nDROP INDEX visits_name;' },
+    ],
+    keep: 'Look at the plan, add one index, and look at the plan again. Never guess.',
+    tryIt: { say: 'See all the indexes that your own database has already.', code: "SELECT tablename, indexdef FROM pg_indexes\nWHERE schemaname = 'public';" },
+  },
+  mongodb: {
+    rows: [
+      { scene: 1, say: 'One document holds the whole thing: texts, numbers, and lists of smaller things.', in: 'MongoDB', code: "db.trunks.insertOne({\n  owner: 'Nell',\n  things: [{ name: 'bowl', count: 1 },\n           { name: 'book', count: 3 }]\n})" },
+      { scene: 2, say: 'You can look inside the lists with a dot. Only documents that have the field can match.', in: 'MongoDB', code: "db.trunks.find({ 'things.name': 'kite' })" },
+      { scene: 3, say: 'If many documents hold a copy, you must change them all. If you miss one, it is wrong.', in: 'MongoDB', code: "db.trunks.updateMany({}, { $set: { rules: 'new text' } })" },
+      { scene: 4, say: 'So keep shared things once, and save only their `_id`. You then ask twice, or use `$lookup`.', in: 'MongoDB', code: "db.rules.insertOne({ _id: 'house', text: 'No running!' })\ndb.trunks.updateMany({}, { $set: { rules_id: 'house' } })" },
+    ],
+    keep: 'What you read together, keep together. What many share, or what never stops growing, keep apart.',
+    tryIt: { say: 'With Docker, this gives you a real MongoDB and its shell, and cleans up afterwards.', code: 'docker run --rm -d --name mongo mongo\ndocker exec -it mongo mongosh\ndocker stop mongo' },
+  },
+  'mongodb-aggregation': {
+    rows: [
+      { scene: 1, say: 'First throw away what you do not need. At the start, `$match` can use an index.', in: 'Step 1', code: "{ $match: { about: 'Nell' } }" },
+      { scene: 2, say: 'Then make the piles and count them, and put the biggest first.', in: 'Steps 2 and 3', code: "{ $group: { _id: '$place', notes: { $sum: 1 } } },\n{ $sort: { notes: -1 } }" },
+      { scene: 3, say: 'The other way round gives the same answer, but every step has to carry everything.', in: 'If you know SQL', code: '$match    WHERE, and HAVING after a $group\n$group    GROUP BY\n$sort     ORDER BY\n$limit    LIMIT\n$lookup   LEFT JOIN' },
+      { scene: 4, say: 'Take the first one. Here is the whole row of helpers together.', in: 'MongoDB', code: "db.notes.aggregate([\n  { $match: { about: 'Nell' } },\n  { $group: { _id: '$place', notes: { $sum: 1 } } },\n  { $sort: { notes: -1 } },\n  { $limit: 1 }\n])" },
+    ],
+    keep: 'Small steps, one after the other. Make the pile small as early as you can.',
+    tryIt: { say: 'Build it one step at a time. Run it after each new step, and look at what comes out.', code: "db.notes.aggregate([ { $match: { about: 'Nell' } } ])" },
+  },
 }

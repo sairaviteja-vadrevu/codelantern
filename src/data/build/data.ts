@@ -25,6 +25,7 @@ export const data: Extra = {
       ],
       mistake: 'Reading the balance first, checking it in JavaScript, then writing. Another request can slip in between.',
       check: 'Tested on PGlite, a small version of real PostgreSQL.',
+      more: { to: '/story/sql-joins#ask', label: 'Write SQL yourself' },
     },
     {
       id: 'frontend', tab: 'Frontend', title: 'Show long lists a page at a time',

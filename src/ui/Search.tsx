@@ -4,6 +4,7 @@ import { glossary, hops } from '../data/hops'
 import { extras } from '../data/build'
 import { stories } from '../data/stories'
 import { algos } from '../data/algorithms'
+import { asks } from '../data/queries'
 import { project } from '../data/project'
 import { patterns } from '../data/patterns'
 import { Link, useGo } from './bits'
@@ -18,6 +19,7 @@ const index: Hit[] = [
     ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#code`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
     ...extras[s.slug]!.interview.map((x) => ({ to: `/interview?topic=${s.slug}`, title: x.q, kind: 'Interview', text: x.answer.join(' ').replace(/[*`]/g, '') })),
   ] : []),
+  ...Object.entries(asks).flatMap(([slug, a]) => a.list.map((x) => ({ to: `/story/${slug}#${x.id}`, title: x.title, kind: 'Problem', text: x.story[0].replace(/[*`]/g, '') }))),
   ...algos.flatMap((a) => [
     { to: `/algorithms/${a.slug}`, title: a.name, kind: 'Algorithm', text: a.line },
     ...a.problems.map((x) => ({ to: `/algorithms/${a.slug}#${x.fn}`, title: x.title, kind: 'Problem', text: x.story[0].replace(/[*`]/g, '') })),

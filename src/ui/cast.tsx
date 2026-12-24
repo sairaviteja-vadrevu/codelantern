@@ -70,6 +70,9 @@ const people = {
   vera: person({ skin: '#f0c39d', hair: '#4a3a40', robe: '#c2463f', neck: 'var(--lilac)', brow: '#4a3a40',
     back: <circle cx="50" cy="4" r="13" fill="#4a3a40" />, front: <path d="M24 44C16 6 84 6 76 44 74 32 64 26 50 26 36 26 26 32 24 44z" fill="#4a3a40" />,
     over: <><circle cx="39" cy="45" r="8.5" fill="#2f2a3d" /><circle cx="61" cy="45" r="8.5" fill="#2f2a3d" /><path d="M47 43q3-2 6 0" fill="none" /></> }),
+  nell: person({ skin: '#e8b48c', hair: '#8c3f2a', robe: '#8fa3b8', neck: 'var(--lime)', brow: '#8c3f2a',
+    back: flip(<path d="M30 26C12 30 12 56 20 68l14-8z" fill="#8c3f2a" />),
+    front: <path d="M23 45C15 4 85 4 77 45 73 36 70 32 64 34 60 28 55 28 50 33 45 28 40 28 36 34 30 32 27 36 23 45z" fill="#8c3f2a" /> }),
   guest1: person({ skin: '#f4cda6', hair: '#c98f3f', robe: '#7bb886', neck: 'var(--pink)', front: <path d="M22 46C12 6 88 6 78 46 74 30 60 26 50 27 40 26 26 30 22 46z" fill="#c98f3f" /> }),
   guest2: person({ skin: '#6f4430', hair: '#2f2430', robe: '#d98bb0', neck: 'var(--lime)', back: <circle cx="50" cy="34" r="35" fill="#2f2430" />, front: <path d="M25 40C26 16 74 16 75 40 66 28 34 28 25 40z" fill="#2f2430" /> }),
 }
@@ -125,7 +128,7 @@ const draw: Record<Art, [height: number, (m: Mood, t?: string) => ReactNode]> = 
   hook: [126, (m, t) => <><rect x="16" y="2" width="68" height="44" rx="10" fill={paper} />{t && t.length > 2 ? label(t, 50, 33, 24) : label(t, 50, 38, 40)}<path d="M50 46v10q0 10 12 8" fill="none" strokeWidth="4" />{m === 'yay' && <><path d="M36 60q14 8 28 0l18 60q-32 10-64 0z" fill={robe} /><path d={starAt(50, 94, 11)} fill="var(--yellow)" /></>}</>],
   cloak: [112, (_, t) => <><path d="M34 6q16 12 32 0l28 98q-44 14-88 0z" fill={robe} /><path d="M34 6q16 12 32 0l5 14q-21 12-42 0z" fill="var(--yellow)" /><rect x="17" y="50" width="66" height="34" rx="8" fill={paper} />{label(t, 50, 75, 26)}</>],
   tree: [62, () => <><g fill="none" stroke="#8a5f40" strokeLinecap="round"><path d="M50-40v55" strokeWidth="13" /><path d="M50 13Q46 30 22.700 36M50 13q4 17 27.300 23" strokeWidth="9" /><path d="M22.700 36Q20 50 9 57M22.700 36q2 14 13.700 21M77.300 36q-2 14-13.700 21M77.300 36q2 14 13.700 21" strokeWidth="6" /></g><g fill="#8fc57a">{[[36, 22], [64, 22], [12, 44], [33, 46], [67, 46], [88, 44], [43, 6], [57, 4]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="5" ry="3" transform={`rotate(${i % 2 ? 30 : -30} ${x} ${y})`} />)}</g></>],
-  tome: [108, (_, t) => <><path d="M10 6h72q8 0 8 8v90H18q-8 0-8-8z" fill="#d9675c" /><path d="M12 92h76v11H18q-7 0-6-11z" fill={paper} /><rect x="24" y="20" width="54" height="48" rx="8" fill={paper} />{label(t, 51, 58, 40)}</>],
+  tome: [108, (_, t) => <><path d="M10 6h72q8 0 8 8v90H18q-8 0-8-8z" fill="#d9675c" /><path d="M12 92h76v11H18q-7 0-6-11z" fill={paper} /><rect x="24" y="20" width="54" height="48" rx="8" fill={paper} />{(t?.length ?? 0) > 2 ? label(t, 51, 51, 21) : label(t, 51, 58, 40)}</>],
   pot: [92, () => <><path className="zed" d="M34 18q-8-8 0-16M52 16q-8-8 0-16M70 18q-8-8 0-16" fill="none" /><path d="M8 42h84c0 32-10 46-42 46S8 74 8 42z" fill="#6d6690" /><ellipse cx="50" cy="40" rx="44" ry="11" fill="#ff9a4d" /><path d="M4 52h8M88 52h8" strokeWidth="6" /></>],
   soup: [58, () => <><path className="zed" d="M40 12q-6-6 0-12M60 12q-6-6 0-12" fill="none" /><path d="M6 24h88c0 22-16 32-44 32S6 46 6 24z" fill="var(--sky)" /><ellipse cx="50" cy="24" rx="44" ry="8" fill="#ff9a4d" /></>],
   plate: [30, (_, t) => <><path d="M2 6h96q-4 20-24 22H26Q6 26 2 6z" fill="#fff" /><path d="M2 6q48 10 96 0" fill="none" />{label(t, 50, 25, 17)}</>],

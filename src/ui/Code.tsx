@@ -13,7 +13,7 @@ export function CopyBtn({ text, what }: { text: string; what?: string }) {
 
 const words = (list: string) => new RegExp(String.raw`('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|` + '`[^`]*`' + String.raw`)|\b(${list})\b`)
 const JS = words('import|from|export|default|const|let|new|async|await|function|return|if|else|for|of|while|do|try|catch|finally|throw|class|constructor|extends|this|null|undefined|true|false')
-const SQL = words('CREATE|TABLE|INDEX|ON|PRIMARY|KEY|NOT|NULL|CHECK|GENERATED|ALWAYS|AS|IDENTITY|REFERENCES|SELECT|FROM|WHERE|EXISTS|ORDER|BY|DESC')
+const SQL = words('CREATE|TABLE|INDEX|ON|PRIMARY|KEY|NOT|NULL|CHECK|GENERATED|ALWAYS|AS|IDENTITY|REFERENCES|SELECT|FROM|WHERE|EXISTS|ORDER|BY|DESC|JOIN|LEFT|GROUP|HAVING|LIMIT|AND|OR|IS|IN|INSERT|INTO|VALUES|UPDATE|SET|DELETE|OVER|PARTITION|EXPLAIN|ANALYZE|BEGIN|COMMIT|ROLLBACK|WITH|DISTINCT|UNIQUE|INCLUDE|CONCURRENTLY|DROP')
 const OTHER = words('(?<=^ *)(?:FROM|WORKDIR|COPY|RUN|ENV|EXPOSE|USER|CMD|Host|server|upstream|location|set)')
 const PY = new RegExp(String.raw`('''[\s\S]*?'''|"""[\s\S]*?"""|[rbf]?'(?:[^'\\\n]|\\.)*'|[rbf]?"(?:[^"\\\n]|\\.)*")|\b(import|from|as|def|class|return|if|elif|else|for|in|while|break|continue|try|except|finally|raise|with|and|or|not|is|None|True|False|async|await|yield|lambda|assert|pass)\b|(?<=^ *)(@[\w.]+)`)
 const NOTE = { js: /\/\/[^\n]*/, sql: /--[^\n]*/, py: /#[^\n]*/, other: /(?<=^|\s)#[^\n]*/m }

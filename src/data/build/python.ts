@@ -56,15 +56,39 @@ import isSearchTreePy from '../../../examples/trees/is_search_tree.py?raw'
 import bracketsPy from '../../../examples/stacks-queues/brackets.py?raw'
 import slowJobs from '../../../examples/stacks-queues/jobs.py?raw'
 import slowMain from '../../../examples/stacks-queues/main.py?raw'
+import askLoans from '../../../examples/sql-joins/loans.py?raw'
+import school from '../../../examples/sql-joins/school.sql?raw'
+import askReport from '../../../examples/sql-grouping/report.py?raw'
+import askUsers from '../../../examples/sql-indexes/users.py?raw'
+import usersSql from '../../../examples/sql-indexes/users.sql?raw'
+import mongoPupils from '../../../examples/mongodb/pupils.py?raw'
+import mongoReport from '../../../examples/mongodb-aggregation/report.py?raw'
 import type { Example, Interview } from './types'
 
 const venv = { cmd: 'python3 -m venv .venv && source .venv/bin/activate', does: 'Make a private place for this project’s packages, and step into it' }
 const start = { cmd: 'uvicorn main:app --reload', does: 'Start it. It starts again by itself when you save a file' }
 const plain = (file: string) => ({ cmd: `python3 -i ${file}`, does: 'Open it, and try its functions by hand. It needs no packages' })
 const errors = { name: 'errors.py', code: apisErrors }
+const postgres = (file: string, does: string) => [
+  venv,
+  { cmd: 'pip install "psycopg[binary]" psycopg-pool', does: 'Add the PostgreSQL packages' },
+  { cmd: 'docker run -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres', does: 'Start PostgreSQL on your machine' },
+  { cmd: 'export DATABASE_URL=postgres://postgres:dev@localhost:5432/postgres', does: 'In a second terminal, say where it is' },
+  { cmd: `psql "$DATABASE_URL" -f ${file}`, does },
+]
+const mongo = [venv, { cmd: 'pip install pymongo', does: 'Add the MongoDB driver' }, { cmd: 'docker run -p 27017:27017 mongo', does: 'Start MongoDB on your machine' }]
 
 /** Keyed by chapter slug, then example id */
 export const python: Record<string, Record<string, Partial<Example>>> = {
+  'sql-joins': { backend: { packages: ['psycopg', 'psycopg-pool'], setup: postgres('school.sql', 'Make the tables, with a few rows'), files: [{ name: 'loans.py', code: askLoans }, { name: 'school.sql', code: school }] } },
+  'sql-grouping': { backend: { packages: ['psycopg', 'psycopg-pool'], setup: postgres('school.sql', 'Make the tables, with a few rows'), files: [{ name: 'report.py', code: askReport }, { name: 'school.sql', code: school }] } },
+  'sql-indexes': { backend: { packages: ['psycopg', 'psycopg-pool'], setup: postgres('users.sql', 'Make the table and its index'), files: [{ name: 'users.py', code: askUsers }, { name: 'users.sql', code: usersSql }] } },
+  mongodb: { backend: {
+    packages: ['pymongo'], setup: mongo, files: [{ name: 'pupils.py', code: mongoPupils }], check: 'Tested against mongomock, a small stand-in for MongoDB, not against a real server.',
+    notes: ['Nobody made a table first. But the unique index is still your job, or two pupils can have the same email.', '`$addToSet` changes the list inside the database. You do not read the document, change it and write it back.', 'In Python the names have an underscore, such as `update_one`. What stands between the brackets is the same as in the exercises, but every key needs quotes.'],
+    mistake: 'Sending what a user typed straight into `find`. If they send `{"$ne": null}` and not a text, it matches everybody. Let Pydantic check that it is a `str` first.',
+  } },
+  'mongodb-aggregation': { backend: { packages: ['pymongo'], setup: mongo, files: [{ name: 'report.py', code: mongoReport }], check: 'Tested against mongomock, a small stand-in for MongoDB, not against a real server.' } },
   request: {
     backend: {
       packages: ['fastapi', 'uvicorn'],
