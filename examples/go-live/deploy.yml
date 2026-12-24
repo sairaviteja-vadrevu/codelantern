@@ -1,0 +1,32 @@
+# .github/workflows/deploy.yml
+name: Deploy
+on:
+  push:
+    branches: [main]
+
+# Never run two deploys at once
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test # if this fails, nothing below runs
+
+      - name: Get the key ready
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Copy the code and restart
+        run: |
+          rsync -az --delete --exclude .git --exclude node_modules --exclude .env ./ deploy@203.0.113.7:/srv/myapp/
+          ssh deploy@203.0.113.7 'cd /srv/myapp && npm ci --omit=dev && sudo systemctl restart myapp'

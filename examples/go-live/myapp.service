@@ -1,0 +1,16 @@
+# /etc/systemd/system/myapp.service
+[Unit]
+Description=My app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=deploy
+WorkingDirectory=/srv/myapp
+Environment=NODE_ENV=production PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

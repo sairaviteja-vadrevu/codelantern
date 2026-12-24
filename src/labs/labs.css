@@ -1,0 +1,188 @@
+.board { position: relative; border: var(--bw) solid var(--line); background: var(--sunk); border-radius: var(--r2); overflow: clip }
+.verdict { display: flex; gap: 14px; align-items: center; border: var(--bw) solid var(--line); padding: 12px 16px; background: var(--sheet); font: 600 1.0625rem/1.4 var(--sans); min-height: 74px; border-radius: var(--r2) }
+.verdict > svg { flex: none; width: 46px; height: 48px }
+.verdict.good { background: var(--court); color: var(--ink); --text: var(--ink) }
+.verdict.bad { background: var(--bad); color: var(--ink); --text: var(--ink) }
+.verdict.good, .verdict.bad, .screen .p[style] { --feet: var(--ink) }
+.door .f, .pipe.sealed { --feet: #fff }
+.verdict b { font-weight: 720 }
+.big { font: 720 clamp(1.8rem, 3vw, 2.6rem)/1 var(--head); letter-spacing: -0.035em; font-variant-numeric: tabular-nums }
+.cap { font: 600 0.9375rem/1.3 var(--sans) }
+.bar { position: relative; height: 22px; border: var(--bw) solid var(--line); background: var(--sheet); overflow: hidden; border-radius: 99px; height: 20px }
+.bar i { position: absolute; inset: 0; transform-origin: 0 50%; background: var(--court); transition: transform 0.25s var(--out), background-color 0.2s }
+
+/* 1 request */
+.lane { overflow: clip; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 74px 0 16px; position: relative }
+.lane::before { content: ''; position: absolute; left: 12.5%; right: 12.5%; top: 66px; border-top: 4px dashed var(--line) }
+.lane .stop { display: grid; justify-items: center; gap: 6px; font: 600 1rem/1.15 var(--sans); text-align: center; padding: 10px 4px 0 }
+.lane .stop svg { width: clamp(46px, 8vw, 76px); height: auto; transition: transform 0.3s var(--out) }
+.lane .stop.on svg { transform: scale(1.14) }
+.lane .walker { position: absolute; top: 6px; left: 0; width: 25%; display: grid; justify-items: center }
+.lane .walker svg { width: 54px; height: 57px }
+.falls { display: grid; gap: 7px }
+.falls .r { display: grid; grid-template-columns: 116px 1fr 74px; gap: 12px; align-items: center; font: 600 1rem/1.2 var(--sans) }
+.falls .t { position: relative; height: 24px; background: var(--sunk); border-radius: 99px }
+.falls .t i { position: absolute; top: 0; bottom: 0; border: var(--bw) solid var(--line); background: var(--hop); transform-origin: 0 50%; min-width: 6px; border-radius: 99px }
+.falls output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 720 }
+.falls .r.on { font-weight: 720 }
+
+/* 2 network */
+.addr { display: flex; align-items: stretch; justify-content: center; font: 600 clamp(1.15rem, 3.2vw, 2.1rem)/1 var(--mono); flex-wrap: wrap }
+.addr button { border: var(--bw) solid var(--line); background: var(--sheet); padding: 18px 12px; margin-right: calc(var(--bw) * -1); font: inherit; border-radius: var(--r2); margin-right: 6px }
+.addr button[aria-pressed='true'] { background: var(--hop); color: var(--ink) }
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 14px; padding: 18px }
+.door { border: 0; background: none; padding: 0; font: 600 1rem/1.2 var(--sans); display: grid; gap: 8px; justify-items: center }
+.door .f { position: relative; width: 74px; height: 112px; border: var(--bw) solid var(--line); background: var(--ink); perspective: 420px; display: grid; place-items: center; border-radius: 12px 12px 4px 4px; overflow: clip }
+.door .f svg { width: 44px; height: 46px }
+.door .f i { position: absolute; inset: 0; background: var(--hop); border-right: var(--bw) solid var(--line); transform-origin: 0 50%; transition: transform 0.45s var(--out); display: grid; justify-items: center; align-items: start; padding-top: 24px; color: var(--ink); font: 720 1.25rem/1 var(--head); font-style: normal; backface-visibility: hidden }
+.door .f i::after { content: ''; position: absolute; right: 8px; top: 68%; width: 9px; height: 9px; border-radius: 50%; background: var(--ink) }
+.door[aria-pressed='true'] .f i { transform: rotateY(-102deg) }
+.wire { height: 236px; overflow: hidden; display: grid; grid-template-columns: 74px 1fr 74px; align-items: center; padding: 0 10px }
+.wire > svg { width: 62px; justify-self: center }
+.wire .mid { position: relative; height: 100%; display: flex; justify-content: space-evenly; align-items: center }
+.wire .mid::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 4px solid var(--line) }
+.wire .router { position: relative; width: 46px; height: 46px; border: var(--bw) solid var(--line); background: var(--sheet); display: grid; place-items: center; font: 720 1rem var(--head); border-radius: 50% }
+.pk { position: absolute; left: 0; top: calc(50% - 20px); min-width: 46px; height: 40px; border: var(--bw) solid var(--line); background: var(--yellow); color: var(--ink); display: grid; place-items: center; font: 600 1rem var(--mono); white-space: pre; z-index: 2; border-radius: var(--r3) }
+.pk.again { background: var(--pink) }
+.pk.ack { background: var(--court); min-width: 26px; height: 26px; top: calc(50% + 34px) }
+.slots { display: flex; flex-wrap: wrap; gap: 6px }
+.slots span { flex: 1; min-width: 44px; height: 52px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: var(--r3); background: var(--sheet); font: 600 1.15rem var(--mono); white-space: pre }
+.slots .in { background: var(--court); color: var(--ink) }
+.slots .lost { background: var(--bad); color: var(--ink) }
+
+/* 3 names and locks */
+.chain { display: grid }
+.chain li { display: grid; grid-template-columns: 54px 1fr auto; gap: 14px; align-items: center; padding: 10px 14px; transition: background-color 0.2s }
+.chain li + li { border-top: var(--bw) solid var(--line) }
+.chain li > svg { width: 46px; height: 46px }
+.chain b { font: 720 1.0625rem/1.2 var(--head); display: block }
+.chain p { font-size: 1rem; line-height: 1.35 }
+.chain li.on { background: var(--hop); color: var(--ink); --line: var(--ink); --sheet: #fff; --text: var(--ink) }
+.chain li.ok .cap { background: var(--court); color: var(--ink); padding: 4px 8px; border-radius: 99px; padding: 4px 12px }
+.snoop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 24px 16px 18px }
+.snoop > svg { width: clamp(50px, 9vw, 76px); height: auto }
+.pipe { position: relative; height: 74px; border-block: 4px solid var(--line); background: var(--sheet); overflow: hidden; transition: background-color 0.25s; min-width: 0; border-width: 2px }
+.pipe.sealed { background: var(--ink) }
+.pipe svg { position: absolute; top: 5px; left: 0; width: 56px; height: 60px }
+.notebook { background: var(--sheet); border-top: var(--bw) solid var(--line); padding: 14px 18px 18px; min-height: 104px }
+.notebook p { font: 600 1.15rem/1.5 var(--mono); overflow-wrap: anywhere; margin-top: 4px }
+
+/* 4 vps */
+.rack { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; padding: 14px }
+.rack i { aspect-ratio: 1 / 1.5; border: 2px solid var(--line); background: var(--sheet); transition: background-color 0.25s, transform 0.3s var(--out); border-radius: 6px }
+.rack i.me { background: var(--hop); transform: translateY(-5px) }
+.rack i.n1 { background: var(--sky) } .rack i.n2 { background: var(--pink) } .rack i.n3 { background: var(--lilac) }
+.meters { display: grid; gap: 10px }
+.meters .m { display: grid; grid-template-columns: 82px 1fr 54px; gap: 12px; align-items: center; font: 600 1rem var(--sans) }
+.meters output { text-align: right; font-variant-numeric: tabular-nums }
+
+/* 5 ssh */
+.keys { display: grid; grid-template-columns: 1fr 1fr; position: relative }
+.keys > div { padding: 14px; display: flex; gap: 12px; align-items: center; min-height: 104px; font: 600 1rem/1.3 var(--sans) }
+.keys > div + div { border-left: var(--bw) solid var(--line) }
+.keys > div > svg { width: 58px; height: 58px; flex: none }
+.chip { display: inline-block; border: 2px solid var(--line); padding: 2px 7px; margin: 4px 4px 0 0; font: 600 0.9rem/1.3 var(--sans); background: var(--sheet); color: var(--text); border-radius: 99px; padding: 2px 10px }
+.chip.priv { background: var(--bad); color: var(--ink) } .chip.pub { background: var(--lime); color: var(--ink) }
+.term { background: var(--ink); color: #fff; border: var(--bw) solid var(--line); font: 500 0.95rem/1.55 var(--mono); height: 318px; overflow-y: auto; padding: 14px 16px; cursor: text; scrollbar-color: #fff var(--ink); border-radius: var(--r2) }
+[data-theme='night'] .term { border-color: #fff }
+.term pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere }
+.term .you { color: var(--yellow) } .term .srv { color: var(--pink) }
+.term form { display: flex; gap: 0.6em; align-items: baseline }
+.term input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #fff; font: inherit; padding: 0; caret-color: var(--yellow) }
+.term:focus-within { outline: 3px solid var(--focus); outline-offset: 0 }
+
+/* 6 go live */
+.gates { overflow: clip; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; padding: 78px 0 14px }
+.gates .g { display: grid; justify-items: center; align-content: start; gap: 6px; font: 600 1rem/1.15 var(--sans); text-align: center; padding: 0 4px; position: relative }
+.gates .g > svg { width: clamp(46px, 8vw, 74px); height: auto }
+.gates .g + .g::before { content: ''; position: absolute; left: 0; top: 26px; bottom: 46px; border-left: 3px dashed var(--line); display: none }
+.gates .cap { font-weight: 600 }
+.gates .walker { position: absolute; top: 14px; left: 0; width: 25%; display: grid; justify-items: center }
+.gates .walker svg { width: 54px; height: 57px }
+.screen { border: var(--bw) solid var(--line); background: var(--sheet); border-radius: var(--r2); overflow: clip }
+.screen .u { border-bottom: var(--bw) solid var(--line); padding: 8px 12px; font: 600 0.95rem var(--mono) }
+.screen .p { padding: 18px; min-height: 104px; display: flex; gap: 16px; align-items: center }
+.screen .p svg { width: 50px; height: 53px; flex: none }
+.screen .p b { font: 720 1.35rem/1.1 var(--head); display: block; letter-spacing: -0.02em }
+.screen .p p { font-size: 1rem; line-height: 1.4; margin-top: 3px }
+
+/* 7 data */
+.cells { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; padding: 12px }
+.cells i { aspect-ratio: 1; border: 2px solid var(--line); background: var(--sheet); border-radius: 5px }
+.cells i.read { background: var(--hop) }
+.cells i.hit { background: var(--court); outline: 3px solid var(--line); z-index: 1 }
+.purses { display: grid; grid-template-columns: 1fr 1fr 1fr }
+.purses > div { padding: 18px 14px; text-align: center; display: grid; gap: 6px }
+.purses > div + div { border-left: var(--bw) solid var(--line) }
+.shape { padding: 16px; overflow-x: auto; font: 500 0.95rem/1.6 var(--mono) }
+.shape table { border-collapse: collapse; background: var(--sheet); width: 100% }
+.shape th, .shape td { border: 2px solid var(--line); padding: 7px 10px; text-align: left; white-space: nowrap }
+.shape th { background: var(--hop); color: var(--ink); font-weight: 700 }
+.shape pre { margin: 0; font: inherit }
+
+/* 8 cache */
+.shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 16px 0; min-height: 150px; border-bottom: 8px solid var(--line); border-radius: var(--r2) var(--r2) 0 0 }
+.ware { display: grid; align-content: center; justify-items: center; gap: 2px; border: var(--bw) solid var(--line); border-bottom: 0; background: var(--hop); color: var(--ink); font: 720 1.1rem var(--head); min-height: 118px; text-align: center; border-radius: var(--r2) var(--r2) 0 0 }
+.ware .cap.old { background: var(--bad); padding: 2px 6px }
+.ware svg { width: 46px; height: 46px }
+.hole { border: var(--bw) dashed var(--line); border-bottom: 0; display: grid; place-items: center; font: 600 1rem var(--sans); min-height: 118px; border-radius: var(--r2) var(--r2) 0 0 }
+.order { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px }
+.order button { border: var(--bw) solid var(--line); background: var(--sheet); font: 600 1rem/1.2 var(--sans); padding: 10px 4px; display: grid; justify-items: center; gap: 4px; transition: transform 0.12s var(--out), box-shadow 0.12s var(--out); border-radius: var(--r2) }
+.order button:hover:not(:disabled, [aria-disabled]) { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--shade) }
+.order button:active:not(:disabled, [aria-disabled]) { transform: none; box-shadow: none }
+.order svg { width: 38px; height: 38px }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: var(--bw) solid var(--line); border-radius: var(--r2) }
+.nums > div { padding: 12px 14px; min-width: 0 }
+.nums > div + div { border-left: var(--bw) solid var(--line) }
+
+/* 9 scale */
+.sim { overflow: hidden }
+.sim svg { width: 100%; height: auto }
+.sim .hit { cursor: pointer }
+.sim .hit:is(:hover, :focus-visible) .card:not(.dead) { fill: var(--hop) }
+.sim .hit:focus-visible { outline: none }
+.sim .hit:focus-visible .card { stroke-width: 7 }
+.sim text { font-family: var(--sans); font-weight: 650; fill: var(--text) }
+.sim .hit:is(:hover, :focus-visible) .card:not(.dead) ~ text { fill: var(--ink) }
+
+/* 10 design */
+.sys { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 12px; padding: 14px }
+.sys .col { display: grid; gap: 12px; align-content: center }
+.part { border: var(--bw) solid var(--line); background: var(--sheet); padding: 10px 12px; display: grid; gap: 7px; font: 600 1rem/1.2 var(--sans); border-radius: var(--r2) }
+.part .h { display: flex; gap: 9px; align-items: center }
+.part .h svg { width: 34px; height: 34px; flex: none }
+.part .h small { display: block; font: 600 0.875rem/1.25 var(--sans) }
+.part.hotspot { background: var(--bad); color: var(--ink); --text: var(--ink) }
+.count { display: inline-flex; align-items: center; border: var(--bw) solid var(--line); background: var(--sheet); border-radius: 99px; overflow: clip }
+.count button { width: 42px; height: 40px; border: 0; background: none; display: grid; place-items: center }
+.count button svg { width: 18px; stroke-width: 4 }
+.count button:hover:not(:disabled, [aria-disabled]) { background: var(--line); color: var(--sheet) }
+.count button:is(:disabled, [aria-disabled]) { opacity: 0.4 }
+.count output { min-width: 34px; text-align: center; font: 720 1.1rem var(--head); font-variant-numeric: tabular-nums }
+
+@media (max-width: 620px) {
+  .falls .r { grid-template-columns: 88px 1fr 62px; gap: 8px; font-size: 0.9375rem }
+  .lane .stop, .gates .g { font-size: 0.875rem }
+  .gates .cap { font-size: 0.875rem }
+  .rack { grid-template-columns: repeat(8, 1fr) } .rack i { aspect-ratio: 1.3 }
+  .order { gap: 7px } .order button { font-size: 0.9rem }
+  .sys { grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px }
+  .sys .col:first-child { grid-column: 1 / -1; grid-template-columns: 1fr 1fr }
+  .part { padding: 9px }
+  .part .h svg { width: 26px; height: 26px }
+  .keys > div { flex-direction: column; align-items: flex-start }
+  .term { font-size: 0.875rem; height: 280px }
+  .nums > div { padding: 10px } .nums .big { font-size: 1.45rem }
+  .wire { grid-template-columns: 50px 1fr 50px; padding: 0 4px } .wire > svg { width: 46px }
+  .chain li { grid-template-columns: 40px 1fr auto; gap: 10px } .chain li > svg { width: 38px; height: 38px }
+  .verdict { font-size: 1rem }
+  .slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px }
+  .slots span { min-width: 0; height: 44px; font-size: 1rem }
+}
+
+/* On the home page the live sim gets its controls beside it */
+@media (min-width: 1000px) {
+  .home-lab .lab { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-items: center; gap: 22px 34px }
+  .home-lab .sim { grid-row: 1 / 5 }
+  .home-lab .lab-grid { grid-template-columns: 1fr }
+}

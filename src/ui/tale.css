@@ -1,0 +1,171 @@
+/* The picture stories. All sizes on the stage are hundredths of its width (cqw). */
+.tale { display: flex; flex-direction: column; gap: 10px; padding: clamp(16px, 2.4vw, 30px); border: var(--bw) solid var(--line); border-radius: 30px; background: var(--hop); max-width: 1080px; width: 100%; margin-inline: auto }
+.tale-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 48px }
+.tale-ch { font: 600 1rem/1.2 var(--sans) }
+.tale-title { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.05; margin-top: 2px }
+.tale-tools { display: flex; gap: 6px; flex: none }
+.tale-tools button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none }
+.tale-tools button:hover, .tale-tools button[aria-pressed='true'] { background: #fff }
+.tale-tools svg { width: 26px; height: 26px; stroke-width: 2.5 }
+.tale-say { display: grid; align-content: start; gap: 8px; min-height: 5.4em; padding: 6px 4px 0; font: 600 clamp(1.25rem, 2.2vw, 1.55rem)/1.35 var(--head); letter-spacing: -0.01em; max-width: 44em }
+.tale-say p { animation: tale-in 0.5s var(--out) }
+.tale-do strong { font-weight: 760; background: linear-gradient(#fff, #fff) 0 92% / 100% 0.42em no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+@keyframes tale-in { from { opacity: 0; transform: translateY(8px) } }
+
+.tale-stage { container-type: inline-size; position: relative; width: min(100%, calc((100dvh - 400px) / 0.5)); min-width: min(100%, 560px); margin-inline: auto; aspect-ratio: 100 / 50; overflow: clip; border: var(--bw) solid var(--line); border-radius: 20px; background: #3d4a8f }
+.tale-place, .tale-back { position: absolute; inset: 0; width: 100%; height: 100% }
+.tale > div .tale-place { animation: tale-fade 0.7s }
+@keyframes tale-fade { from { opacity: 0 } }
+.tale-waves { position: absolute; inset: auto 0 0; width: 100%; height: 9cqw; z-index: 4; pointer-events: none }
+.tale-talk { position: absolute; z-index: 5; left: calc(var(--at) * 1cqw); bottom: calc(var(--up) * 1cqw); transform: translateX(-50%); width: max-content; max-width: 40cqw; padding: 0.45em 0.8em; background: #fff; border: var(--bw) solid var(--ink); border-radius: 18px; font: 650 max(2.3cqw, 0.9375rem)/1.2 var(--head); text-align: center; text-wrap: balance; pointer-events: none; animation: tale-speak 0.4s 0.75s backwards var(--out) }
+.tale-talk::after { content: ''; position: absolute; left: calc(50% + var(--tail, 0) * 1cqw); top: calc(100% - 7px); width: 12px; height: 12px; background: #fff; border: solid var(--ink); border-width: 0 var(--bw) var(--bw) 0; transform: translateX(-50%) rotate(45deg) }
+.tale-talk.beside { transform: translateY(50%) }
+.tale-talk.left { left: auto; right: calc(var(--at) * 1cqw) }
+.tale-talk.beside::after { top: 50%; left: -7px; transform: translateY(-50%) rotate(135deg) }
+.tale-talk.left::after { left: auto; right: -7px; transform: translateY(-50%) rotate(-45deg) }
+@keyframes tale-speak { from { opacity: 0; scale: 0.7 } }
+.tale-thing { position: absolute; left: calc(var(--x) * 1cqw); bottom: calc((var(--y) + 7) * 1cqw); width: calc(var(--s) * 1cqw); transform: translateX(-50%); transition: left 0.8s cubic-bezier(0.45, 0, 0.3, 1), bottom 0.8s cubic-bezier(0.45, 0, 0.3, 1), width 0.5s var(--out), opacity 0.5s }
+.tale-thing.off { opacity: 0.25 }
+.tale-body { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 14px; transform-origin: 50% 100% }
+.tale .tale-body { animation: tale-pop 0.45s var(--out) }
+.tale .tale-body.walk { animation: tale-walk 0.27s 3 ease-in-out }
+button.tale-body { touch-action: manipulation }
+button.tale-body::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100% + 10px, 48px); height: max(100% + 10px, 48px); transform: translate(-50%, -50%) }
+.tale .tale-body.glow > .art { animation: tale-jump 1.7s 1s infinite var(--out); transform-origin: 50% 100% }
+/* The hand that says "press here" */
+.tale-body.glow::after { content: ''; position: absolute; left: 50%; bottom: -0.9cqw; width: 88%; height: 2.4cqw; min-height: 8px; border-radius: 50%; background: var(--yellow); border: var(--bw) solid var(--ink); transform: translateX(-50%); z-index: -1; animation: tale-ring 1.7s 1s infinite var(--out) }
+@keyframes tale-pop { from { transform: scale(0.6); opacity: 0 } }
+@keyframes tale-walk { 50% { transform: translateY(-2.4cqw) rotate(4deg) } }
+@keyframes tale-jump { 0%, 45%, 100% { transform: none } 12% { transform: scale(1.06, 0.92) } 26% { transform: translateY(-1.8cqw) scale(0.98, 1.04) } }
+@keyframes tale-ring { 26% { transform: translateX(-50%) scale(0.78) } 45% { transform: translateX(-50%) } }
+.tale-nudge { animation: tale-no 0.35s }
+@keyframes tale-no { 25% { transform: translateX(-7px) } 75% { transform: translateX(7px) } }
+
+.art { width: 100%; height: auto; overflow: visible; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: var(--ink) }
+.art * { vector-effect: non-scaling-stroke }
+.art .dot { fill: var(--ink); stroke: none }
+.art text { font-family: var(--head); font-weight: 760; stroke: none }
+.tale-body .art { position: relative }
+.tale-has, .tale-has { margin-bottom: -4% }
+.tale-has .art { stroke-width: 2.5 }
+.art .blush { fill: #ff7d7d; stroke: none; opacity: .55 }
+.art .lit { fill: #fff; stroke: none }
+.art .blink { transform-box: fill-box; transform-origin: center; animation: tale-blink 4.6s infinite }
+@keyframes tale-blink { 0%, 95%, 100% { transform: none } 97.5% { transform: scaleY(0.1) } }
+.art .flap { transform-origin: 50px 60px; animation: tale-flap 0.9s infinite alternate ease-in-out }
+@keyframes tale-flap { to { transform: scaleY(0.62) } }
+.art .beam, .art .glowing { stroke: none; opacity: .8; animation: tale-shine 2.4s infinite alternate ease-in-out }
+@keyframes tale-shine { to { opacity: .4 } }
+.twinkle { animation: tale-shine 2s infinite alternate }
+.swell { animation: tale-swell 3s infinite alternate ease-in-out }
+@keyframes tale-swell { to { transform: translateX(3px) } }
+.tale .tale-body.float > .art { animation: tale-hover 2.2s infinite alternate ease-in-out }
+@keyframes tale-hover { to { transform: translateY(-1cqw) } }
+.art .zed { animation: tale-float 1.8s infinite alternate ease-in-out }
+@keyframes tale-float { to { transform: translateY(-4px) } }
+
+.tale-dots { display: flex; justify-content: center; gap: 10px; padding-top: 4px }
+.tale-dots i { width: 16px; height: 16px; border: var(--bw) solid var(--ink); border-radius: 50%; background: #ffffff80; transition: background-color 0.3s }
+.tale-dots i.full { background: var(--ink) }
+
+.tale { scroll-margin-top: 76px }
+.tale-q { margin-top: 4px; font-weight: 500 }
+.tale-skip { align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; font: 600 1rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 3px }
+.tale-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 10px }
+.tale-then { font: 700 clamp(1.7rem, 3.4vw, 2.7rem)/1.12 var(--head); letter-spacing: -0.02em; text-wrap: balance; outline: none }
+.real { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px }
+.real-who { display: flex; flex-wrap: wrap; gap: 12px 32px }
+.real-who li { display: flex; align-items: center; gap: 12px }
+.real-who .art { width: 50px; max-height: 60px; flex: none }
+.real-who .art, .cheat .art { overflow: hidden }
+.real-who p { line-height: 1.25 }
+.real-who b { display: block; font: 750 1.25rem/1.2 var(--head) }
+.real-rows { display: grid; gap: 12px }
+.real-rows li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 16px 28px; align-items: center; padding: 14px; background: #fff; border-radius: 22px }
+.real-rows p { font-size: 1.125rem; line-height: 1.5 }
+.real figure { margin-top: 12px }
+.real figcaption { font-size: 0.9375rem; font-weight: 600; margin-bottom: 5px }
+.real pre, .real-cmd code { font: 500 0.9375rem/1.6 var(--mono); background: var(--ink); color: #fff }
+.real pre { margin: 0; padding: 14px 16px; border-radius: 14px; overflow-x: auto }
+.real-keep { font: 650 clamp(1.2rem, 2vw, 1.5rem)/1.35 var(--head); max-width: 40em }
+.real-try { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 44em; font-size: 1.0625rem }
+.real-cmd { display: flex; align-items: stretch; border-radius: 14px; background: var(--ink); color: #fff; overflow: clip }
+.real-cmd code { flex: 1; padding: 12px 16px; overflow-x: auto; overflow-wrap: normal; white-space: nowrap; border-radius: 0 }
+.real-cmd button { flex: none; display: grid; place-items: center; width: 52px; border: 0; background: none; color: #fff }
+.real-cmd button:hover { background: #ffffff26 }
+.real-cmd svg { width: 20px; height: 20px }
+.real-build summary { width: fit-content; min-height: 44px; padding-block: 10px; font-weight: 600; cursor: pointer }
+.real-build[open] summary { margin-bottom: 10px }
+.real-more { display: flex; flex-wrap: wrap; gap: 8px 26px; font-weight: 600 }
+.real-more a { padding-block: 8px }
+.tale-next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 28px; align-items: center; margin-top: 10px; padding-top: 26px; border-top: var(--bw) solid var(--ink) }
+.tale-next > p { font: 700 clamp(1.4rem, 2.6vw, 2.1rem)/1.15 var(--head); text-wrap: balance }
+
+.tale-card { position: relative; display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 12px 12px 16px; border: var(--bw) solid var(--line); border-radius: 24px; background: var(--hop); text-decoration: none; font: 700 1.3rem/1.15 var(--head); letter-spacing: -0.015em; transition: transform 0.2s var(--out), box-shadow 0.2s var(--out) }
+.tale-card:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink) }
+[data-theme='night'] .tale-shelf .tale-card:hover { box-shadow: 5px 5px 0 #efeaf8 }
+.tale-card > span:not([class]) { padding-inline: 6px }
+.tale-cover { display: block; pointer-events: none }
+.tale-cover .tale-stage { min-width: 0; width: 100% }
+.tale-cover .art { stroke-width: 2 }
+.tale-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px }
+
+.tale-card small { display: block; margin-top: 6px; font: 500 1rem/1.3 var(--sans); letter-spacing: 0 }
+.tale-star { position: absolute; top: -8px; right: -8px; width: 52px; rotate: 12deg }
+
+.tale-home { padding-block: 14px clamp(40px, 5vw, 64px) }
+.tale-hello { max-width: 1080px; margin: 0 auto; font-size: clamp(1.7rem, 3.4vw, 2.6rem); line-height: 1.05 }
+.tale-sub { max-width: 1080px; margin: 4px auto 14px; font-size: 1.125rem }
+.tale-all > * { max-width: 1080px; margin-inline: auto }
+.tale-all { padding-bottom: clamp(48px, 7vw, 90px) }
+.tale-all h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-block: 0 20px }
+.tale-all .tale-shelf + h2 { margin-top: 48px }
+
+@media (max-width: 860px) {
+  .tale-next, .real-rows li { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 700px) {
+  .tale { padding: 12px; border-radius: 24px }
+  .tale-top { padding-left: 4px }
+  .tale-say { min-height: 9em }
+  /* Taller picture and a closer camera, so small fingers can hit things */
+  .tale > div > .tale-stage { aspect-ratio: 100 / 66; margin-inline: -4px; width: calc(100% + 8px) }
+  .tale-talk { max-width: 48cqw }
+  .tale-talk.beside { max-width: 42cqw }
+  .art { stroke-width: 2.25 }
+  .real pre { font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tale *, .tale-card, .tale-card * { animation: none !important; transition: none !important }
+}
+
+/* ---------- interview practice and cheat sheet ---------- */
+.drill-page, .cheat { padding-block: clamp(20px, 3vw, 40px) clamp(48px, 7vw, 90px); max-width: calc(1000px + var(--pad) * 2) }
+.drill-page h1, .cheat h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem) }
+.drill-page header, .cheat header { display: grid; gap: 10px; margin-bottom: 24px; font-size: 1.125rem }
+.drill-pick { display: flex; align-items: center; gap: 12px; max-width: 34em; font-weight: 600 }
+.drill-pick select { flex: 1; min-width: 0 }
+.drill { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; justify-items: start; padding: clamp(18px, 3vw, 36px); outline: none }
+.drill-q { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 20px 36px; align-items: center; width: 100% }
+.drill-q h2 { font-size: clamp(1.6rem, 3.2vw, 2.5rem); line-height: 1.12 }
+.drill-q a { display: grid; gap: 6px; font-weight: 600; text-align: center }
+.drill .reply { padding: 0; width: 100% }
+.drill h3 { font-size: 1.25rem; margin-bottom: 8px }
+.drill .strong > p + p { margin-top: 12px }
+.drill-end { display: flex; flex-wrap: wrap; gap: 12px }
+.cheat ul { columns: 2; column-gap: 18px }
+.cheat li { break-inside: avoid; margin-bottom: 18px; padding: 20px }
+.cheat h2 { font-size: 1.4rem }
+.cheat h2 a { text-decoration: none }
+.cheat h2 a:hover { text-decoration: underline }
+.cheat-keep { margin: 8px 0 14px; font-weight: 600 }
+.cheat dl { display: grid; gap: 12px }
+.cheat dl > div { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; align-items: center }
+.cheat dt { font-weight: 700 }
+.cheat .art { max-height: 46px; stroke-width: 1.75 }
+@media (max-width: 760px) {
+  .cheat ul { columns: 1 }
+  .drill-q { grid-template-columns: minmax(0, 1fr) }
+  .drill-q a { width: 170px }
+}
+@media print { .foot { display: none } .cheat li { border: 1px solid #999 } }

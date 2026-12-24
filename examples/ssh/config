@@ -1,0 +1,18 @@
+# ~/.ssh/config on your laptop
+# Now "ssh shop" is all you type
+
+Host shop
+  HostName 203.0.113.7
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+
+# "ssh shop-db" also brings the server's database to your laptop,
+# on port 5433, without opening it to the internet
+Host shop-db
+  HostName 203.0.113.7
+  User deploy
+  LocalForward 5433 localhost:5432
+
+Host *
+  ServerAliveInterval 60
