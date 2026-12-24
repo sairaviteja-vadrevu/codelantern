@@ -19,14 +19,15 @@ Become one place where developers learn an idea, use it in real code and explain
 One idea carried all the way through: understand it, play with it, use it in frontend and backend code, then answer the interview question about it.
 
 ## Capabilities and Constraints
-- Twenty-four topics in six groups, in the order they are best learned (`groups` in `src/data/stories.ts`). The owner's aim: W3Schools and GeeksforGeeks combined, but simpler.
+- Thirty topics in seven groups, in the order they are best learned (`groups` in `src/data/stories.ts`). The owner's aim: W3Schools and GeeksforGeeks combined, but simpler.
 - Every topic is one page (`/story/...`): what it is and why you need it, one chapter of the story, the same pictures beside the real request, command or code (`src/data/real.ts`), full code or problems, a quiz (`src/data/quizzes.ts` holds those for topics without a machine), and interview questions. A menu of all topics stays beside it.
-- The chapters make two mysteries, "the missing stars" and "the knocking in the walls", at Moonwell, a hidden school of magic. People only, no animal characters. The school, people and magic are our own: never borrow names, places or details from existing books or films. Each page is one picture, a line or two, and one thing to tap.
+- The chapters make three mysteries, "the missing stars", "the knocking in the walls" and "the dots under the picture", at Moonwell, a hidden school of magic. People only, no animal characters. The school, people and magic are our own: never borrow names, places or details from existing books or films. Each page is one picture, a line or two, and one thing to tap.
+- My skills (`/me`): 30 skills in seven groups, three true-or-not statements each (`src/data/skills.ts`). A skill is a star: bright means you can explain it and build it, half lit means you have started. It suggests three topics, writes a short introduction, and turns the reader's own work into interview stories in four questions. Everything stays in the browser.
 - Practice (`/deeper`): interview practice one question at a time (`/interview`), coding problems, a printable cheat sheet (`/cheatsheet`), and the ten lessons with machines and full code. Lessons show one part at a time.
 - Ten chapters ("hops"), each with a stepped story, a machine with one task per step, related terms and a quiz.
 - All ten chapters have real code to copy and five interview questions each.
 - Algorithms: two pointers, sliding window and binary search, each with animations made by running the real code, a guess-the-move mode, three original problems with an in-page JavaScript runner, and interview questions.
-- Planned, not built: more algorithm patterns, wider interview prep, learning paths and accounts.
+- Planned, not built: a guided project (link shortener), more algorithm patterns, wider interview prep, learning paths and accounts.
 - A pattern finder organised by symptom, and a searchable glossary.
 - Simulators use simplified round numbers and say so. Never present them as benchmarks.
 - The SSH terminal is simulated. It never connects anywhere.

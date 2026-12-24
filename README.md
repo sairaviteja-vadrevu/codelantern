@@ -1,6 +1,6 @@
 # Ten Hops
 
-For developers: hard ideas told as one simple picture story at a school of magic. Twenty-four topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. "Practice" adds interview questions one at a time, coding problems, a cheat sheet, and ten lessons with machines to break and full code to copy.
+For developers: hard ideas told as one simple picture story at a school of magic. Thirty topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. "Practice" adds interview questions one at a time, coding problems, a cheat sheet, and ten lessons with machines to break and full code to copy.
 
 ```bash
 npm install
@@ -20,6 +20,7 @@ React, Vite, TypeScript and plain CSS. No backend: progress is kept in localStor
 | `src/styles.css` | Colours, type and shared components |
 
 | `src/data/quizzes.ts` | Quiz questions for topics without a machine |
+| `src/data/skills.ts` | The skills check, and the words that find skills in a work story |
 | `src/data/build/` | Real-code examples and interview questions, per chapter |
 | `src/data/stories.ts` | The topic menu, and the tale: every page, what is said and what to tap. `src/ui/cast.tsx` has the drawings, `src/ui/Tale.tsx` plays them |
 | `src/data/real.ts` | What really happens on each page of the tale: the request, command or code beside each picture |

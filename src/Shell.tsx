@@ -16,7 +16,7 @@ export default function Shell() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'day')
   const [sure, setSure] = useState(false)
   const p = useProgress()
-  const any = Object.keys(p.seen).length + p.did.length + Object.keys(p.answers).length + Object.keys(p.code).length > 0
+  const any = Object.keys(p.seen).length + p.did.length + Object.keys(p.answers).length + Object.keys(p.code).length + p.asked.length + p.can.length + p.stories.length > 0
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -43,10 +43,8 @@ export default function Shell() {
       const typing = e.target instanceof Element && e.target.closest('input, textarea')
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setSearch(true) }
     }
-    const open = () => setSearch(true)
     addEventListener('keydown', key)
-    addEventListener('ten-hops:search', open)
-    return () => { removeEventListener('keydown', key); removeEventListener('ten-hops:search', open) }
+    return () => removeEventListener('keydown', key)
   }, [])
 
   return (
@@ -70,7 +68,7 @@ export default function Shell() {
         <div className="wrap">
           <p>Your progress is saved in this browser and nowhere else.</p>
           {any && (sure
-            ? <span className="lab-row"><button type="button" className="btn small" onClick={() => { resetAll(); setSure(false) }}>Yes, clear my progress and code</button><button type="button" className="btn small" onClick={() => setSure(false)}>Keep it</button></span>
+            ? <span className="lab-row"><button type="button" className="btn small" onClick={() => { resetAll(); setSure(false) }}>Yes, clear my progress, code, skills and work stories</button><button type="button" className="btn small" onClick={() => setSure(false)}>Keep it</button></span>
             : <button type="button" className="btn small" onClick={() => setSure(true)}>Clear my progress</button>)}
         </div>
       </footer>

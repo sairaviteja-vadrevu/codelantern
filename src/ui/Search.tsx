@@ -10,6 +10,7 @@ import { Link, useGo } from './bits'
 type Hit = { to: string; title: string; kind: string; text: string }
 const index: Hit[] = [
   ...stories.map((s) => ({ to: `/story/${s.slug}`, title: s.topic, kind: 'Story', text: s.title + '. ' + s.ask + ' ' + s.words.map((w) => w.word).join(', ') })),
+  { to: '/me', title: 'My skills', kind: 'Practice', text: 'The skills check: what you already know, what to learn next, and how to tell your work as interview stories.' },
   ...hops.map((h) => ({ to: `/hop/${h.slug}`, title: `${h.name}: ${h.title}`, kind: `Hop ${h.n}`, text: h.line })),
   ...hops.flatMap((h) => extras[h.slug] ? [
     ...extras[h.slug]!.examples.map((e) => ({ to: `/hop/${h.slug}#code`, title: `${h.name} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${e.packages.join(', ')}` })),

@@ -260,4 +260,67 @@ export const real: Record<string, Real> = {
     keep: 'Small pieces that fit together. Use a rule when it makes the next change easier, and not before.',
     tryIt: { say: 'You use a pattern every day. This is the observer: “tell me when it happens”. Paste it, then click on the page.', code: "document.addEventListener('click', () => console.log('Somebody knocked'))" },
   },
+  browser: {
+    rows: [
+      { scene: 1, say: 'The server sends text. The browser reads it from the top, while it is still arriving.', in: 'HTML', code: '<h1>Night sky</h1>\n<section class="house">\n  <button class="door">Knock</button>\n</section>' },
+      { scene: 2, say: 'It builds a tree of elements, the DOM. You can walk through it with JavaScript.', in: 'JavaScript', code: "const door = document.querySelector('.door')\ndoor.parentElement.className   // 'house'" },
+      { scene: 3, say: 'CSS gives each element a size and a place. Working that out is called layout.', in: 'CSS', code: '.house { width: 300px; padding: 20px }\n.door  { width: 50% }' },
+      { scene: 4, say: 'Then it paints. A normal script at the top stops all this, so use `defer`.', in: 'HTML', code: '<script src="/app.js" defer></script>' },
+      { scene: 5, say: 'A colour only needs painting. A width needs layout first. To move things smoothly, use `transform`: it usually needs neither.', in: 'JavaScript', code: "door.style.color = 'pink'              // paint\nhouse.style.width = '500px'            // layout, paint\nhouse.style.transform = 'scale(1.1)'  // usually neither" },
+    ],
+    keep: 'Read, measure, paint. Change what needs only paint or less, and the page stays smooth.',
+    tryIt: { say: 'See layout with your own eyes. Paste this on any site, and every box gets a line around it.', code: "document.querySelectorAll('*').forEach((el) => el.style.outline = '1px solid red')" },
+  },
+  'event-loop': {
+    rows: [
+      { scene: 0, say: 'Your code, the clicks and the painting share one thread. While one runs, the others wait.', in: 'JavaScript', code: "button.onclick = () => console.log('I wait for my turn')" },
+      { scene: 1, say: 'The browser does the waiting for you. `await` steps aside until the answer is there.', in: 'JavaScript', code: "const res = await fetch('/soup')\nconst soup = await res.json()" },
+      { scene: 3, say: 'Promises go before timers, also when the timer says 0.', in: 'JavaScript', code: "setTimeout(() => console.log('second'), 0)\nPromise.resolve().then(() => console.log('first'))" },
+      { scene: 4, say: 'A long loop holds the thread. No click and no painting until it ends.', in: 'JavaScript', code: 'for (const sum of aMillionSums) solve(sum)  // frozen' },
+      { scene: 5, say: 'Do a little, let the browser have a turn, and go on.', in: 'JavaScript', code: 'await new Promise((done) => setTimeout(done))   // breathe' },
+    ],
+    keep: 'One thing at a time. Your code first, then all the promises, then one task.',
+    tryIt: { say: 'Freeze this page for three seconds. Paste it, then try to select some text.', code: 'const end = Date.now() + 3000; while (Date.now() < end);' },
+  },
+  components: {
+    rows: [
+      { scene: 1, say: 'A component is a function that gives back a piece of the page.', in: 'React', code: "function Lantern() {\n  return <button>I am a lantern</button>\n}" },
+      { scene: 2, say: 'Props make each one different. The component only reads them.', in: 'React', code: 'function Lantern({ name }) {\n  return <button>{name}</button>\n}\n\n<Lantern name="Tobin" />' },
+      { scene: 3, say: 'State is what it remembers. You ask for a change, and React draws that piece again.', in: 'React', code: 'const [on, setOn] = useState(false)\n\n<button onClick={() => setOn(!on)}>{on ? "on" : "off"}</button>' },
+      { scene: 4, say: 'If you can work it out, do not save it. Two copies will disagree one day.', in: 'React', code: "// const [count, setCount] = useState(0)   no!\nconst count = lanterns.filter((l) => l.on).length" },
+      { scene: 5, say: 'Two components need the same thing? Keep it in their parent, and hand it down.', in: 'React', code: 'function Wall() {\n  const [lit, setLit] = useState([])\n  return <>\n    <List lit={lit} onChange={setLit} />\n    <Sign lit={lit} />\n  </>\n}' },
+    ],
+    keep: 'Props come from outside, state lives inside. Keep each fact in one place, and work out the rest.',
+    tryIt: { say: 'Install React Developer Tools in your browser, and open any React site. You can see the components, with their props and state.' },
+  },
+  'web-performance': {
+    rows: [
+      { scene: 0, say: 'Measure before you change anything. Lighthouse opens your page as a slow phone would.', in: 'Your terminal', code: 'npx lighthouse https://example.com --view' },
+      { scene: 2, say: 'Send only the code for this page. Fetch the rest when somebody asks for it.', in: 'React', code: "const StarMap = lazy(() => import('./StarMap.jsx'))" },
+      { scene: 4, say: 'Tell the browser the size of each picture. It keeps the place free, and nothing jumps.', in: 'HTML', code: '<img src="/castle.webp" width="1200" height="600"\n     alt="A castle at night">' },
+      { scene: 5, say: 'Your laptop is faster than most phones. So also measure real visits.', in: 'JavaScript', code: "import { onLCP } from 'web-vitals'\nonLCP(({ value }) => console.log(`${value} ms`))" },
+    ],
+    keep: 'Measure, fix the biggest thing, measure again. Usually it is too much JavaScript or a heavy picture.',
+    tryIt: { say: 'Which files on this page are the heaviest? This lists the top five, in kB. Files from other sites may show 0.', code: "performance.getEntriesByType('resource').sort((a, b) => b.encodedBodySize - a.encodedBodySize).slice(0, 5).map((e) => [Math.round(e.encodedBodySize / 1000), e.name])" },
+  },
+  accessibility: {
+    rows: [
+      { scene: 2, say: 'Say what the picture tells people. If it is only decoration, leave the text empty.', in: 'HTML', code: '<img src="/house.webp" alt="A red house under the moon">\n<img src="/swirl.svg" alt="">' },
+      { scene: 3, say: 'A `div` with a click is only paint. A `button` works with keys, and says that it is a button.', in: 'HTML', code: '<div onclick="start()">Start</div>        <!-- no -->\n<button onclick="start()">Start</button>  <!-- yes -->' },
+      { scene: 4, say: 'People who use the keyboard must see where they are. Never take that line away.', in: 'CSS', code: ':focus-visible {\n  outline: 3px solid purple;\n  outline-offset: 3px;\n}' },
+      { scene: 5, say: 'Every field needs a name that stays. A placeholder is gone when you type.', in: 'HTML', code: '<label for="email">Email</label>\n<input id="email" type="email" autocomplete="email">' },
+    ],
+    keep: 'Use the right HTML element first. Then put your mouse away, and try your own page.',
+    tryIt: { say: 'Find the pictures on any site that say nothing to a blind visitor. Paste this.', code: "document.querySelectorAll('img:not([alt])').length" },
+  },
+  testing: {
+    rows: [
+      { scene: 1, say: 'Write down what must be true, in words that a person understands.', in: 'Vitest', code: "test('a voucher makes it cheaper', () => {\n  expect(total([{ price: 3000, count: 1 }], 500)).toBe(2500)\n})" },
+      { scene: 2, say: 'Unit tests try one small piece. Hundreds of them can run in a second or two.', in: 'Your terminal', code: 'npx vitest' },
+      { scene: 3, say: 'An end-to-end test clicks through your real app, like a visitor.', in: 'Playwright', code: "await page.getByRole('button', { name: 'Buy' }).click()\nawait expect(page.getByText('Thank you!')).toBeVisible()" },
+      { scene: 5, say: 'You found a bug? First write a test that fails. Then mend the code until it passes.', in: 'Vitest', code: "test('a big voucher never makes the price negative', () => {\n  expect(total([{ price: 250, count: 2 }], 9000)).toBe(0)\n})" },
+    ],
+    keep: 'Test what people see and do, not how the code looks inside. Then you can change the inside freely.',
+    tryIt: { say: 'You can write a test with no tools at all. Change the 4 and paste it again.', code: "console.assert(2 + 2 === 4, 'My maths is broken')" },
+  },
 }

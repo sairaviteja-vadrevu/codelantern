@@ -16,6 +16,7 @@ export default function Deeper() {
         <p>You know the story. Now get it into your fingers.</p>
       </div>
       <div className="wrap bento">
+        <Link to="/me" viewTransition className="tile wide c-lilac"><h2>My skills</h2><p>See what you already know, what to learn next, and how to talk about your work.</p><ArrowRight aria-hidden /></Link>
         <Link to="/interview" viewTransition className="tile c-yellow"><h2>Interview practice</h2><p>One question at a time. Say it out loud, then compare.</p><ArrowRight aria-hidden /></Link>
         <Link to="/algorithms" viewTransition className="tile c-orange"><h2>Solve problems</h2><p>{algos.reduce((n, a) => n + a.problems.length, 0)} coding problems you can run right here.</p><ArrowRight aria-hidden /></Link>
         <Link to="/cheatsheet" viewTransition className="tile c-lime"><h2>Cheat sheet</h2><p>Every idea on one page.</p><ArrowRight aria-hidden /></Link>

@@ -209,3 +209,62 @@ button.tale-body::before { content: ''; position: absolute; inset: 50% auto auto
   .drill-q a { width: 170px }
 }
 @media print { .foot { display: none } .cheat li { border: 1px solid #999 } }
+
+/* ---------- my skills ---------- */
+.me { display: grid; align-content: start; gap: clamp(32px, 5vw, 56px); grid-template-columns: minmax(0, 1fr); max-width: calc(1000px + var(--pad) * 2); padding-block: clamp(20px, 3vw, 40px) clamp(48px, 7vw, 90px) }
+.me h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); outline: none }
+.me h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem) }
+.me > header, .me > section:not(.me-sky, .me-ask) { display: grid; gap: 12px; justify-items: start }
+.me > header p { font-size: 1.125rem; max-width: 36em }
+.me > header .btn { margin-top: 8px }
+.me .star { flex: none; width: 26px; height: 26px }
+.star.strong { filter: drop-shadow(0 0 5px #ffd84d99) }
+.me-sky { display: grid; gap: 26px; padding: clamp(18px, 3vw, 34px); border: var(--bw) solid var(--ink); border-radius: 30px; color: #fff; background: radial-gradient(circle at 12% 18%, #fff 0 1.5px, #0000 2px) 0 0 / 190px 170px, radial-gradient(circle at 70% 60%, #c3caf5 0 1px, #0000 1.6px) 0 0 / 130px 150px, #343d80 }
+.me-sky > div { columns: 2; column-gap: 40px }
+.me-sky > div section { break-inside: avoid; padding-bottom: 22px }
+.me-sky h2 { width: fit-content; margin-bottom: 6px; background: #343d80; font-size: 1.25rem }
+.me-sky section p { width: fit-content; background: #343d80 }
+.me-sky li a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 10px; margin-inline: -10px; border-radius: 12px; background: #343d80; color: #fff; font-weight: 550; text-decoration: none }
+.me-sky li a:hover { background: #4a549f; text-decoration: underline }
+.me-sky a:focus-visible { outline-color: var(--yellow); outline-offset: 0 }
+.me-sky > p { width: fit-content; background: #343d80 }
+.me-key { display: flex; flex-wrap: wrap; gap: 8px 26px; width: fit-content; background: #343d80; font-weight: 650 }
+.me-key li { display: flex; align-items: center; gap: 8px }
+.me-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100% }
+.me-next a { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 18px; border: var(--bw) solid var(--ink); border-radius: var(--r); background: var(--hop); color: var(--ink); text-decoration: none; transition: transform 0.2s var(--out), box-shadow 0.2s var(--out) }
+.me-next a:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--line) }
+.me-next b { font: 720 1.35rem/1.1 var(--head) }
+.me-next span { line-height: 1.45 }
+.me-next svg { margin-top: auto; align-self: flex-end }
+.me .me-note { display: grid; gap: 12px; justify-items: start; width: 100%; padding: clamp(18px, 2.4vw, 28px); border: var(--bw) solid var(--ink); border-radius: var(--r); background: var(--hop); color: var(--ink) }
+.me-note .btn { --sheet: #fff; --line: var(--ink); --text: var(--ink); color: var(--ink) }
+.me-note ul { padding-left: 1.2em; list-style: disc }
+.me-words { font: 600 clamp(1.2rem, 2.2vw, 1.55rem)/1.4 var(--head) }
+.me-told { display: grid; gap: 10px; width: 100% }
+.me-told a { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 14px 18px; border: var(--bw) solid var(--line); border-radius: var(--r2); background: var(--sheet); text-decoration: none }
+.me-told a:hover b { text-decoration: underline }
+.me-told b { min-width: 0; overflow-wrap: anywhere }
+.me-told span { flex: none }
+.me-ask { display: grid; gap: 14px; width: 100%; max-width: 760px; margin-inline: auto; padding: clamp(18px, 4vw, 40px) }
+.me-bar { height: 12px; margin-bottom: 6px; border: var(--bw) solid var(--line); border-radius: 99px; overflow: clip }
+.me-bar i { display: block; height: 100%; background: var(--yellow); transition: width 0.4s var(--out) }
+.me-can { display: grid; gap: 12px; margin-block: 6px }
+.me-can button { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 68px; padding: 12px 18px; border: var(--bw) solid var(--line); border-radius: var(--r2); background: var(--sheet); font-weight: 550; line-height: 1.4; text-align: left }
+.me-can i { display: grid; place-items: center; width: 30px; height: 30px; border: var(--bw) solid var(--line); border-radius: 9px }
+.me-can i svg { width: 20px }
+.me-can button:hover { background: var(--sunk) }
+.me-can button[aria-pressed='true'] { --line: var(--ink); --sunk: #fff; background: var(--yellow); color: var(--ink) }
+.me-can button[aria-pressed='true'] i { background: #fff }
+.me-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 6px }
+.me-go a { padding-block: 10px; font-weight: 600 }
+.me-ask textarea { padding: 14px 16px; line-height: 1.5; resize: vertical; font-size: 1.0625rem; color: inherit }
+.me-example { padding: 12px 16px; border-radius: var(--r2); background: var(--sunk) }
+.me-story { display: grid; gap: 18px }
+.me-story > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 18px }
+.me-story dt { grid-column: 1 / -1; font-weight: 700 }
+.me-story dd { grid-row: 2; overflow-wrap: anywhere; white-space: pre-line }
+.tile.wide { grid-column: 1 / -1 }
+@media (max-width: 760px) {
+  .me-sky > div { columns: 1 }
+  .me-next { grid-template-columns: minmax(0, 1fr) }
+}

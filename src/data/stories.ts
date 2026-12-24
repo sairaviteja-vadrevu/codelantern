@@ -1,11 +1,12 @@
-/** Two mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19) and the knocking in the walls (20 to 24).
+/** Three mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24)
+    and the dots under the picture (25 to 30).
     The school, its people and its magic are our own. Do not borrow names, places or details from existing books or films.
     Each chapter is also one topic. Keep this file free of imports, so the tests can load it. */
 export type Mood = 'ok' | 'yay' | 'sad' | 'sleep'
 export type Place = 'town' | 'lake' | 'meadow' | 'shore' | 'yard' | 'study' | 'hall'
 export type Time = 'dusk' | 'night' | 'dawn'
-export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'guest1' | 'guest2'
-export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block'
+export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'vera' | 'guest1' | 'guest2'
+export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block' | 'wall' | 'stamp' | 'dots' | 'sack'
 type More = {
   /** lift off the ground */ y?: number
   m?: Mood
@@ -72,6 +73,11 @@ const pile = (art: Art, words: string[], x: number) => words.map((t, i) => a(`p$
 /** Saved versions in a row. */
 const saves = (n: number, broken?: number, from = 1) => [a('rail', 'rail', 28 + (n - 1) * 7, (n - 1) * 14, { y: 16 }), ...Array.from({ length: n }, (_, i) => a(`c${i + from}`, 'snap', 28 + i * 14, 12, { t: String(i + from), y: 10, ...(broken === i + from && { m: 'sad' as const }) }))]
 
+/** The wall that paints itself. Nothing on it yet, a `plan` of boxes, painted (yay), or stuck (sad). */
+const wall = (x: number, o: More = {}, s = 46) => a('wall', 'wall', x, s, { y: 1, ...o })
+const lampAt = (id: string) => (x: number, o: More = {}) => a(id, 'lantern', x, 12, o)
+const lamp1 = lampAt('l1'), lamp2 = lampAt('l2'), lamp3 = lampAt('l3')
+
 /** The menu: every topic, in the order that makes sense to learn them. Same order as the tale. */
 export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'How the web works', line: 'What happens between a click and a page.', slugs: ['request', 'network', 'names-and-locks', 'apis'] },
@@ -80,6 +86,7 @@ export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'Data structures and algorithms', line: 'The shapes and tricks that interviews ask about.', slugs: ['hash-maps', 'stacks-queues', 'trees', 'binary-search', 'sliding-window', 'two-pointers'] },
   { name: 'Build it for real', line: 'Many users, many parts, many people.', slugs: ['scale', 'design', 'git'] },
   { name: 'When it grows', line: 'The big choices, and how to keep code easy to change.', slugs: ['sql-nosql', 'message-queues', 'rate-limiting', 'microservices', 'solid'] },
+  { name: 'Frontend', line: 'The part that people see and touch.', slugs: ['browser', 'event-loop', 'components', 'web-performance', 'accessibility', 'testing'] },
 ]
 
 export const stories: Story[] = [
@@ -113,7 +120,7 @@ export const stories: Story[] = [
       { place: 'study', time: 'night', say: 'So she cut it into three parts, and gave each part a number.', do: 'Tap a letter to set off.', tap: ['l1', 'l2', 'l3'], things: [alder(15), a('l1', 'letter', 41, 18, { y: 10, t: '1' }), a('l2', 'letter', 62, 18, { y: 10, t: '2' }), a('l3', 'letter', 83, 18, { y: 10, t: '3' })] },
       { place: 'lake', time: 'night', say: 'Halfway there, a storm came. The second letter fell into the lake.', do: 'Tap the wet letter.', tap: 'l2', things: [a('l1', 'letter', 18, 18, { y: 18, t: '1' }), a('splash', 'splash', 50, 24), a('l2', 'letter', 50, 18, { y: 5, t: '2', m: 'sad' }), a('l3', 'letter', 83, 18, { y: 18, t: '3' })] },
       { place: 'town', time: 'night', say: 'Mira counted the parts. One. Three. But where was two?', talk: ['mira', 'Please send number 2 again!'], do: 'Tap Mira.', tap: 'mira', things: [mira(18), a('one', 'strip', 46, 14, { t: '1' }), a('three', 'strip', 80, 14, { t: '3' })] },
-      { place: 'town', time: 'night', say: 'Professor Alder still had a copy. So a new number 2 came flying.', talk: ['mira', 'There you are!'], do: 'Tap the letter.', tap: 'l2', things: [mira(18), a('one', 'strip', 44, 14, { t: '1' }), a('l2', 'letter', 63, 18, { y: 13, t: '2' }), a('three', 'strip', 82, 14, { t: '3' })] },
+      { place: 'town', time: 'night', say: 'Professor Alder still had a copy. So a new number 2 came flying.', talk: ['mira', 'There it is!'], do: 'Tap the letter.', tap: 'l2', things: [mira(18), a('one', 'strip', 44, 14, { t: '1' }), a('l2', 'letter', 63, 18, { y: 13, t: '2' }), a('three', 'strip', 82, 14, { t: '3' })] },
       { place: 'town', time: 'night', say: 'One, two, three. The book was whole. And on the last page was a ticket!', do: 'Tap the book.', tap: 'long', things: [mira(22, { m: 'yay' }), a('long', 'long', 62, 38)] },
     ],
     then: 'Mira packed her bag. But nobody had told her the way…',
@@ -205,8 +212,8 @@ export const stories: Story[] = [
     title: 'The gates open', ask: 'How does a new website open?',
     scenes: [
       { place: 'yard', time: 'dusk', say: 'Once a year, Moonwell opens to everybody. A girl called Juno came. But the gate was shut.', talk: ['juno', 'Hello? May I come in?'], do: 'Tap the gate.', tap: 'gate', things: [juno(22), a('gate', 'gate', 64, 34)] },
-      { place: 'yard', time: 'dusk', say: 'Creak! It swung open. And there stood Mr Button, the doorkeeper, in his very best hat.', talk: ['button', 'Welcome! Please come in.'], do: 'Tap Mr Button.', tap: 'button', things: [juno(17, { m: 'yay' }), a('gate', 'gate', 46, 28, { m: 'yay' }), button(77)] },
-      { place: 'study', time: 'night', say: 'But it was late. Professor Alder had fallen asleep at her desk.', talk: ['button', 'So sorry. No answers now.'], do: 'Wake her. Tap the clock.', tap: 'clock', things: [button(20, { m: 'sad' }), a('clock', 'clock', 49, 15), alder(78, { m: 'sleep' })] },
+      { place: 'yard', time: 'dusk', say: 'Creak! It swung open. And there stood Mr Button, the doorkeeper, in his very best hat.', talk: ['button', 'Welcome! Come in.'], do: 'Tap Mr Button.', tap: 'button', things: [juno(17, { m: 'yay' }), a('gate', 'gate', 46, 28, { m: 'yay' }), button(77)] },
+      { place: 'study', time: 'night', say: 'But it was late. Professor Alder had fallen asleep at her desk.', talk: ['button', 'Sorry, no answers.'], do: 'Wake her. Tap the clock.', tap: 'clock', things: [button(20, { m: 'sad' }), a('clock', 'clock', 49, 15), alder(78, { m: 'sleep' })] },
       { place: 'study', time: 'night', say: 'Ring, ring, RING! Up she jumped, and picked up her pen.', talk: ['alder', 'I am awake! I am awake!'], do: 'Tap the professor.', tap: 'alder', things: [button(20), a('clock', 'clock', 46, 15), alder(74)] },
       { place: 'yard', time: 'night', say: 'That night Juno saw real magic for the first time. And she made two friends.', do: 'Tap Juno.', tap: 'juno', things: [mira(16, { m: 'yay' }), juno(37, { m: 'yay' }), tobin(58, { m: 'yay' }), alder(82, { m: 'yay' })] },
     ],
@@ -246,7 +253,7 @@ export const stories: Story[] = [
       { place: 'study', time: 'dusk', say: 'Then she had an idea. She wrote one more, and put it in a basket by the door.', do: 'Tap the basket.', tap: 'basket', things: [alder(34, { m: 'yay' }), a('basket', 'basket', 70, 24, { m: 'yay' })] },
       { place: 'study', time: 'dusk', say: 'In came Juno. And her spell was ready!', talk: ['juno', 'Wow, that was quick!'], do: 'Tap Juno.', tap: 'juno', things: [juno(22, { m: 'yay' }), a('basket', 'basket', 51, 22, { m: 'yay' }), alder(80, { m: 'yay' })] },
       { place: 'study', time: 'night', say: 'But later, the professor made the spell better. The basket still had the old one.', talk: ['juno', 'Mine does not shine!'], do: 'Tap the basket to empty it.', tap: 'basket', things: [juno(22, { m: 'sad' }), a('basket', 'basket', 51, 22, { m: 'sad' }), alder(80, { m: 'sad' })] },
-      { place: 'study', time: 'night', say: 'Out went the old one, and in went the new.', talk: ['alder', 'I must check it more often.'], do: 'Tap the professor.', tap: 'alder', things: [juno(20, { m: 'yay' }), a('basket', 'basket', 47, 22, { m: 'yay' }), alder(76)] },
+      { place: 'study', time: 'night', say: 'Out went the old one, and in went the new.', talk: ['alder', 'I must check more.'], do: 'Tap the professor.', tap: 'alder', things: [juno(20, { m: 'yay' }), a('basket', 'basket', 47, 22, { m: 'yay' }), alder(76)] },
     ],
     then: 'But a spell is only a small light. Who was taking the stars?',
     words: [
@@ -537,13 +544,138 @@ export const stories: Story[] = [
       { place: 'hall', time: 'night', say: 'The old lights were built into the wall. Now there was a simple hook, and any light fits.', do: 'Hang one up. Tap the lantern.', tap: 'lantern', things: [mira(18), a('hook', 'hook', 50, 16, { y: 20, t: 'light' }), a('lantern', 'lantern', 74, 12, { y: 3 }), a('lamp', 'lamp', 90, 12)] },
       { place: 'meadow', time: 'dawn', say: 'The castle stretched, and grew a whole new wing. And the knocking stopped.', do: 'Tap the castle.', tap: 'castle', things: [mira(12, { m: 'yay' }, 14), a('castle', 'castle', 49, 44), rafe(84, { m: 'yay' }, 14)] },
     ],
-    then: 'The end, for now. And if you forget something, the gates of Moonwell are always open.',
+    then: 'It was quiet at last. But in the third year, somebody began to write on a wall…',
     words: [
       { art: 'block', t: 'door', here: 'One stone, one job', word: 'S: single responsibility', real: 'A piece of code should have only one reason to change.' },
       { art: 'block', t: 'tower', m: 'yay', here: 'Add a stone, change nothing below', word: 'O: open/closed', real: 'Add new things with new code. Leave the working code alone.' },
       { art: 'door', m: 'yay', here: 'A door must open', word: 'L: Liskov substitution', real: 'If something calls itself a door, it must work wherever a door works.' },
       { art: 'key', here: 'Only the key she needs', word: 'I: interface segregation', real: 'Do not make code depend on things it never uses.' },
       { art: 'hook', t: 'light', here: 'A hook for any light', word: 'D: dependency inversion', real: 'Depend on a simple promise, and plug the real thing in.' },
+    ],
+  },
+  {
+    slug: 'browser', topic: 'How browsers draw a page', color: 'yellow', cover: 4,
+    what: 'The browser turns your HTML and CSS into a picture. It reads, measures, and then paints.',
+    why: 'When a page is slow, jumps or flickers, one of these steps is doing too much work.',
+    title: 'The wall that painted itself', ask: 'How does code become a picture?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'The third year began. In the great hall stood a white wall that could paint itself.', talk: ['mira', 'But how?'], do: 'Tap the wall.', tap: 'wall', things: [mira(16), wall(58), juno(90, {}, 15)] },
+      { place: 'hall', time: 'dusk', say: 'It needed a list: a sky, a house, a door. It read the list from the top.', do: 'Give it the list. Tap it.', tap: 'scroll', things: [juno(14), a('scroll', 'scroll', 34, 17), wall(69)] },
+      { place: 'hall', time: 'dusk', say: 'First it wrote down what is inside what. The house is in the picture. And the door?', do: 'What is the door in? Tap it.', tap: 'b3', oops: { b1: 'Yes, but it is in something smaller first.', b2: 'A door in the sky? Look again.' }, things: [mira(14), a('b1', 'block', 57, 28, { t: 'picture', y: 26 }), a('b2', 'block', 40, 25, { t: 'sky', y: 13 }), a('b3', 'block', 74, 25, { t: 'house', y: 13 }), a('b4', 'block', 74, 25, { t: 'door', y: 0, m: 'yay' })] },
+      { place: 'hall', time: 'night', say: 'The style book said how big and which colour. So the wall measured where each thing goes.', do: 'Tap the book.', tap: 'book', things: [a('book', 'book', 19, 27), wall(66, { t: 'plan' })] },
+      { place: 'hall', time: 'night', say: 'Only then did it paint. And everybody clapped!', do: 'Tap the wall.', tap: 'wall', things: [mira(13, { m: 'yay' }), wall(50, { m: 'yay' }), juno(88, { m: 'yay' })] },
+      { place: 'hall', time: 'night', say: '“Change it a little,” said Juno. A wider house moves everything. A pink door moves nothing.', do: 'Which change is quick? Tap it.', tap: 'c1', oops: { c2: 'Then it must measure everything again.' }, things: [juno(14), a('c1', 'card', 43, 32, { t: 'pink door', y: 6 }), a('c2', 'card', 79, 32, { t: 'wide house', y: 6 })] },
+    ],
+    then: 'In the morning, somebody had scratched tiny dots under the picture…',
+    words: [
+      { art: 'block', t: 'house', here: 'What is inside what', word: 'DOM', real: 'The tree of elements that the browser builds from your HTML.' },
+      { art: 'book', here: 'The style book', word: 'CSS', real: 'The rules for size, place and colour. The page waits for them.' },
+      { art: 'wall', t: 'plan', here: 'Measuring', word: 'layout', real: 'Working out the size and place of every box. It can be slow.' },
+      { art: 'wall', m: 'yay', here: 'Painting', word: 'paint', real: 'Filling in the colours. A new colour needs this, but no measuring.' },
+    ],
+  },
+  {
+    slug: 'event-loop', topic: 'JavaScript and the event loop', color: 'sky', cover: 3,
+    what: 'JavaScript does one thing at a time. The event loop decides what comes next.',
+    why: 'It explains frozen pages, code that runs in a strange order, and old answers that arrive late.',
+    title: 'Tobin and the two baskets', ask: 'How can one worker do many things?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'Tobin looked after the wall, all by himself. He could do only one thing at a time.', do: 'Tap Tobin.', tap: 'tobin', things: [tobin(20), wall(65, { m: 'yay' })] },
+      { place: 'hall', time: 'dusk', say: 'Juno wanted soup. Soup takes long! So he put it on the fire, and did not wait.', talk: ['tobin', 'The bell will call me.'], do: 'Tap the pot.', tap: 'pot', things: [tobin(30), a('pot', 'pot', 55, 19), a('bell', 'bell', 75, 13), juno(91, {}, 14)] },
+      { place: 'hall', time: 'night', say: 'The bell rang while he was painting. So the note about the soup waited in a basket.', do: 'Tap the basket.', tap: 'basket', things: [tobin(16), wall(46, { m: 'yay' }, 38), a('basket', 'basket', 82, 21, { m: 'ok' }), a('bell', 'bell', 82, 11, { y: 25 })] },
+      { place: 'hall', time: 'night', say: 'There were two baskets. “Promises come first,” said Professor Linden. “Always. Then the rest.”', do: 'Which basket is first? Tap it.', tap: 'b1', oops: { b2: 'That one waits until the promises are done.' }, things: [a('linden', 'linden', 14, 16), a('b1', 'basket', 46, 29, { m: 'ok', t: 'promises' }), a('b2', 'basket', 80, 29, { m: 'ok', t: 'the rest' })] },
+      { place: 'hall', time: 'night', say: 'Then he got a thousand sums to do. The wall froze, and nobody got an answer.', talk: ['tobin', 'Not now!'], do: 'Tap poor Tobin.', tap: 'tobin', things: [tobin(28, { m: 'sad' }), wall(66, { m: 'sad' }), juno(92, { m: 'sad' }, 13)] },
+      { place: 'hall', time: 'night', say: 'So he did ten sums, looked up, and did ten more. And the wall moved again.', do: 'Tap the wall.', tap: 'wall', things: [tobin(18, { m: 'yay' }), wall(57, { m: 'yay' }), juno(90, { m: 'yay' }, 15)] },
+    ],
+    then: 'That night, the dots came back. And this time there were more of them…',
+    words: [
+      { art: 'tobin', here: 'Tobin, all by himself', word: 'main thread', real: 'One line of work for your code, the clicks and the painting.' },
+      { art: 'basket', m: 'ok', t: 'promises', here: 'The first basket', word: 'microtasks', real: 'What waits after an `await` or `then`. All of it runs first.' },
+      { art: 'basket', m: 'ok', t: 'the rest', here: 'The second basket', word: 'tasks', real: 'Timers and clicks. One is taken at a time.' },
+      { art: 'wall', m: 'sad', here: 'The frozen wall', word: 'long task', real: 'Work of more than 50 ms. The page cannot answer meanwhile.' },
+    ],
+  },
+  {
+    slug: 'components', topic: 'Components and state', color: 'pink', cover: 3,
+    what: 'A component is a piece of a page that you make once and use many times. State is what it remembers.',
+    why: 'React, Vue, Angular and Svelte are all built on this. Most bugs come from state in the wrong place.',
+    title: 'The stamp and the lanterns', ask: 'How do you build a big page from small pieces?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'The wall needed a hundred lanterns. Mira painted three by hand, and her arm hurt.', talk: ['mira', 'Ninety-seven more?'], do: 'Tap poor Mira.', tap: 'mira', things: [mira(18, { m: 'sad' }), lamp1(46), lamp2(64), lamp3(82)] },
+      { place: 'hall', time: 'dusk', say: '“Make a stamp!” said Juno. You cut it once. Then you press it as often as you like.', do: 'Tap the stamp.', tap: 'stamp', things: [mira(16, { m: 'yay' }), a('stamp', 'stamp', 50, 22), juno(84)] },
+      { place: 'hall', time: 'dusk', say: 'They wanted one for Tobin too. The stamp stayed the same. Only the name on the card changed.', do: 'Tap the card.', tap: 'card', things: [juno(16), a('stamp', 'stamp', 42, 19), a('card', 'card', 73, 34, { t: 'name: Tobin', y: 6 })] },
+      { place: 'hall', time: 'night', say: 'Each lantern remembers if it is on. Touch one, and only that one changes.', do: 'One is still dark. Tap it.', tap: 'l2', oops: { l1: 'That one is on already.', l3: 'That one is on already.' }, things: [lamp1(30), lamp2(50, { m: 'sad' }), lamp3(70), juno(89)] },
+      { place: 'hall', time: 'night', say: 'How many are on? Tobin and Rafe each kept a list. And the two lists did not agree!', do: 'Do not write it down. Count! Tap a lantern.', tap: ['l1', 'l2', 'l3'], oops: { c1: 'That list is old.', c2: 'He counted one twice.' }, things: [tobin(12, { m: 'sad' }, 14), a('c1', 'card', 15, 21, { t: '2 are on', y: 27 }), lamp1(34), lamp2(50), lamp3(66), rafe(88, { m: 'sad' }, 14), a('c2', 'card', 85, 21, { t: '4 are on', y: 27 })] },
+      { place: 'hall', time: 'night', say: 'So they hung up one sign, where both could see it. One truth, in one place.', do: 'Tap the sign.', tap: 'sign', things: [tobin(20, { m: 'yay' }), a('sign', 'sign', 51, 24, { t: '3 on' }), rafe(82, { m: 'yay' })] },
+    ],
+    then: 'Rafe pressed paper on the strange dots, and looked. “These are no scratches,” he said. “It is writing.”',
+    words: [
+      { art: 'stamp', here: 'The stamp', word: 'component', real: 'A function that gives back a piece of the page.' },
+      { art: 'card', t: 'name', here: 'The card', word: 'props', real: 'What you hand to a component from outside. It does not change them.' },
+      { art: 'lantern', here: 'On or off', word: 'state', real: 'What a component remembers. When it changes, that piece is drawn again.' },
+      { art: 'sign', t: '3', here: 'One sign for both', word: 'lifting state up', real: 'Keep shared state in the nearest parent, and hand it down.' },
+    ],
+  },
+  {
+    slug: 'web-performance', topic: 'Fast pages', color: 'orange', cover: 1,
+    what: 'A fast page shows the main thing early, answers a tap at once, and does not jump.',
+    why: 'People leave slow pages. Google also looks at these three things when it ranks a site.',
+    title: 'The heavy sack', ask: 'Why is a page slow, and what helps most?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'People from the town came to see the wall. But it stayed white, and they turned to go.', talk: ['guest1', 'Broken?'], do: 'Tap the wall.', tap: 'wall', things: [a('guest1', 'guest1', 15, 16, { m: 'sad' }), wall(52, { m: 'sad' }, 42), a('guest2', 'guest2', 88, 16, { m: 'sad' })] },
+      { place: 'yard', time: 'dusk', say: 'Outside, Tobin pulled a huge sack. In it were all the pictures, for the whole year!', talk: ['tobin', 'It is so heavy!'], do: 'Tap the sack.', tap: 'sack', things: [tobin(25, { m: 'sad' }), a('sack', 'sack', 64, 34, { t: 'all' })] },
+      { place: 'yard', time: 'dusk', say: '“Bring one picture first,” said Rafe. “The others can come later.”', do: 'Which one do they need now? Tap it.', tap: 's1', oops: { s2: 'Nobody looks at that one today.', s3: 'Nobody looks at that one today.' }, things: [rafe(13), a('s1', 'sack', 39, 18, { t: 'today' }), a('s2', 'sack', 62, 18, { t: 'winter' }), a('s3', 'sack', 85, 18, { t: 'summer' })] },
+      { place: 'hall', time: 'night', say: 'Then a late picture pushed everything down. Juno wanted the lantern, and hit the bell!', talk: ['juno', 'It jumped away!'], do: 'Tap Juno.', tap: 'juno', things: [juno(28, { m: 'sad' }), a('snap', 'snap', 60, 15, { y: 14, t: 'late' }), a('bell', 'bell', 60, 12), a('lantern', 'lantern', 83, 11)] },
+      { place: 'hall', time: 'night', say: 'So they kept an empty place for each late picture. Now nothing had to move.', do: 'Tap the empty place.', tap: 'wall', things: [juno(16, { m: 'yay' }), wall(50, {}, 32), a('lantern', 'lantern', 83, 12)] },
+      { place: 'hall', time: 'night', say: 'They did not guess. They counted: eight breaths before, and only two breaths now.', do: 'Tap the clock.', tap: 'clock', things: [rafe(18, { m: 'yay' }), a('clock', 'clock', 49, 24), tobin(80, { m: 'yay' })] },
+    ],
+    then: 'In the crowd stood a woman who did not look at the wall. She touched it…',
+    words: [
+      { art: 'wall', m: 'sad', here: 'The white wall', word: 'LCP', real: 'How long until the biggest thing shows. Good: 2.5 seconds or less.' },
+      { art: 'bell', here: 'Ring, and wait', word: 'INP', real: 'How long until the page reacts to a tap. Good: 200 ms or less.' },
+      { art: 'snap', t: 'late', here: 'The jump', word: 'CLS', real: 'How much things move by themselves. Good: 0.1 or less.' },
+      { art: 'sack', t: 'today', here: 'Only what they need now', word: 'code splitting', real: 'Send the code for this page first, and the rest when it is needed.' },
+    ],
+  },
+  {
+    slug: 'accessibility', topic: 'Accessibility', color: 'lilac', cover: 1,
+    what: 'An accessible page works for everybody, also without a mouse, without seeing or without hearing.',
+    why: 'About one person in six lives with a disability. In many places the law asks for it too.',
+    title: 'The dots under the picture', ask: 'Can everybody use what you build?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'Her name was Vera, and she could not see. She read with her fingers.', talk: ['vera', 'What does it show?'], do: 'Tap Vera.', tap: 'vera', things: [a('vera', 'vera', 24, 16), wall(72, { m: 'yay' })] },
+      { place: 'hall', time: 'dusk', say: 'The dots were words! Mr Button had made them each night, for his sister Vera.', talk: ['button', 'Shh! It was me.'], do: 'Tap the dots.', tap: 'dots', things: [button(26), a('dots', 'dots', 55, 26, { y: 6 }), a('vera', 'vera', 85, 16, { m: 'yay' })] },
+      { place: 'hall', time: 'night', say: 'So the children wrote words for each new picture. But which words really help?', do: 'What tells her the most? Tap it.', tap: 'c1', oops: { c2: 'That says nothing about the picture.' }, things: [a('vera', 'vera', 13, 16), a('c1', 'card', 45, 34, { t: 'a red house', y: 6 }), a('c2', 'card', 81, 33, { t: 'image 7', y: 6 })] },
+      { place: 'hall', time: 'night', say: 'Two buttons looked the same. But one was only painted on, and her hands found nothing.', do: 'Tap the real button.', tap: 'b2', oops: { b1: 'That one is only paint.' }, things: [a('vera', 'vera', 13, 16), a('b1', 'card', 45, 30, { t: 'start', y: 6 }), a('b2', 'block', 81, 30, { t: 'start', m: 'yay', y: 6 })] },
+      { place: 'hall', time: 'night', say: 'Tobin had soup in one hand. So he went from button to button with just one key.', do: 'Tap the key.', tap: 'k1', things: [tobin(18, { has: 'soup' }), a('k1', 'strip', 47, 17, { t: 'Tab' }), a('b1', 'block', 79, 30, { t: 'start', m: 'yay', y: 3 })] },
+      { place: 'hall', time: 'night', say: 'What was made for Vera helped them all: clear names, real buttons, strong colours.', do: 'Tap the wall.', tap: 'wall', things: [a('vera', 'vera', 14, 16, { m: 'yay' }), wall(51, { m: 'yay' }), button(88, { m: 'yay' })] },
+    ],
+    then: '“Now show it to the whole town,” said Vera. “Tomorrow!” And Tobin went pale…',
+    words: [
+      { art: 'dots', here: 'The dots', word: 'alt text', real: 'Words for a picture. A screen reader says them aloud.' },
+      { art: 'block', t: 'start', m: 'yay', here: 'A real button', word: 'semantic HTML', real: 'Use `button`, `a` and `label`. They already work with keys and screen readers.' },
+      { art: 'strip', t: 'Tab', here: 'One key', word: 'keyboard access', real: 'Everything must work with Tab, Enter, Space and Escape.' },
+    ],
+  },
+  {
+    slug: 'testing', topic: 'Testing', color: 'lime', cover: 4,
+    what: 'A test is a small program that uses your code, and says when the answer is wrong.',
+    why: 'You can then change old code without fear. Most teams will not merge work without tests.',
+    title: 'The night before the show', ask: 'How do you know it still works?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'Tomorrow the whole town would come. Would it all work? Nobody could say.', talk: ['tobin', 'I feel sick.'], do: 'Tap Tobin.', tap: 'tobin', things: [tobin(22, { m: 'sad' }), wall(66, { m: 'yay' })] },
+      { place: 'study', time: 'dusk', say: 'Rafe wrote down what must happen: “Touch the lantern, and it lights up.”', do: 'Tap his list.', tap: 'scroll', things: [rafe(20), a('scroll', 'scroll', 51, 22), a('lantern', 'lantern', 83, 14)] },
+      { place: 'hall', time: 'night', say: 'A little spell tried each part by itself. It was done in one breath!', do: 'Tap the spell.', tap: 'spark', things: [a('spark', 'spark', 18, 15, { y: 8 }), lamp1(42), a('bell', 'bell', 63, 14), a('book', 'book', 86, 20)] },
+      { place: 'hall', time: 'night', say: 'Then they played the whole show once, from the gate to the last light. That took longer.', do: 'Start the show. Tap the gate.', tap: 'gate', things: [a('gate', 'gate', 18, 24, { m: 'yay' }), mira(44), wall(76, { m: 'yay' }, 40)] },
+      { place: 'hall', time: 'night', say: 'One lantern stayed dark! How good that it was tonight, and not tomorrow.', do: 'Find it, and tap it.', tap: 'l3', oops: { l1: 'That one works.', l2: 'That one works.', l4: 'That one works.' }, things: [juno(12, {}, 15), lamp1(32), lamp2(50), lamp3(68, { m: 'sad' }), a('l4', 'lantern', 86, 12)] },
+      { place: 'hall', time: 'night', say: 'They mended it, and kept the test. If it ever breaks again, they will know at once.', do: 'Tap the list.', tap: 'scroll', things: [juno(18, { m: 'yay' }), a('scroll', 'scroll', 49, 23), rafe(80, { m: 'yay' })] },
+      { place: 'hall', time: 'dawn', say: 'And the show? It was wonderful. Vera read every picture aloud, and the town cheered.', do: 'Tap Vera.', tap: 'vera', things: [a('vera', 'vera', 16, 16, { m: 'yay' }), wall(55, { m: 'yay' }), mira(89, { m: 'yay' }, 15)] },
+    ],
+    then: 'The end, for now. And if you forget something, the gates of Moonwell are always open.',
+    words: [
+      { art: 'spark', here: 'The quick little spell', word: 'unit test', real: 'Tries one small piece by itself. Fast, so you have many.' },
+      { art: 'gate', m: 'yay', here: 'The whole show', word: 'end-to-end test', real: 'Uses the real app in a real browser. Slow, so you have a few.' },
+      { art: 'scroll', here: 'The test they kept', word: 'regression test', real: 'Written for a bug, so the same bug cannot come back unseen.' },
     ],
   },
 ]

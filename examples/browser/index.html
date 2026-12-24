@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Moonwell</title>
+
+    <!-- The page waits for this file, so keep it small -->
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- defer: download now, run after the HTML is read -->
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <h1>Moonwell, a school of magic</h1>
+
+    <!-- The size keeps a place free, so nothing jumps -->
+    <img src="/castle.webp" width="1200" height="600"
+         alt="A castle with five towers at night" fetchpriority="high">
+
+    <!-- Far down the page: load it only when it comes close -->
+    <img src="/lake.webp" width="1200" height="600"
+         alt="A lake with small boats" loading="lazy">
+  </body>
+</html>

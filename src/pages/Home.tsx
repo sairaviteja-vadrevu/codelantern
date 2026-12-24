@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { Search } from 'lucide-react'
 import { groups, stories, type Scene } from '../data/stories'
 import { useProgress } from '../store'
 import { Link } from '../ui/bits'
@@ -26,7 +25,7 @@ export default function Home() {
           <p>From SSH to system design: {stories.length} topics for developers, told as one story at a school of magic. Real code after every chapter.</p>
           <div className="front-go">
             <Link to={`/story/${next.slug}`} viewTransition className="btn hot big">{fresh ? 'Start the story' : `Continue: ${next.topic}`}</Link>
-            <button type="button" className="btn big" onClick={() => dispatchEvent(new Event('ten-hops:search'))}><Search />Find a topic</button>
+            <Link to="/me" viewTransition className="btn big">{p.asked.length ? 'My skills' : 'What do I already know?'}</Link>
           </div>
         </div>
         <div className="front-pic" role="img" aria-label="Four people in long cloaks in front of Moonwell, a castle with pointed towers, at night"><Stage scene={everyone} /></div>

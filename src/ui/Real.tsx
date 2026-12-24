@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import type { Story } from '../data/stories'
 import { real } from '../data/real'
+import { Rich } from './bits'
 import { Draw } from './cast'
 import { Stage } from './Tale'
 
@@ -17,7 +18,7 @@ export function RealStory({ story }: { story: Story }) {
         {r.rows.map((row) => (
           <li key={row.scene}>
             <span className="tale-cover" aria-hidden><Stage scene={story.scenes[row.scene]} /></span>
-            <div><p>{row.say}</p>{row.code && <figure><figcaption>{row.in}</figcaption><pre tabIndex={0}>{row.code}</pre></figure>}</div>
+            <div><p><Rich text={row.say} /></p>{row.code && <figure><figcaption>{row.in}</figcaption><pre tabIndex={0}>{row.code}</pre></figure>}</div>
           </li>
         ))}
       </ol>

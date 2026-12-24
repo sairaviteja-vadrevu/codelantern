@@ -74,6 +74,36 @@ const more: Record<string, Question[]> = {
     { q: 'You want to add payment by voucher. What does good code let you do?', options: ['Change every file that says “card”', 'Copy the checkout and edit it', 'Add a new piece, and leave the checkout alone'], a: 2, why: 'That is open/closed: open for new things, closed for changes to what already works.' },
     { q: 'Why hand `sendMail` to the checkout from outside?', options: ['It makes the code faster', 'You can swap it, for example for a fake one in a test', 'JavaScript demands it'], a: 1, why: 'The checkout depends on a promise, “this sends a mail”, and not on one special service.' },
   ],
+  browser: [
+    { q: 'Which change is the cheapest for the browser?', options: ['A new width', 'A new text colour', 'A new font size'], a: 1, why: 'A colour only needs painting. A new size means that the boxes must be measured again.' },
+    { q: 'Your script in the `<head>` holds up the page. What helps?', options: ['Add `defer`', 'Move it into the CSS', 'Give it a shorter name'], a: 0, why: 'With `defer`, it is downloaded on the side and runs when the HTML has been read.' },
+    { q: 'You want to slide a box to the right, very smoothly. What do you animate?', options: ['`left`', '`margin-left`', '`transform`'], a: 2, why: '`left` and `margin-left` need layout in every picture. `transform` usually moves a finished picture.' },
+  ],
+  'event-loop': [
+    { q: 'A timer with 0 ms and a resolved promise are waiting. Which one runs first?', options: ['The timer', 'The one that was written first', 'The promise'], a: 2, why: 'All the promises go first. Only then does the next timer or click get its turn.' },
+    { q: 'A loop runs for two seconds. What happens to a click in that time?', options: ['It waits until the loop is done', 'It stops the loop', 'It runs on another thread'], a: 0, why: 'There is only one worker. The click waits in the basket, and the page feels frozen.' },
+    { q: 'You search for “cat” and then for “cake”. The answer for “cat” arrives last. What should the page show?', options: ['Cats, because they came last', 'Cakes', 'Both'], a: 1, why: 'The newest question counts, not the newest answer. Stop the old request, or ignore it.' },
+  ],
+  components: [
+    { q: 'You have a list of items. Where do you keep how many there are?', options: ['Nowhere: use `items.length`', 'In its own state', 'In `localStorage`'], a: 0, why: 'What you can work out, you do not save. A second copy can be wrong.' },
+    { q: 'Two components need the same filter. Where does it live?', options: ['In both, and you keep them the same', 'In the first one', 'In their nearest parent'], a: 2, why: 'One truth, in one place. The parent hands it down to both.' },
+    { q: 'You write `items.push(x)` and then `setItems(items)`. Why does nothing change on the page?', options: ['`push` is too slow', 'It is still the same array for React', 'You need a longer list'], a: 1, why: 'React compares the old array with the new one, and it is the same. Write `setItems([...items, x])`.' },
+  ],
+  'web-performance': [
+    { q: 'You are about to press “Cancel”. An advert loads, and you hit “Buy”. Which number is bad?', options: ['LCP', 'CLS', 'INP'], a: 1, why: 'CLS says how much things jump. Keep a free place for everything that arrives late.' },
+    { q: 'A page is slow. What do you do first?', options: ['Rewrite it in another framework', 'Add `useMemo` everywhere', 'Measure where the time goes'], a: 2, why: 'The slow part is often not where you think. Fix the biggest one, and measure again.' },
+    { q: 'A chart library is huge, and only the report page needs it. What now?', options: ['Load it when somebody opens the report', 'Load it first, so it is ready', 'Copy it into your own code'], a: 0, why: 'Then nobody else pays for it. `import()` makes a separate file.' },
+  ],
+  accessibility: [
+    { q: 'Something should happen on this page when people click. Which element do you use?', options: ['`<div onclick>`', '`<a href="#">`', '`<button>`'], a: 2, why: 'A button already works with the keyboard, and a screen reader says that it is one.' },
+    { q: 'A picture is only decoration. What do you write?', options: ['`alt=""`', 'No `alt` at all', '`alt="picture"`'], a: 0, why: 'An empty `alt` says “skip this”. With no `alt`, some screen readers read out the name of the file.' },
+    { q: 'What is the quickest useful test?', options: ['Ask a friend if it looks nice', 'Use the page without your mouse', 'Make the letters bigger'], a: 1, why: 'Press Tab. If you get lost or stuck, so will others. It takes two minutes.' },
+  ],
+  testing: [
+    { q: 'You find a bug in the price. What do you do first?', options: ['Write a test that fails', 'Fix it quickly', 'Tell everybody'], a: 0, why: 'The test proves that you found it. When it passes, you know it is fixed, and it stays fixed.' },
+    { q: 'How should a test find the “Buy” button?', options: ['By its CSS class', 'By its role and its name', 'As the third button on the page'], a: 1, why: 'That is how people find it. Classes and places change, although the button still works.' },
+    { q: 'Which path most deserves a test through the whole app?', options: ['The page “About us”', 'The colour of a link', 'Paying'], a: 2, why: 'These tests are slow. Keep them for what would hurt the most if it broke.' },
+  ],
 }
 
 export const quizFor = (slug: string) => more[slug] ?? hops.find((h) => h.slug === slug)?.quiz

@@ -10,7 +10,7 @@ import './tale.css'
 export function Stage({ scene, before, onTap }: { scene: Scene; before?: Scene; onTap?: (id: string) => void }) {
   const go = [scene.tap].flat()
   const time = scene.time ?? 'night'
-  const back = ['frame', 'splash', 'tower', 'door', 'tree', 'rail', 'fork', 'castle', 'hatch', 'house', 'scales', 'shelf', 'hook', 'cell']
+  const back = ['frame', 'splash', 'tower', 'door', 'tree', 'rail', 'fork', 'castle', 'hatch', 'house', 'scales', 'shelf', 'hook', 'cell', 'wall']
   return (
     <div className="tale-stage">
       <div className={`tale-place ${scene.dark ? 'dark' : ''}`} key={`${scene.place}/${time}`}><Backdrop place={scene.place} time={time} /></div>
@@ -45,16 +45,19 @@ function Bubble({ who, words }: { who: Thing; words: string }) {
   const top = (who.y ?? 0) + 7 + height
   const beside = top > 40
   const right = who.x < 50
+  // Stay inside the picture: a long bubble needs more room beside its middle than a short one
+  const half = Math.min(27, 10 + words.length * 0.9)
+  const at = Math.min(100 - half, Math.max(half, who.x))
   return beside
     ? <p className={`tale-talk beside ${right ? 'right' : 'left'}`} style={{ '--at': right ? who.x + who.s / 2 + 2 : 100 - who.x + who.s / 2 + 2, '--up': top - height * 0.45 } as React.CSSProperties}>{words}</p>
-    : <p className="tale-talk" style={{ '--at': Math.min(74, Math.max(26, who.x)), '--tail': who.x - Math.min(74, Math.max(26, who.x)), '--up': top + 2 } as React.CSSProperties}>{words}</p>
+    : <p className="tale-talk" style={{ '--at': at, '--tail': who.x - at, '--up': top + 2 } as React.CSSProperties}>{words}</p>
 }
 
-const names: Partial<Record<Art, string>> = { mira: 'Mira', tobin: 'Tobin', juno: 'Juno', rafe: 'Rafe, in the dark cloak', alder: 'Professor Alder', hazel: 'Professor Hazel', linden: 'Professor Linden', orla: 'Orla the map keeper', button: 'Mr Button', grim: 'Sir Grim, a suit of armour', guest1: 'A visitor', guest2: 'A visitor', quill: 'Pen', long: 'The big book', tower: 'Star Tower', castle: 'Moonwell school', tome: 'Book', snap: 'Picture', card: 'Spell', cloak: 'Cloak for', gem: 'Crystal', strip: 'Part', chest: 'Box', cell: 'Room', block: 'Stone' }
+const names: Partial<Record<Art, string>> = { mira: 'Mira', tobin: 'Tobin', juno: 'Juno', rafe: 'Rafe, in the dark cloak', alder: 'Professor Alder', hazel: 'Professor Hazel', linden: 'Professor Linden', orla: 'Orla the map keeper', button: 'Mr Button', grim: 'Sir Grim, a suit of armour', vera: 'Vera', guest1: 'A visitor', guest2: 'A visitor', quill: 'Pen', long: 'The big book', tower: 'Star Tower', castle: 'Moonwell school', tome: 'Book', snap: 'Picture', card: 'Spell', cloak: 'Cloak for', gem: 'Crystal', strip: 'Part', chest: 'Box', cell: 'Room', block: 'Stone', wall: 'The wall', dots: 'Tiny dots' }
 const name = (t: Thing) => `${names[t.art] ?? t.art[0].toUpperCase() + t.art.slice(1)}${t.t ? ` ${t.t}` : t.hasT ? ` ${t.hasT}` : ''}${t.art === 'page' && !t.t ? `, number ${+t.id[1] + 1} in the row` : ''}`
 
 /** How each voice sounds when read aloud: pitch, 1 is the storyteller. */
-const pitch: Partial<Record<Art, number>> = { mira: 1.45, tobin: 1.25, juno: 1.6, rafe: 1.05, alder: 0.85, hazel: 1.2, orla: 0.75, button: 0.7, grim: 0.4, linden: 0.6, castle: 0.3 }
+const pitch: Partial<Record<Art, number>> = { mira: 1.45, tobin: 1.25, juno: 1.6, rafe: 1.05, alder: 0.85, hazel: 1.2, orla: 0.75, button: 0.7, grim: 0.4, linden: 0.6, castle: 0.3, vera: 1.1 }
 
 /** Reads one chapter: a picture, a line or two, and one thing to tap. */
 export function Tale({ story }: { story: Story }) {
