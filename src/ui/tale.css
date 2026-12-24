@@ -1,5 +1,7 @@
 /* The picture stories. All sizes on the stage are hundredths of its width (cqw). */
-.tale { display: flex; flex-direction: column; gap: 10px; padding: clamp(16px, 2.4vw, 30px); border: var(--bw) solid var(--line); border-radius: 30px; background: var(--hop); max-width: 1080px; width: 100%; margin-inline: auto }
+.tale { display: flex; flex-direction: column; gap: 10px; padding: clamp(16px, 2.4vw, 30px); border: var(--bw) solid var(--line); border-radius: 30px; background: var(--hop); width: 100% }
+/* The picture is as wide as the screen's height allows. The title and the words line up with it */
+.tale-stage, .tale > .tale-top, .tale-say { width: min(100%, calc((100dvh - 590px) / 0.5)); min-width: min(100%, 520px); margin-inline: auto }
 .tale-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 48px }
 .tale-ch { font: 600 1rem/1.2 var(--sans) }
 .tale-title { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.05; margin-top: 2px }
@@ -7,12 +9,12 @@
 .tale-tools button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none }
 .tale-tools button:hover, .tale-tools button[aria-pressed='true'] { background: #fff }
 .tale-tools svg { width: 26px; height: 26px; stroke-width: 2.5 }
-.tale-say { display: grid; align-content: start; gap: 8px; min-height: 5.4em; padding: 6px 4px 0; font: 600 clamp(1.25rem, 2.2vw, 1.55rem)/1.35 var(--head); letter-spacing: -0.01em; max-width: 44em }
-.tale-say p { animation: tale-in 0.5s var(--out) }
+.tale-say { display: grid; align-content: start; gap: 8px; min-height: 5.4em; padding: 6px 4px 0; font: 600 clamp(1.25rem, 2.2vw, 1.55rem)/1.35 var(--head); letter-spacing: -0.01em }
+.tale-say p { max-width: 44em; animation: tale-in 0.5s var(--out) }
 .tale-do strong { font-weight: 760; background: linear-gradient(#fff, #fff) 0 92% / 100% 0.42em no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone }
 @keyframes tale-in { from { opacity: 0; transform: translateY(8px) } }
 
-.tale-stage { container-type: inline-size; position: relative; width: min(100%, calc((100dvh - 590px) / 0.5)); min-width: min(100%, 520px); margin-inline: auto; aspect-ratio: 100 / 50; overflow: clip; border: var(--bw) solid var(--line); border-radius: 20px; background: #3d4a8f }
+.tale-stage { container-type: inline-size; position: relative; aspect-ratio: 100 / 50; overflow: clip; border: var(--bw) solid var(--line); border-radius: 20px; background: #3d4a8f }
 .tale-place, .tale-back { position: absolute; inset: 0; width: 100%; height: 100% }
 .tale > div .tale-place { animation: tale-fade 0.7s }
 @keyframes tale-fade { from { opacity: 0 } }
@@ -103,14 +105,15 @@ button.tale-body::before { content: ''; position: absolute; inset: 50% auto auto
 .tale-cover { display: block; pointer-events: none }
 .tale-cover .tale-stage { min-width: 0; width: 100% }
 .tale-cover .art { stroke-width: 2 }
-.tale-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px }
+/* Never more than four in a row, so the pictures grow with the screen */
+.tale-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(290px, 22%)), 1fr)); gap: 18px }
 
 .tale-card small { display: block; margin-top: 6px; font: 500 1rem/1.3 var(--sans); letter-spacing: 0 }
 .tale-star { position: absolute; top: -8px; right: -8px; width: 52px; rotate: 12deg }
 
 .tale-home { padding-block: 14px clamp(40px, 5vw, 64px) }
 .front { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 48px); align-items: center; padding-block: clamp(20px, 3vw, 44px) clamp(36px, 5vw, 64px) }
-.front h1 { font-size: clamp(2.3rem, 4.6vw, 4rem); line-height: 1; margin-bottom: 18px }
+.front h1 { font-size: clamp(2.3rem, 4.6vw, 5.25rem); line-height: 1; margin-bottom: 18px }
 .front p { font-size: 1.1875rem; line-height: 1.5; max-width: 34em }
 .front-go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px }
 .front-pic .tale-stage { width: 100%; aspect-ratio: 100 / 56 }
@@ -180,7 +183,7 @@ button.tale-body::before { content: ''; position: absolute; inset: 50% auto auto
 }
 
 /* ---------- interview practice and cheat sheet ---------- */
-.drill-page, .cheat { padding-block: clamp(20px, 3vw, 40px) clamp(48px, 7vw, 90px); max-width: calc(1000px + var(--pad) * 2) }
+.drill-page, .cheat { padding-block: clamp(20px, 3vw, 40px) clamp(48px, 7vw, 90px); max-width: calc(1200px + var(--pad) * 2) }
 .drill-page h1, .cheat h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem) }
 .drill-page header, .cheat header { display: grid; gap: 10px; margin-bottom: 24px; font-size: 1.125rem }
 .drill-pick { display: flex; align-items: center; gap: 12px; max-width: 34em; font-weight: 600 }
@@ -211,7 +214,7 @@ button.tale-body::before { content: ''; position: absolute; inset: 50% auto auto
 @media print { .foot { display: none } .cheat li { border: 1px solid #999 } }
 
 /* ---------- my skills ---------- */
-.me { display: grid; align-content: start; gap: clamp(32px, 5vw, 56px); grid-template-columns: minmax(0, 1fr); max-width: calc(1000px + var(--pad) * 2); padding-block: clamp(20px, 3vw, 40px) clamp(48px, 7vw, 90px) }
+.me { display: grid; align-content: start; gap: clamp(32px, 5vw, 56px); grid-template-columns: minmax(0, 1fr); max-width: calc(1200px + var(--pad) * 2); padding-block: clamp(20px, 3vw, 40px) clamp(48px, 7vw, 90px) }
 .me h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); outline: none }
 .me h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem) }
 .me > header, .me > section:not(.me-sky, .me-ask) { display: grid; gap: 12px; justify-items: start }

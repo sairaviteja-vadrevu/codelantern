@@ -1,5 +1,5 @@
 /* The backend path: one next thing, then the whole way folded below it */
-.way { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); max-width: 900px; padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 80px) }
+.way { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); max-width: calc(1100px + var(--pad) * 2); padding-block: clamp(28px, 4vw, 56px) clamp(48px, 6vw, 80px) }
 .way h1 { font-size: clamp(2.3rem, 5.5vw, 4rem); line-height: 1.02; margin-bottom: 14px }
 .way > header p { max-width: 38em; font-size: 1.1875rem; line-height: 1.5 }
 .way-next { --line: var(--ink); --text: var(--ink); --sheet: #fff; --sunk: #fff; padding: clamp(18px, 3vw, 34px); border: var(--bw) solid var(--ink); border-radius: var(--r); background: var(--hop); color: var(--ink) }
