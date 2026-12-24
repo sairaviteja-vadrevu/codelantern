@@ -1,0 +1,41 @@
+# .github/workflows/deploy.yml
+name: Test and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: dev, POSTGRES_DB: links_test }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.14', cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest
+
+  deploy:
+    needs: test # no green tests, no deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    steps:
+      - name: Get the key ready
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+      - name: Fetch the code and restart
+        run: |
+          ssh deploy@${{ secrets.SERVER }} 'cd links && git pull --ff-only && docker compose -f compose.yaml -f compose.online.yaml up -d --build --wait'

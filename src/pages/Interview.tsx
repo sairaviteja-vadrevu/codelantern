@@ -6,7 +6,7 @@ import { real } from '../data/real'
 import { stories, storyBySlug } from '../data/stories'
 import { markDid, useProgress } from '../store'
 import { Link, Rich } from '../ui/bits'
-import { Code } from '../ui/Code'
+import { Code, inLang } from '../ui/Code'
 import { Cover } from '../ui/Tale'
 
 const all = stories.flatMap((s) => (extras[s.slug]?.interview ?? algos.find((a) => a.slug === s.slug)?.interview ?? []).map((x, i) => ({ ...x, slug: s.slug, id: `${s.slug}-${i}` })))
@@ -25,7 +25,7 @@ export default function InterviewPage() {
   const box = useRef<HTMLElement>(null)
   const moved = useRef(false)
   const left = list.filter((x) => !knows(x.id)).sort((a, b) => later.lastIndexOf(a.id) - later.lastIndexOf(b.id))
-  const x = left[0]
+  const x = left[0] && { ...left[0], ...inLang(left[0], p.lang) }
   useEffect(() => { document.title = 'Interview practice | Ten Hops' }, [])
   useEffect(() => { if (moved.current) box.current?.focus({ preventScroll: true }) }, [x?.id, open])
   const step = (f: () => void) => { moved.current = true; f(); setOpen(false); scrollTo({ top: 0 }) }

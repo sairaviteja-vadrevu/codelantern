@@ -5,3 +5,6 @@ dist
 .impeccable/review
 .netlify
 .claude/launch.json
+
+.venv
+__pycache__

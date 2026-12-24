@@ -1,9 +1,9 @@
 /** What really happens on each page of the tale, for developers. `scene` is the page it belongs to, counted from 0. Keep this file free of imports. */
-export type Row = { scene: number; say: string; /** what the code is, shown above it */ in?: string; code?: string }
+export type Row = { scene: number; say: string; /** what the code is, shown above it */ in?: string; code?: string; /** the same in Python */ py?: { in?: string; code: string } }
 export type Real = {
   rows: Row[]
   /** the one thing to remember */ keep: string
-  /** something to run or look at right now */ tryIt: { say: string; code?: string }
+  /** something to run or look at right now */ tryIt: { say: string; code?: string; py?: { say: string; code: string } }
 }
 
 export const real: Record<string, Real> = {
@@ -11,7 +11,7 @@ export const real: Record<string, Real> = {
     rows: [
       { scene: 0, say: 'You type an address and press Enter. Or your code asks for something.', in: 'In your JavaScript', code: "const res = await fetch('/spells/9')" },
       { scene: 1, say: 'Your browser writes a small note. A request really is just a few lines of text.', in: 'What is sent', code: 'GET /spells/9 HTTP/1.1\nHost: moonwell.example\nAccept: text/html' },
-      { scene: 3, say: 'The server reads the note and picks the piece of code that answers it.', in: 'On the server, with Express', code: "app.get('/spells/:id', (req, res) => {\n  const spell = findSpell(req.params.id)\n  res.send(spell)\n})" },
+      { scene: 3, say: 'The server reads the note and picks the piece of code that answers it.', in: 'On the server, with Express', code: "app.get('/spells/:id', (req, res) => {\n  const spell = findSpell(req.params.id)\n  res.send(spell)\n})", py: { in: "On the server, with FastAPI", code: "@app.get('/spells/{spell_id}', response_class=HTMLResponse)\ndef get_spell(spell_id: int):\n    return find_spell(spell_id)" } },
       { scene: 5, say: 'The answer comes back. It starts with a number: 200 means it worked, 404 means not found.', in: 'What comes back', code: 'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<h1>Starlight</h1>' },
     ],
     keep: 'A request is a question. A response is the answer. Nearly everything on the web is this, again and again.',
@@ -24,7 +24,7 @@ export const real: Record<string, Real> = {
       { scene: 2, say: 'Some packets get lost. Weak wifi and busy routers drop them. That is normal.' },
       { scene: 3, say: 'The other side keeps telling the sender which byte it is waiting for.', in: 'The answer from the other side', code: 'ack 1461     (I have part 1, but not part 2)' },
       { scene: 4, say: 'So the sender sends that part again.', in: 'Sent once more', code: 'seq 1461:2921' },
-      { scene: 5, say: 'Your code never sees any of this. It just gets the data, in order.', in: 'In Node', code: "socket.on('data', (chunk) => save(chunk))" },
+      { scene: 5, say: 'Your code never sees any of this. It just gets the data, in order.', in: 'In Node', code: "socket.on('data', (chunk) => save(chunk))", py: { in: "In Python", code: "while chunk := connection.recv(4096):\n    save(chunk)" } },
     ],
     keep: 'The network loses things. TCP counts and sends again, so your app does not have to. The price is waiting.',
     tryIt: { say: 'Send five small packets. Look at the time each one takes, and at “packet loss”.', code: 'ping -c 5 example.com' },
@@ -64,7 +64,7 @@ export const real: Record<string, Real> = {
       { scene: 0, say: 'The firewall decides which doors are open. Let SSH in first, or you lock yourself out.', in: 'On an Ubuntu server', code: "sudo ufw allow OpenSSH\nsudo ufw allow 'Nginx Full'\nsudo ufw enable" },
       { scene: 1, say: 'Nginx meets every visitor and passes them to your app.', in: 'Nginx settings', code: 'location / {\n  proxy_pass http://localhost:3000;\n}' },
       { scene: 2, say: 'Your app crashed, but Nginx is still there. So the visitor gets this.', in: 'In the browser', code: '502 Bad Gateway' },
-      { scene: 3, say: 'Systemd sees that the app stopped, and starts it again.', in: 'The service file', code: '[Service]\nExecStart=/usr/bin/node /srv/app/server.js\nRestart=always' },
+      { scene: 3, say: 'Systemd sees that the app stopped, and starts it again.', in: 'The service file', code: '[Service]\nExecStart=/usr/bin/node /srv/app/server.js\nRestart=always', py: { code: "[Service]\nExecStart=/srv/app/.venv/bin/uvicorn main:app --port 3000\nRestart=always" } },
       { scene: 4, say: 'Now anybody can visit.', in: 'From any computer', code: '$ curl -I https://moonwell.example\nHTTP/2 200' },
     ],
     keep: 'Firewall, web server, app. When something breaks, check them in that order.',
@@ -82,9 +82,9 @@ export const real: Record<string, Real> = {
   },
   'binary-search': {
     rows: [
-      { scene: 0, say: 'The list must be in order. Start with all of it, and look in the middle.', in: 'JavaScript', code: 'let low = 0\nlet high = pages.length - 1\nconst middle = Math.floor((low + high) / 2)' },
-      { scene: 1, say: 'Too small? Then forget the middle and everything before it.', in: 'JavaScript', code: 'if (pages[middle] < wanted) low = middle + 1' },
-      { scene: 2, say: 'Too big? Then forget the middle and everything after it.', in: 'JavaScript', code: 'if (pages[middle] > wanted) high = middle - 1' },
+      { scene: 0, say: 'The list must be in order. Start with all of it, and look in the middle.', in: 'JavaScript', code: 'let low = 0\nlet high = pages.length - 1\nconst middle = Math.floor((low + high) / 2)', py: { in: "Python", code: "low = 0\nhigh = len(pages) - 1\nmiddle = (low + high) // 2" } },
+      { scene: 1, say: 'Too small? Then forget the middle and everything before it.', in: 'JavaScript', code: 'if (pages[middle] < wanted) low = middle + 1', py: { in: "Python", code: "if pages[middle] < wanted:\n    low = middle + 1" } },
+      { scene: 2, say: 'Too big? Then forget the middle and everything after it.', in: 'JavaScript', code: 'if (pages[middle] > wanted) high = middle - 1', py: { in: "Python", code: "if pages[middle] > wanted:\n    high = middle - 1" } },
       { scene: 3, say: 'Do it again until you find it. A million items take about 20 looks. People call that O(log n).', in: 'How many looks', code: '1,000 items           10\n1,000,000 items       20\n1,000,000,000 items   30' },
     ],
     keep: 'Every look throws half away. It works for any question where the answer flips once from no to yes.',
@@ -93,18 +93,18 @@ export const real: Record<string, Real> = {
   cache: {
     rows: [
       { scene: 0, say: 'The same slow question, thousands of times a day.', in: 'Every single visit', code: "SELECT * FROM spells WHERE id = 9;   -- 300 ms" },
-      { scene: 1, say: 'The first time, keep the answer somewhere fast. Give it a time limit.', in: 'Redis, from Node', code: "await redis.set('spell:9', JSON.stringify(spell), { EX: 60 })" },
-      { scene: 2, say: 'Next time, look there first.', in: 'Redis, from Node', code: "const saved = await redis.get('spell:9')\nif (saved) return JSON.parse(saved)   // about 1 ms" },
+      { scene: 1, say: 'The first time, keep the answer somewhere fast. Give it a time limit.', in: 'Redis, from Node', code: "await redis.set('spell:9', JSON.stringify(spell), { EX: 60 })", py: { in: "Redis, from Python", code: "redis.set('spell:9', json.dumps(spell), ex=60)" } },
+      { scene: 2, say: 'Next time, look there first.', in: 'Redis, from Node', code: "const saved = await redis.get('spell:9')\nif (saved) return JSON.parse(saved)   // about 1 ms", py: { in: "Redis, from Python", code: "saved = redis.get('spell:9')\nif saved:\n    return json.loads(saved)  # about 1 ms" } },
       { scene: 3, say: 'Now you change the spell in the database. The cache does not know, and keeps giving the old one.' },
-      { scene: 4, say: 'So throw the copy away when the real one changes. The time limit is there for the day you forget.', in: 'After saving a change', code: "await redis.del('spell:9')" },
+      { scene: 4, say: 'So throw the copy away when the real one changes. The time limit is there for the day you forget.', in: 'After saving a change', code: "await redis.del('spell:9')", py: { code: "redis.delete('spell:9')" } },
     ],
     keep: 'Saving an answer is easy. Knowing when to throw it away is the hard part.',
     tryIt: { say: 'Open your browser’s developer tools, choose Network, and reload any site. Look for “memory cache” or “disk cache” in the Size column.' },
   },
   'sliding-window': {
     rows: [
-      { scene: 0, say: 'Add up the first three.', in: 'JavaScript', code: 'let sum = row[0] + row[1] + row[2]\nlet best = sum' },
-      { scene: 1, say: 'Then move along. Add the new one, take away the old one.', in: 'JavaScript', code: 'for (let i = 3; i < row.length; i++) {\n  sum += row[i] - row[i - 3]\n  best = Math.max(best, sum)\n}' },
+      { scene: 0, say: 'Add up the first three.', in: 'JavaScript', code: 'let sum = row[0] + row[1] + row[2]\nlet best = sum', py: { in: "Python", code: "total = row[0] + row[1] + row[2]\nbest = total" } },
+      { scene: 1, say: 'Then move along. Add the new one, take away the old one.', in: 'JavaScript', code: 'for (let i = 3; i < row.length; i++) {\n  sum += row[i] - row[i - 3]\n  best = Math.max(best, sum)\n}', py: { in: "Python", code: "for i in range(3, len(row)):\n    total += row[i] - row[i - 3]\n    best = max(best, total)" } },
       { scene: 4, say: 'With three it hardly matters. With a window of 1,000, each move takes 2 steps, not 1,000.', in: 'The same idea at work', code: 'No more than 100 requests in the last 60 seconds' },
     ],
     keep: 'When you hear “in a row” or “in the last minute”, think of a window that slides.',
@@ -122,10 +122,10 @@ export const real: Record<string, Real> = {
   },
   'two-pointers': {
     rows: [
-      { scene: 0, say: 'The list must be in order. Put one finger on each end.', in: 'JavaScript', code: 'let left = 0\nlet right = gems.length - 1' },
-      { scene: 1, say: 'Too light? The light one cannot fit with anything, not even the heaviest. Move past it.', in: 'JavaScript', code: 'const sum = gems[left] + gems[right]\nif (sum < 10) left++' },
-      { scene: 3, say: 'Too heavy? Then the heavy one cannot fit. Move past that one.', in: 'JavaScript', code: 'if (sum > 10) right--' },
-      { scene: 4, say: 'Every step drops one item. So 1,000 items take fewer than 1,000 steps, not 500,000.', in: 'JavaScript', code: 'if (sum === 10) return [left, right]' },
+      { scene: 0, say: 'The list must be in order. Put one finger on each end.', in: 'JavaScript', code: 'let left = 0\nlet right = gems.length - 1', py: { in: "Python", code: "left = 0\nright = len(gems) - 1" } },
+      { scene: 1, say: 'Too light? The light one cannot fit with anything, not even the heaviest. Move past it.', in: 'JavaScript', code: 'const sum = gems[left] + gems[right]\nif (sum < 10) left++', py: { in: "Python", code: "total = gems[left] + gems[right]\nif total < 10:\n    left += 1" } },
+      { scene: 3, say: 'Too heavy? Then the heavy one cannot fit. Move past that one.', in: 'JavaScript', code: 'if (sum > 10) right--', py: { in: "Python", code: "if total > 10:\n    right -= 1" } },
+      { scene: 4, say: 'Every step drops one item. So 1,000 items take fewer than 1,000 steps, not 500,000.', in: 'JavaScript', code: 'if (sum === 10) return [left, right]', py: { in: "Python", code: "if total == 10:\n    return [left, right]" } },
     ],
     keep: 'In order, and you need a pair? Start at both ends and walk to the middle.',
     tryIt: { say: 'Write the whole loop yourself, and run it here on the site. Go to the problems for this chapter.' },
@@ -143,33 +143,33 @@ export const real: Record<string, Real> = {
   },
   'hash-maps': {
     rows: [
-      { scene: 2, say: 'Looking at every hook gets slower with every new cloak. A list works like that.', in: 'JavaScript', code: "const mine = cloaks.find((c) => c.name === 'Tobin')\n// 1,000 cloaks: up to 1,000 looks" },
-      { scene: 3, say: 'A hash function turns the name into a number. The number says where to look.', in: 'Our toy version. Real ones mix the letters much better', code: "const hook = (name) => name.length\nhook('Tobin')   // 5" },
-      { scene: 4, say: 'In real code you never write that part. Map does it for you.', in: 'JavaScript', code: "const cloaks = new Map()\ncloaks.set('Mira', 'the blue cloak')\ncloaks.get('Mira')   // straight to it" },
+      { scene: 2, say: 'Looking at every hook gets slower with every new cloak. A list works like that.', in: 'JavaScript', code: "const mine = cloaks.find((c) => c.name === 'Tobin')\n// 1,000 cloaks: up to 1,000 looks", py: { in: "Python", code: "mine = next(c for c in cloaks if c['name'] == 'Tobin')\n# 1,000 cloaks: up to 1,000 looks" } },
+      { scene: 3, say: 'A hash function turns the name into a number. The number says where to look.', in: 'Our toy version. Real ones mix the letters much better', code: "const hook = (name) => name.length\nhook('Tobin')   // 5", py: { code: "def hook(name):\n    return len(name)\n\nhook('Tobin')  # 5" } },
+      { scene: 4, say: 'In real code you never write that part. Map does it for you.', in: 'JavaScript', code: "const cloaks = new Map()\ncloaks.set('Mira', 'the blue cloak')\ncloaks.get('Mira')   // straight to it", py: { in: "Python", code: "cloaks = {}\ncloaks['Mira'] = 'the blue cloak'\ncloaks['Mira']  # straight to it" } },
       { scene: 5, say: 'Two names on one hook is a collision. The map handles it, and it adds hooks when it gets crowded.' },
     ],
     keep: 'Need to find things by name, again and again? Put them in a map once. Then every look takes about one step.',
-    tryIt: { say: 'Paste this in your browser’s console. It counts the letters in a word.', code: "let m=new Map(); for(const c of 'moonwell') m.set(c,(m.get(c)??0)+1); m" },
+    tryIt: { say: 'Paste this in your browser’s console. It counts the letters in a word.', code: "let m=new Map(); for(const c of 'moonwell') m.set(c,(m.get(c)??0)+1); m", py: { say: 'Count the letters in a word.', code: "python3 -c \"from collections import Counter; print(Counter('moonwell'))\"" } },
   },
   trees: {
     rows: [
       { scene: 0, say: 'A tree is one thing that holds more things like itself. You see them every day.', in: 'Trees you know', code: 'folders inside folders\nHTML tags inside HTML tags\nreplies to replies' },
-      { scene: 1, say: 'In a search tree, each step asks one question and goes left or right.', in: 'JavaScript', code: 'while (node && node.value !== wanted) {\n  node = wanted < node.value ? node.left : node.right\n}' },
+      { scene: 1, say: 'In a search tree, each step asks one question and goes left or right.', in: 'JavaScript', code: 'while (node && node.value !== wanted) {\n  node = wanted < node.value ? node.left : node.right\n}', py: { in: "Python", code: "while node and node.value != wanted:\n    if wanted < node.value:\n        node = node.left\n    else:\n        node = node.right" } },
       { scene: 3, say: 'Seven books, three looks. A million books, about 20. But only while the tree is balanced.', in: 'How many looks', code: 'balanced:                O(log n)\nall on one long branch:  O(n)' },
-      { scene: 4, say: 'To visit everything, a function calls itself on each side. That is recursion.', in: 'JavaScript', code: 'function visit(node) {\n  if (!node) return\n  visit(node.left)\n  console.log(node.value)\n  visit(node.right)\n}' },
+      { scene: 4, say: 'To visit everything, a function calls itself on each side. That is recursion.', in: 'JavaScript', code: 'function visit(node) {\n  if (!node) return\n  visit(node.left)\n  console.log(node.value)\n  visit(node.right)\n}', py: { in: "Python", code: "def visit(node):\n    if node is None:\n        return\n    visit(node.left)\n    print(node.value)\n    visit(node.right)" } },
     ],
     keep: 'Do the work for one node, and let the function call itself for the rest. Always say when to stop.',
     tryIt: { say: 'Paste this in the console on any website. It counts how deep the page’s HTML tree goes.', code: '(function d(n){return 1+Math.max(0,...[...n.children].map(d))})(document.body)' },
   },
   'stacks-queues': {
     rows: [
-      { scene: 0, say: 'A queue is fair: first in, first out. Join at the back, leave from the front.', in: 'JavaScript', code: "const line = []\nline.push('Juno')\nline.push('Tobin')\nline.shift()   // 'Juno'" },
-      { scene: 1, say: 'Slow work goes in a queue, so nobody has to wait for it. Emails, for example.', in: 'On the server', code: 'jobs.add(email)\nres.status(202).json({ ok: true })' },
-      { scene: 2, say: 'A stack is the other way round: last in, first out.', in: 'JavaScript', code: 'const pile = []\npile.push(1)\npile.push(2)\npile.push(3)\npile.pop()   // 3' },
-      { scene: 3, say: 'Undo is a stack. So is the call stack: the function that started last must finish first.', in: 'An error message is a stack too', code: 'Error: too much magic\n    at float (spells.js:3)\n    at glow (spells.js:2)\n    at grow (spells.js:1)' },
+      { scene: 0, say: 'A queue is fair: first in, first out. Join at the back, leave from the front.', in: 'JavaScript', code: "const line = []\nline.push('Juno')\nline.push('Tobin')\nline.shift()   // 'Juno'", py: { in: "Python", code: "from collections import deque\n\nline = deque()\nline.append('Juno')\nline.append('Tobin')\nline.popleft()  # 'Juno'" } },
+      { scene: 1, say: 'Slow work goes in a queue, so nobody has to wait for it. Emails, for example.', in: 'On the server', code: 'jobs.add(email)\nres.status(202).json({ ok: true })', py: { in: "On the server, with FastAPI", code: "@app.post('/welcome', status_code=202)\ndef welcome(new: Welcome):\n    jobs.add(new.email)\n    return {'ok': True}" } },
+      { scene: 2, say: 'A stack is the other way round: last in, first out.', in: 'JavaScript', code: 'const pile = []\npile.push(1)\npile.push(2)\npile.push(3)\npile.pop()   // 3', py: { in: "Python", code: "pile = []\npile.append(1)\npile.append(2)\npile.append(3)\npile.pop()  # 3" } },
+      { scene: 3, say: 'Undo is a stack. So is the call stack: the function that started last must finish first.', in: 'An error message is a stack too', code: 'Error: too much magic\n    at float (spells.js:3)\n    at glow (spells.js:2)\n    at grow (spells.js:1)', py: { code: "Traceback (most recent call last):\n  File \"spells.py\", line 1, in grow\n  File \"spells.py\", line 2, in glow\n  File \"spells.py\", line 3, in float_up\nSpellError: too much magic" } },
     ],
     keep: 'Fair waiting? A queue. Going back the way you came? A stack.',
-    tryIt: { say: 'Paste this in the console. It answers “three, two, one”.', code: "let s=['one','two','three'], out=[]; while(s.length) out.push(s.pop()); out" },
+    tryIt: { say: 'Paste this in the console. It answers “three, two, one”.', code: "let s=['one','two','three'], out=[]; while(s.length) out.push(s.pop()); out", py: { say: 'Take from the top until nothing is left. It answers “three, two, one”.', code: "python3 -c \"s=['one','two','three']; print([s.pop() for _ in range(3)])\"" } },
   },
   apis: {
     rows: [
@@ -180,15 +180,15 @@ export const real: Record<string, Real> = {
       { scene: 4, say: 'You can change everything behind the API. Break the menu, and you break everybody’s app.', in: 'Safe, and not safe', code: 'add a new field       safe\nrename a field        breaks people. Make a /v2' },
     ],
     keep: 'An API is a promise. Change the kitchen as often as you like, but keep the menu.',
-    tryIt: { say: 'Ask a real one. GitHub answers this without a login.', code: 'curl https://api.github.com/repos/nodejs/node' },
+    tryIt: { say: 'Ask a real one. GitHub answers this without a login.', code: 'curl https://api.github.com/repos/python/cpython' },
   },
   logins: {
     rows: [
       { scene: 0, say: 'Not logged in? The server says 401. That means: I do not know who you are.', in: 'What comes back', code: 'HTTP/1.1 401 Unauthorized' },
-      { scene: 1, say: 'Never save a password. Save a slow hash of it. Then a thief who gets the list has only dust.', in: 'On the server', code: "import bcrypt from 'bcrypt'\n\nconst dust = await bcrypt.hash(password, 12)\nawait bcrypt.compare(password, dust)   // true" },
+      { scene: 1, say: 'Never save a password. Save a slow hash of it. Then a thief who gets the list has only dust.', in: 'On the server', code: "import bcrypt from 'bcrypt'\n\nconst dust = await bcrypt.hash(password, 12)\nawait bcrypt.compare(password, dust)   // true", py: { code: "from argon2 import PasswordHasher\n\ndust = PasswordHasher().hash(password)\nPasswordHasher().verify(dust, password)  # True" } },
       { scene: 2, say: 'After login, the browser gets a cookie and shows it with every request.', in: 'What comes back', code: 'Set-Cookie: session=k3Jx…; HttpOnly; Secure; SameSite=Lax' },
-      { scene: 3, say: 'Knowing who you are is not enough. 403 means: I know you, and the answer is no.', in: 'On the server', code: "if (user.role !== 'teacher') return res.sendStatus(403)" },
-      { scene: 4, say: 'Whoever has the cookie is you. So it must end soon, and you must be able to cancel it.', in: 'On the server', code: 'req.session.destroy()' },
+      { scene: 3, say: 'Knowing who you are is not enough. 403 means: I know you, and the answer is no.', in: 'On the server', code: "if (user.role !== 'teacher') return res.sendStatus(403)", py: { code: "if user['role'] != 'teacher':\n    raise HTTPException(403)" } },
+      { scene: 4, say: 'Whoever has the cookie is you. So it must end soon, and you must be able to cancel it.', in: 'On the server', code: 'req.session.destroy()', py: { code: "sessions.pop(badge, None)" } },
     ],
     keep: '401: who are you? 403: I know you, but no. Check both on the server, every single time.',
     tryIt: { say: 'Log in to any site. Open the developer tools, then Application or Storage, then Cookies. Look for the ones marked HttpOnly. Never show their values to anybody.' },
@@ -213,37 +213,37 @@ export const real: Record<string, Real> = {
       { scene: 5, say: 'Questions across all documents are slow without an index. PostgreSQL can hold both kinds, so start there if you are not sure.', in: 'PostgreSQL holds documents too', code: "CREATE TABLE trunks (owner text PRIMARY KEY, things jsonb);\nCREATE INDEX ON trunks USING gin (things);\nSELECT owner FROM trunks WHERE things @> '[\"kite\"]';" },
     ],
     keep: 'Not sure? Pick SQL. Pick something else when you can name the reason.',
-    tryIt: { say: 'Do you have Node 24 or newer? It comes with a small SQL database. This prints a 2.', code: "node -e \"const {DatabaseSync:D}=require('node:sqlite');console.log(new D(':memory:').prepare('SELECT 1+1 AS n').get().n)\"" },
+    tryIt: { say: 'Python comes with a small SQL database. This asks it a question, and prints a 2.', code: "python3 -c \"import sqlite3; print(sqlite3.connect(':memory:').execute('SELECT 1+1').fetchone()[0])\"" },
   },
   'message-queues': {
     rows: [
-      { scene: 0, say: 'This makes the person wait until the email is sent. If the email service is down, the order fails too.', in: 'Slow, and easy to break', code: "app.post('/orders', async (req, res) => {\n  const order = await saveOrder(req.body)\n  await sendEmail(order)   // 3 seconds. Or never.\n  res.status(201).json(order)\n})" },
-      { scene: 1, say: 'Write down the job, and answer at once.', in: 'With a queue', code: "  await queue.add('email', { orderId: order.id })\n  res.status(201).json(order)" },
-      { scene: 2, say: 'Another program, the worker, takes the jobs one by one. Too many jobs? Start a second worker.', in: 'In the worker', code: 'while (true) {\n  const job = await queue.take()\n  await sendEmail(job.orderId)\n  await queue.done(job)\n}' },
+      { scene: 0, say: 'This makes the person wait until the email is sent. If the email service is down, the order fails too.', in: 'Slow, and easy to break', code: "app.post('/orders', async (req, res) => {\n  const order = await saveOrder(req.body)\n  await sendEmail(order)   // 3 seconds. Or never.\n  res.status(201).json(order)\n})", py: { code: "@app.post('/orders', status_code=201)\ndef make_order(new: NewOrder):\n    order = save_order(new)\n    send_email(order)  # 3 seconds. Or never.\n    return order" } },
+      { scene: 1, say: 'Write down the job, and answer at once.', in: 'With a queue', code: "  await queue.add('email', { orderId: order.id })\n  res.status(201).json(order)", py: { code: "    queue.add('email', {'order_id': order['id']})\n    return order" } },
+      { scene: 2, say: 'Another program, the worker, takes the jobs one by one. Too many jobs? Start a second worker.', in: 'In the worker', code: 'while (true) {\n  const job = await queue.take()\n  await sendEmail(job.orderId)\n  await queue.done(job)\n}', py: { code: "while True:\n    job = queue.take()\n    send_email(job['order_id'])\n    queue.done(job)" } },
       { scene: 3, say: 'The job leaves the queue only at “done”. If the worker crashes before that, somebody else gets the job.' },
-      { scene: 4, say: 'So a job can run twice. Give each one a number, and skip the numbers you have done.', in: 'In the worker', code: 'if (await alreadyDone(job.id)) return\nawait sendEmail(job.orderId)\nawait markDone(job.id)' },
+      { scene: 4, say: 'So a job can run twice. Give each one a number, and skip the numbers you have done.', in: 'In the worker', code: 'if (await alreadyDone(job.id)) return\nawait sendEmail(job.orderId)\nawait markDone(job.id)', py: { code: "if already_done(job['id']):\n    return\nsend_email(job['order_id'])\nmark_done(job['id'])" } },
     ],
     keep: 'Say yes quickly, and do the slow work later. And expect every job to come twice.',
     tryIt: { say: 'Your browser has a small queue too. Paste this in the console, and see which one comes last.', code: "setTimeout(() => console.log('later'), 0); console.log('now')" },
   },
   'rate-limiting': {
     rows: [
-      { scene: 0, say: 'It is not always an attack. Often it is a small mistake in somebody’s loop.', in: 'One bad line', code: 'while (true) await fetch(\'/api/who-is-knocking\')' },
+      { scene: 0, say: 'It is not always an attack. Often it is a small mistake in somebody’s loop.', in: 'One bad line', code: 'while (true) await fetch(\'/api/who-is-knocking\')', py: { code: "while True:\n    httpx.get('https://moonwell.example/api/who-is-knocking')" } },
       { scene: 1, say: 'One caller now uses up the server, and everybody else sees a slow site.' },
-      { scene: 2, say: 'Count the requests of each caller. For a login page, count the name they try as well.', in: 'On the server, with Express', code: "import { rateLimit } from 'express-rate-limit'\n\napp.use('/api', rateLimit({ windowMs: 60_000, limit: 100 }))" },
+      { scene: 2, say: 'Count the requests of each caller. For a login page, count the name they try as well.', in: 'On the server, with Express', code: "import { rateLimit } from 'express-rate-limit'\n\napp.use('/api', rateLimit({ windowMs: 60_000, limit: 100 }))", py: { in: "On the server, with FastAPI", code: "everybody = Limit(100, seconds=60)\n\ndef polite(request: Request):\n    everybody.check(request.client.host)" } },
       { scene: 3, say: 'Say no in a clear way, and say when to come back.', in: 'What comes back', code: 'HTTP/1.1 429 Too Many Requests\nRetry-After: 60' },
-      { scene: 4, say: 'A token bucket fills up again slowly. It allows a short rush, but not a flood.', in: 'JavaScript', code: 'tokens = Math.min(size, tokens + seconds * perSecond)\nif (tokens < 1) return 429\ntokens -= 1' },
+      { scene: 4, say: 'A token bucket fills up again slowly. It allows a short rush, but not a flood.', in: 'JavaScript', code: 'tokens = Math.min(size, tokens + seconds * perSecond)\nif (tokens < 1) return 429\ntokens -= 1', py: { in: "Python", code: "tokens = min(size, tokens + seconds * per_second)\nif tokens < 1:\n    return 429\ntokens -= 1" } },
     ],
     keep: 'Count per caller, answer 429, and say when to try again.',
     tryIt: { say: 'GitHub tells you how many requests you have left. Look at “remaining”.', code: 'curl https://api.github.com/rate_limit' },
   },
   microservices: {
     rows: [
-      { scene: 0, say: 'In one app, a call is a plain function call. It takes no time and does not get lost.', in: 'One app', code: 'const left = stock.count(itemId)' },
+      { scene: 0, say: 'In one app, a call is a plain function call. It takes no time and does not get lost.', in: 'One app', code: 'const left = stock.count(itemId)', py: { code: "left = stock.count(item_id)" } },
       { scene: 1, say: 'But it is one program. If one part uses all the memory, all of it goes down.' },
       { scene: 2, say: 'Split it up, and each part runs, grows and gets updated by itself.', in: 'Three small apps', code: 'orders    http://orders:3001\nstock     http://stock:3002\nemails    http://emails:3003' },
-      { scene: 3, say: 'When one part is down, the others can go on, but only if you planned for it.', in: 'In the orders app', code: "let left = null\ntry { left = await askStock(itemId) }\ncatch { /* show 'we will check' and carry on */ }" },
-      { scene: 4, say: 'The same call now crosses the network. Never wait forever.', in: 'Many apps', code: 'const res = await fetch(`http://stock:3002/items/${itemId}`, {\n  signal: AbortSignal.timeout(500),\n})' },
+      { scene: 3, say: 'When one part is down, the others can go on, but only if you planned for it.', in: 'In the orders app', code: "let left = null\ntry { left = await askStock(itemId) }\ncatch { /* show 'we will check' and carry on */ }", py: { code: "left = None\ntry:\n    left = ask_stock(item_id)\nexcept httpx.HTTPError:\n    pass  # show 'we will check' and carry on" } },
+      { scene: 4, say: 'The same call now crosses the network. Never wait forever.', in: 'Many apps', code: 'const res = await fetch(`http://stock:3002/items/${itemId}`, {\n  signal: AbortSignal.timeout(500),\n})', py: { code: "res = httpx.get(\n    f'http://stock:3002/items/{item_id}',\n    timeout=0.5,\n)" } },
       { scene: 5, say: 'Start with one app that has tidy folders. Split off a part when a team or a heavy load really needs it.', in: 'One tidy app', code: 'src/orders/   src/stock/   src/emails/' },
     ],
     keep: 'Microservices solve a problem of big teams. If you do not have that problem, do not buy the answer.',
@@ -251,11 +251,11 @@ export const real: Record<string, Real> = {
   },
   solid: {
     rows: [
-      { scene: 1, say: 'S: one function that does three things breaks in three ways. Split it.', in: 'JavaScript', code: '// before\nsaveOrderAndSendEmailAndPrintBill(order)\n\n// after\nsave(order)\nemail(order)\nprintBill(order)' },
-      { scene: 2, say: 'O: to add a new way to pay, add a line. Do not touch the code that works.', in: 'JavaScript', code: "const pay = {\n  card: (sum) => `card: ${sum}`,\n  coins: (sum) => `coins: ${sum}`,\n}\npay.voucher = (sum) => `voucher: ${sum}`" },
-      { scene: 3, say: 'L: this one calls itself a file, but breaks a promise that every file makes.', in: 'JavaScript', code: "class ReadOnlyFile extends File {\n  write() { throw new Error('Surprise!') }\n}" },
-      { scene: 4, say: 'I: ask only for what you need. Then it is easy to use and easy to test.', in: 'JavaScript', code: '// before: it wants the whole user\nfunction greet(user) { return `Hello ${user.profile.name}` }\n\n// after\nfunction greetName(name) { return `Hello ${name}` }' },
-      { scene: 5, say: 'D: do not build the lamp into the wall. Let the caller hand it to you.', in: 'JavaScript', code: "// `send` can be email, a text message, or a fake one in a test\nfunction welcome(name, send) {\n  return send(`Welcome, ${name}!`)\n}" },
+      { scene: 1, say: 'S: one function that does three things breaks in three ways. Split it.', in: 'JavaScript', code: '// before\nsaveOrderAndSendEmailAndPrintBill(order)\n\n// after\nsave(order)\nemail(order)\nprintBill(order)', py: { in: "Python", code: "# before\nsave_order_and_send_email_and_print_bill(order)\n\n# after\nsave(order)\nemail(order)\nprint_bill(order)" } },
+      { scene: 2, say: 'O: to add a new way to pay, add a line. Do not touch the code that works.', in: 'JavaScript', code: "const pay = {\n  card: (sum) => `card: ${sum}`,\n  coins: (sum) => `coins: ${sum}`,\n}\npay.voucher = (sum) => `voucher: ${sum}`", py: { in: "Python", code: "pay = {\n    'card': lambda total: f'card: {total}',\n    'coins': lambda total: f'coins: {total}',\n}\npay['voucher'] = lambda total: f'voucher: {total}'" } },
+      { scene: 3, say: 'L: this one calls itself a file, but breaks a promise that every file makes.', in: 'JavaScript', code: "class ReadOnlyFile extends File {\n  write() { throw new Error('Surprise!') }\n}", py: { in: "Python", code: "class ReadOnlyFile(File):\n    def write(self, text):\n        raise OSError('Surprise!')" } },
+      { scene: 4, say: 'I: ask only for what you need. Then it is easy to use and easy to test.', in: 'JavaScript', code: '// before: it wants the whole user\nfunction greet(user) { return `Hello ${user.profile.name}` }\n\n// after\nfunction greetName(name) { return `Hello ${name}` }', py: { in: "Python", code: "# before: it wants the whole user\ndef greet(user):\n    return f'Hello {user.profile.name}'\n\n# after\ndef greet_name(name):\n    return f'Hello {name}'" } },
+      { scene: 5, say: 'D: do not build the lamp into the wall. Let the caller hand it to you.', in: 'JavaScript', code: "// `send` can be email, a text message, or a fake one in a test\nfunction welcome(name, send) {\n  return send(`Welcome, ${name}!`)\n}", py: { in: "Python", code: "# `send` can be email, a text message, or a fake one in a test\ndef welcome(name, send):\n    return send(f'Welcome, {name}!')" } },
     ],
     keep: 'Small pieces that fit together. Use a rule when it makes the next change easier, and not before.',
     tryIt: { say: 'You use a pattern every day. This is the observer: “tell me when it happens”. Paste it, then click on the page.', code: "document.addEventListener('click', () => console.log('Somebody knocked'))" },

@@ -268,7 +268,8 @@ mark { background: var(--yellow); color: var(--ink); border-radius: 4px; padding
 
 /* ---------- real code ---------- */
 .examples { display: grid; gap: 16px; justify-items: start }
-.examples > .seg button { min-height: 46px; padding-inline: 1.3em; font-size: 1.0625rem }
+.pick { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; width: 100% }
+.pick > .seg button { min-height: 46px; padding-inline: 1.3em; font-size: 1.0625rem }
 .example { width: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); animation: arrive 0.3s var(--out) }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px) } }
 .about { padding: clamp(18px, 2.4vw, 32px) }
@@ -290,6 +291,10 @@ mark { background: var(--yellow); color: var(--ink); border-radius: 4px; padding
 .code-top b { font: 500 0.9375rem var(--mono) }
 .code pre { margin: 0; padding: 18px; overflow-x: auto; font: 400 0.875rem/1.7 var(--mono); tab-size: 2 }
 .code pre:focus-visible { outline-offset: -4px }
+.code-diff { position: relative; display: block; width: max-content; min-width: 100% }
+.code-diff > span { position: relative }
+.code-diff > i { position: absolute; left: -18px; right: -18px; height: 1.7em; background: color-mix(in oklab, var(--lime) 34%, transparent); box-shadow: inset 5px 0 var(--lime) }
+[data-theme='night'] .code-diff > i { background: color-mix(in oklab, var(--lime) 15%, transparent) }
 .code .key { color: var(--code-key) } .code .str { color: var(--code-str) } .code .note { color: var(--code-note) }
 
 .asks { display: grid; gap: 12px }
@@ -389,8 +394,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.62) }
   .top kbd, .top .btn .lbl { display: none }
   .top .btn { width: 42px; padding: 0 }
   .top { position: static; padding-bottom: 6px }
-  .examples > .seg { border-radius: 26px }
-  .examples > .seg button { padding-inline: 0.75em; font-size: 0.9375rem }
+  .pick > .seg { border-radius: 26px }
+  .pick > .seg button { padding-inline: 0.75em; font-size: 0.9375rem }
   .setup li { flex-direction: column; align-items: flex-start }
   html { scroll-padding-top: 12px }
   .next .wrap { gap: 14px }

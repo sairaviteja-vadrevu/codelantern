@@ -109,7 +109,7 @@ export const design: Extra = {
       code: { name: 'base62.js', code: base62 },
       checking: 'That zero works, and that you test going there and back.',
       trap: 'Using it to hide things. Anyone can turn the code back into a number and try the next one.',
-      next: 'How large can the number get? JavaScript is exact up to about 9 quadrillion. Beyond that, use `BigInt`.',
+      next: 'How large can the number get? In Python, as large as you like. JavaScript is exact up to about 9 quadrillion, and needs `BigInt` beyond that.',
     },
   ],
 }

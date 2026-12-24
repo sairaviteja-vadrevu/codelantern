@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { groups, stories, type Scene } from '../data/stories'
 import { useProgress } from '../store'
 import { Link } from '../ui/bits'
@@ -30,6 +31,7 @@ export default function Home() {
         </div>
         <div className="front-pic" role="img" aria-label="Four people in long cloaks in front of Moonwell, a castle with pointed towers, at night"><Stage scene={everyone} /></div>
       </div>
+      <div className="wrap front-build"><Link to="/project" viewTransition className="tile c-sky"><h2>Build a real app in Python</h2><p>A link shortener, step by step: API, database, logins, cache, Docker, and your own server.</p><ArrowRight aria-hidden /></Link></div>
       <div className="wrap tale-all">
         {groups.map((g) => <section key={g.name}><h2>{g.name}</h2><p>{g.line}</p><Shelf slugs={g.slugs} /></section>)}
       </div>

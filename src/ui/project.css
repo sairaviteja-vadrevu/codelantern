@@ -1,0 +1,35 @@
+/* The guided project. Page frame and menu come from tale.css, code blocks from styles.css. */
+.project { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 4vw, 52px) }
+.project h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); margin-bottom: 12px }
+.project section > p { max-width: 42em; font-size: 1.125rem }
+.project section > p + p { margin-top: 0.7em }
+.project-of { font-weight: 600 }
+.project-pic { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px clamp(20px, 3vw, 36px); align-items: center }
+.project-pic > span > * { width: 100%; max-width: none; margin: 0 }
+.project-pic > span { display: block; border-radius: 22px; overflow: clip }
+.project-pic figcaption { font: 650 clamp(1.15rem, 2vw, 1.45rem)/1.35 var(--head);  }
+.project-pic q { display: block; margin-top: 0.6em; font: 500 1.125rem/1.45 var(--sans) }
+.project-lessons { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center }
+.project-lessons a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600 }
+.project .sheet { margin-top: 18px }
+.project .setup { padding: 12px }
+.project .setup > li > div, .project-see > div > code { min-width: 0 }
+.project .setup code, .project-see code { white-space: pre-wrap; overflow-wrap: anywhere }
+.project-see { padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.project-see > div { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.project-see code { background: none; padding: 0; font-weight: 500 }
+.project-see pre { margin: 0; padding: 14px 16px; border-radius: var(--r2); background: var(--ink); color: #fff; font: 500 0.9375rem/1.6 var(--mono); overflow-x: auto }
+.project .notes { max-width: 46em; font-size: 1.0625rem; gap: 12px }
+.project-more { display: grid; gap: 12px }
+.project-more .reply { grid-template-columns: minmax(0, 46em) }
+.project-tell { padding: clamp(18px, 3vw, 32px); display: grid; gap: 14px }
+.project-tell > p + p { margin-top: 0 }
+.project-line { padding: 14px 18px; border-radius: var(--r2); background: var(--sunk) }
+.project-tell a { font-weight: 600 }
+.project-end { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px }
+.project-end a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600 }
+.project-end svg { width: 20px }
+.project .menu ol { list-style: none }
+@media (max-width: 760px) { .project-pic { grid-template-columns: minmax(0, 1fr) } }
+.project-pic { margin-top: 8px }
+@media (max-width: 760px) { .code-top .seg { border-radius: 26px } }

@@ -1,0 +1,47 @@
+name: links
+
+# What the app and the worker have in common
+x-app: &app
+  build: .
+  restart: unless-stopped
+  environment: &settings
+    DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Make a .env file first}@db:5432/links
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  app:
+    <<: *app
+    ports: ['127.0.0.1:8000:8000']
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+
+  worker: # the same code, with another job
+    <<: *app
+    command: python clicks.py
+    depends_on:
+      app: { condition: service_healthy } # the app makes the tables
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Make a .env file first}
+      POSTGRES_DB: links
+    volumes: ['database:/var/lib/postgresql'] # without this, a new container starts empty
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d links']
+      interval: 5s
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+
+volumes:
+  database:

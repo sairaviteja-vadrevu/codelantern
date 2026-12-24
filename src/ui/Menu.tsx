@@ -21,6 +21,7 @@ export function Menu({ current }: { current: string }) {
       <button type="button" className="menu-open" aria-expanded={open} onClick={() => setOpen(!open)}>All topics<ChevronDown /></button>
       <div className={`menu-list ${open ? 'open' : ''}`} ref={list}>
         <p className="menu-done">{done} of {stories.length} finished</p>
+        <Link to="/project" viewTransition className="menu-project">Build a real app in Python</Link>
         {groups.map((g) => (
           <section key={g.name}>
             <h2>{g.name}</h2>

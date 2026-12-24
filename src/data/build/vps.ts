@@ -102,7 +102,7 @@ export const vps: Extra = {
       ],
       checking: 'That you know where the system writes things down, not only your app.',
       trap: 'Adding an automatic restart and calling it solved.',
-      next: 'How do you find a leak in Node? Take two memory snapshots some time apart and compare what grew.',
+      next: 'How do you find a leak? Take two memory snapshots some time apart and compare what grew. In Python, `tracemalloc` does this. In Node, use the memory tab of the Chrome developer tools.',
     },
     {
       kind: 'Backend', q: 'How big a server would you rent for a new app?',

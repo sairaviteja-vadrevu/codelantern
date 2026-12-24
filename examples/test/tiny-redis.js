@@ -1,4 +1,4 @@
-// A tiny stand-in for Redis, so the tests need no install. It knows GET, SET with EX, DEL and TTL.
+// A tiny stand-in for Redis, so the tests need no install. It knows GET, SET with EX, DEL, TTL, INCR, EXPIRE and MULTI.
 import net from 'node:net'
 
 export function tinyRedis() {
@@ -12,11 +12,13 @@ export function tinyRedis() {
       case 'SET': data.set(a[0], { value: a[1], until: a[2]?.toUpperCase() === 'EX' ? Date.now() + a[3] * 1000 : Infinity }); return '+OK\r\n'
       case 'DEL': return `:${Number(data.delete(a[0]))}\r\n`
       case 'TTL': { const v = live(a[0]); return `:${v ? Math.ceil((v.until - Date.now()) / 1000) : -2}\r\n` }
+      case 'INCRBY': case 'INCR': { const v = live(a[0]); const n = Number(v?.value ?? 0) + Number(a[1] ?? 1); data.set(a[0], { value: String(n), until: v?.until ?? Infinity }); return `:${n}\r\n` }
+      case 'EXPIRE': { const v = live(a[0]); if (v) v.until = Date.now() + a[1] * 1000; return `:${Number(Boolean(v))}\r\n` }
       default: return '+OK\r\n'
     }
   }
   const server = net.createServer((s) => {
-    let buf = ''
+    let buf = '', waiting = null
     s.on('error', () => {})
     s.on('data', (d) => {
       buf += d.toString('latin1')
@@ -33,7 +35,11 @@ export function tinyRedis() {
           at += Number(len[1]) + 2
         }
         buf = buf.slice(at)
-        s.write(run(args))
+        const cmd = args[0].toUpperCase()
+        if (cmd === 'MULTI') { waiting = []; s.write('+OK\r\n') }
+        else if (cmd === 'EXEC') { s.write(`*${waiting.length}\r\n${waiting.map(run).join('')}`); waiting = null }
+        else if (waiting) { waiting.push(args); s.write('+QUEUED\r\n') }
+        else s.write(run(args))
       }
     })
   })

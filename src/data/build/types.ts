@@ -11,7 +11,10 @@ export type Example = {
   files: { name: string; code: string }[]
   notes: string[]
   mistake: string
+  more?: { to: string; label: string }
+  /** What is different in the Python version, if there is one */
+  py?: Partial<Example>
 }
-export type Interview = { q: string; kind: string; answer: string[]; code?: { name: string; code: string }; checking: string; trap: string; next: string }
+export type Interview = { q: string; kind: string; answer: string[]; code?: { name: string; code: string }; checking: string; trap: string; next: string; /** what is different in Python */ py?: Partial<Interview> }
 export type Extra = { examples: Example[]; interview: Interview[] }
 

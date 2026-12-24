@@ -1,7 +1,12 @@
 import { useSyncExternalStore } from 'react'
 import type { WorkStory } from './data/skills'
 
+export type Lang = 'js' | 'py'
+
 type Progress = {
+  /** the backend language the reader wants to see */
+  lang: Lang
+
   /** furthest step index seen, per hop */
   seen: Record<string, number>
   /** completed challenge ids, as "slug/id" */
@@ -19,13 +24,14 @@ type Progress = {
 }
 
 const KEY = 'ten-hops:progress'
-const empty: Progress = { seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
+const empty: Progress = { lang: 'py', seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
 
 function load(): Progress {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) ?? 'null')
     if (!p || typeof p !== 'object') return empty
     return {
+      lang: p.lang === 'js' ? 'js' : 'py',
       seen: p.seen && typeof p.seen === 'object' ? p.seen : {},
       did: Array.isArray(p.did) ? p.did : [],
       answers: p.answers && typeof p.answers === 'object' ? p.answers : {},
@@ -80,7 +86,8 @@ export const setCan = (id: string, on: boolean) => set({ ...state, can: on ? [..
 export const markAsked = (slug: string) => { if (!state.asked.includes(slug)) set({ ...state, asked: [...state.asked, slug] }) }
 export const saveStory = (s: WorkStory) => set({ ...state, stories: state.stories.some((x) => x.id === s.id) ? state.stories.map((x) => (x.id === s.id ? s : x)) : [...state.stories, s] })
 export const dropStory = (id: string) => set({ ...state, stories: state.stories.filter((x) => x.id !== id) })
-export const resetAll = () => set(empty)
+export const setLang = (lang: Lang) => set({ ...state, lang })
+export const resetAll = () => set({ ...empty, lang: state.lang })
 
 export const isDone = (p: Progress, slug: string, steps: number, questions: number) =>
   (p.seen[slug] ?? -1) >= steps - 1 &&
