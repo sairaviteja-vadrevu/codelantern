@@ -69,7 +69,7 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
   const printed = won ? [] : run.stop ? run.logs ?? [] : run.rows[miss]?.logs ?? []
 
   return (
-    <details className="ask prob sheet" id={p.fn} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details name="problems" className="ask prob sheet" id={p.fn} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary><span className="kind">{p.level}</span><h3>{p.title}{solved && <span className="solved"><Check aria-hidden strokeWidth={4} />Solved</span>}</h3><i aria-hidden /></summary>
       {open && <div className="reply">
         <div className="task">

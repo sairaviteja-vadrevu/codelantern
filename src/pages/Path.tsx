@@ -72,7 +72,7 @@ export default function PathPage() {
         {path.map((part, n) => {
           const left = part.stops.filter((s) => at(s) === 'open').length, here = !!next && part.stops.includes(next)
           return (
-            <details key={`${n}-${here}`} className="sheet" open={here}>
+            <details key={`${n}-${here}`} name="parts" className="sheet" open={here}>
               <summary><span className="way-n" aria-hidden>{left ? n + 1 : <Check strokeWidth={3.5} />}</span><span><h2>{part.name}</h2><small>{part.when}. {left ? `${part.stops.length - left} of ${part.stops.length} behind you` : 'Finished'}</small></span><ChevronDown aria-hidden /></summary>
               <p>{part.can}</p>
               <ol>

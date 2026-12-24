@@ -109,7 +109,7 @@ export function InterviewSet({ list }: { list: Interview[] }) {
   return (
     <div className="asks">
       {list.map((q) => inLang(q, lang)).map((x) => (
-        <details key={x.q} className="ask">
+        <details key={x.q} name="questions" className="ask">
           <summary><span className="kind">{x.kind}</span><h3>{x.q}</h3><i aria-hidden /></summary>
           <div className="reply">
             <div className="strong">

@@ -110,7 +110,7 @@ function QueryCard({ slug, db, a }: { slug: string; db: Db; a: Ask }) {
   useEffect(() => { if (hash === `#${a.id}`) setOpen(true) }, [hash, a.id])
   const [hints, setHints] = useState(0)
   return (
-    <details className="ask prob sheet" id={a.id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details name="problems" className="ask prob sheet" id={a.id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary><span className="kind">{a.level}</span><h3>{a.title}{solved && <span className="solved"><Check aria-hidden strokeWidth={4} />Solved</span>}</h3><i aria-hidden /></summary>
       {open && <div className="reply">
         <div className="task">

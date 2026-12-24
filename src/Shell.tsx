@@ -46,6 +46,20 @@ export default function Shell() {
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
   }, [])
+  // In a group with a name, opening one closes the others. If a long one above closes, the page
+  // gets shorter, so scroll by the same amount: the heading that was pressed stays where it was
+  useEffect(() => {
+    const hold = (e: MouseEvent) => {
+      const s = e.target instanceof Element && e.target.closest('details[name] > summary')
+      if (!s || e.defaultPrevented) return
+      e.preventDefault()
+      const was = s.getBoundingClientRect().top, d = s.parentElement as HTMLDetailsElement
+      d.open = !d.open
+      scrollBy(0, s.getBoundingClientRect().top - was)
+    }
+    addEventListener('click', hold)
+    return () => removeEventListener('click', hold)
+  }, [])
 
   return (
     <MotionConfig reducedMotion="user">

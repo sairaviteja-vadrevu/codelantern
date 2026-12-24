@@ -78,8 +78,8 @@ function Page({ n, intro }: { n: number; intro: boolean }) {
           <ul className="notes">{s.notes.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
         </section>
         <section className="project-more">
-          <details className="ask"><summary><span className="kind">On your own</span><h3><Rich text={s.own.say} /></h3><i aria-hidden /></summary><div className="reply"><p><b>A hint:</b> <Rich text={s.own.hint} /></p></div></details>
-          <details className="ask"><summary><span className="kind">Interview</span><h3>{s.ask.q}</h3><i aria-hidden /></summary><div className="reply"><p><Rich text={s.ask.a} /></p></div></details>
+          <details name="step" className="ask"><summary><span className="kind">On your own</span><h3><Rich text={s.own.say} /></h3><i aria-hidden /></summary><div className="reply"><p><b>A hint:</b> <Rich text={s.own.hint} /></p></div></details>
+          <details name="step" className="ask"><summary><span className="kind">Interview</span><h3>{s.ask.q}</h3><i aria-hidden /></summary><div className="reply"><p><Rich text={s.ask.a} /></p></div></details>
         </section>
         {last && <section className="project-tell sheet">
           <h2>Now tell it</h2>
