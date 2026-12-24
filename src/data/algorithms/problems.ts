@@ -11,7 +11,11 @@ export type Problem = {
   big?: { label: string; make: () => Case }
   hints: string[]
   cost: string
+  /** Where the Python version needs other words */
+  py?: { hints?: string[]; cost?: string }
 }
+/** Python writes names with underscores: heaviestPair becomes heaviest_pair */
+export const pyName = (fn: string) => fn.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 const range = (n: number, f: (i: number) => unknown) => Array.from({ length: n }, (_, i) => f(i))
 
 export const problems: Record<string, Problem[]> = {
@@ -102,6 +106,10 @@ export const problems: Record<string, Problem[]> = {
       big: { label: '100,000 songs', make: () => ({ args: [range(100_000, (i) => (i % 2 ? 'Mia' : 'Leo')), 2], want: 100_000 }) },
       hints: ['Add songs on the right. What has to happen when there is one artist too many?', 'Dropping one song may not be enough to lose an artist. Count the songs by each artist with a `Map`.'],
       cost: 'Each song comes in once and drops out at most once. The `Map` never holds more than one artist too many.',
+      py: {
+        hints: ['Add songs on the right. What has to happen when there is one artist too many?', 'Dropping one song may not be enough to lose an artist. Count the songs by each artist with a `dict`.'],
+        cost: 'Each song comes in once and drops out at most once. The `dict` never holds more than one artist too many.',
+      },
     },
     {
       fn: 'firstAlarm', title: 'Too many logins', level: 'Medium', params: 'times, limit, seconds',
@@ -137,6 +145,7 @@ export const problems: Record<string, Problem[]> = {
       ],
       hints: ['You are looking for a border: the first player with a lower score than yours.', 'You might come last, one place after everyone. So let `high` start at `scores.length`.'],
       cost: 'The list halves each time. A million players take about 20 looks.',
+      py: { hints: ['You are looking for a border: the first player with a lower score than yours.', 'You might come last, one place after everyone. So let `high` start at `len(scores)`.'] },
     },
     {
       fn: 'hottestHour', title: 'The hottest hour', level: 'Medium', params: 'temps',

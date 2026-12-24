@@ -52,3 +52,7 @@ npm run test:examples
 ```
 
 Not run by any test: building the Docker images, Caddy, and the GitHub Actions workflows.
+
+## Python in the browser
+
+The coding problems run in Python with [Pyodide](https://pyodide.org), served from this site at `/python/<version>/` by a small plugin in `vite.config.ts`. It is about 13 MB, so it is only loaded when somebody writes or runs a Python answer. `src/ui/runner.py` checks the answers, and the tests run it in normal Python and in Pyodide. To update, change the `pyodide` version in `package.json`.

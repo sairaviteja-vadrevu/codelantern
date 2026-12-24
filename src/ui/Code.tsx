@@ -66,6 +66,8 @@ export function Code({ files }: { files: { name: string; code: string; was?: str
 }
 
 export const langs: [Lang, string][] = [['py', 'Python'], ['js', 'Node.js']]
+/** The same choice, where the JavaScript is not on a server */
+export const algoLangs: [Lang, string][] = [['py', 'Python'], ['js', 'JavaScript']]
 const names = new Intl.ListFormat('en-GB')
 
 export function Examples({ list }: { list: Example[] }) {

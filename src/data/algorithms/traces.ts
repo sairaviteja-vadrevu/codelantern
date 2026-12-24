@@ -164,3 +164,13 @@ export function broken(count: number, first: number) {
   f.push({ ...base(), at: 'return releases[low]', bad: [low], good: [], note: `v${low + 1} broke it. We ran ${looks} tests for ${count} releases.` })
   return { frames: f, result: cells[low] }
 }
+
+/** The same places in the Python files */
+export const pyAt: Record<string, Record<string, string>> = {
+  pair: { 'let right =': 'right = len(', 'const sum': 'total = prices', 'return [left, right]': 'return [left, right]', 'left++': 'left += 1', 'right--': 'right -= 1', 'return null': 'return None' },
+  repeats: { 'let keep = 0': 'keep = 0', 'if (keep === 0': 'if keep == 0', 'list[keep] = list[read]': 'items[keep] = items[read]', 'for (let read': 'for read in', 'list.length = keep': 'del items' },
+  busiest: { 'sum += visits[i]': 'total = sum(', 'sum -= visits': 'total -= visits', '      best = sum': '            best = total', 'if (sum > best)': 'if total > best', 'return { start, best }': 'return start, best' },
+  longest: { 'sum += costs[right]': 'total += costs[right]', 'sum -= costs[left]': 'total -= costs[left]', 'best = Math.max': 'best = max(', 'return best': 'return best' },
+  search: { 'let high =': 'high = len(', 'const middle': 'middle = (low', 'return middle': 'return middle', 'low = middle + 1': 'low = middle + 1', 'high = middle - 1': 'high = middle - 1', 'return -1': 'return -1' },
+  first_broken: { 'let high =': 'high = len(', 'const middle': 'middle = (low', 'high = middle': 'high = middle', 'low = middle + 1': 'low = middle + 1', 'return releases[low]': 'return releases[low]' },
+}

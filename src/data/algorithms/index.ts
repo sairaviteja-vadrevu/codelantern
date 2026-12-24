@@ -1,20 +1,27 @@
 import pairCode from '../../../examples/algorithms/pair.js?raw'
+import pairPy from '../../../examples/algorithms/pair.py?raw'
 import repeatsCode from '../../../examples/algorithms/repeats.js?raw'
+import repeatsPy from '../../../examples/algorithms/repeats.py?raw'
 import busiestCode from '../../../examples/algorithms/busiest.js?raw'
+import busiestPy from '../../../examples/algorithms/busiest.py?raw'
 import longestCode from '../../../examples/algorithms/longest.js?raw'
+import longestPy from '../../../examples/algorithms/longest.py?raw'
 import searchCode from '../../../examples/algorithms/search.js?raw'
+import searchPy from '../../../examples/algorithms/search.py?raw'
 import brokenCode from '../../../examples/algorithms/first-broken.js?raw'
+import brokenPy from '../../../examples/algorithms/first_broken.py?raw'
 import type { Interview } from '../build/types'
 import { problems, type Problem } from './problems'
-import { broken, busiest, longest, pair, repeats, search, type Frame } from './traces'
+import { broken, busiest, longest, pair, repeats, pyAt, search, type Frame } from './traces'
 
-export type { Problem } from './problems'
+export { pyName } from './problems'
+export type { Case, Problem } from './problems'
 export type { Ask, Frame } from './traces'
 
-const files = import.meta.glob<string>('../../../examples/algorithms/problems/*.js', { query: '?raw', import: 'default', eager: true })
-export const solution = (fn: string) => files[`../../../examples/algorithms/problems/${fn}.js`]
+const files = import.meta.glob<string>('../../../examples/algorithms/problems/*.{js,py}', { query: '?raw', import: 'default', eager: true })
+export const solution = (name: string) => files[`../../../examples/algorithms/problems/${name}`]
 
-export type Demo = { id: string; tab: string; task: string; file: { name: string; code: string }; runs: { label: string; frames: () => Frame[] }[] }
+export type Demo = { id: string; tab: string; task: string; file: { name: string; code: string }; py: { name: string; code: string; at: Record<string, string> }; runs: { label: string; frames: () => Frame[] }[] }
 export type Algo = {
   slug: string
   name: string
@@ -49,11 +56,11 @@ export const algos: Algo[] = [
     real: ['Databases join two sorted lists this way. It is called a merge join.', 'Merge sort uses it to combine two sorted halves.'],
     demos: [
       {
-        id: 'ends', tab: 'From both ends', task: 'You have a gift card. Which two prices use it up exactly?', file: { name: 'pair.js', code: pairCode },
+        id: 'ends', tab: 'From both ends', task: 'You have a gift card. Which two prices use it up exactly?', file: { name: 'pair.js', code: pairCode }, py: { name: 'pair.py', code: pairPy, at: pyAt.pair },
         runs: [{ label: 'Card of 43', frames: () => pair(prices, 43).frames }, { label: 'Card of 74', frames: () => pair(prices, 74).frames }, { label: 'Card of 50', frames: () => pair(prices, 50).frames }],
       },
       {
-        id: 'same', tab: 'Side by side', task: 'The same customer number was saved more than once. Keep one of each, without a second list.', file: { name: 'repeats.js', code: repeatsCode },
+        id: 'same', tab: 'Side by side', task: 'The same customer number was saved more than once. Keep one of each, without a second list.', file: { name: 'repeats.js', code: repeatsCode }, py: { name: 'repeats.py', code: repeatsPy, at: pyAt.repeats },
         runs: [{ label: 'Some repeats', frames: () => repeats([2, 2, 5, 7, 7, 7, 9, 12]).frames }, { label: 'All the same', frames: () => repeats([4, 4, 4, 4, 4]).frames }],
       },
     ],
@@ -88,7 +95,7 @@ export const algos: Algo[] = [
         ],
         checking: 'That you count the sorting.',
         trap: 'Saying O(n²) because there are two pointers. What counts is how often they move in total.',
-        next: 'Is `list.splice()` in a loop as good for removing repeats? No. Each `splice` moves everything behind it, so it can take n times n steps.',
+        next: 'Is deleting inside a loop as good for removing repeats, with `list.pop(i)` in Python or `splice` in JavaScript? No. Each one moves everything behind it, so it can take n times n steps.',
       },
     ],
   },
@@ -105,11 +112,11 @@ export const algos: Algo[] = [
     real: ['Rate limiters count the requests in the last minute this way.', 'TCP uses a sliding window to decide how much to send before it waits for a receipt.'],
     demos: [
       {
-        id: 'fixed', tab: 'Fixed size', task: 'These are visits per hour. Which three hours in a row were the busiest?', file: { name: 'busiest.js', code: busiestCode },
+        id: 'fixed', tab: 'Fixed size', task: 'These are visits per hour. Which three hours in a row were the busiest?', file: { name: 'busiest.js', code: busiestCode }, py: { name: 'busiest.py', code: busiestPy, at: pyAt.busiest },
         runs: [{ label: 'Three hours', frames: () => busiest(visits, 3).frames }, { label: 'Five hours', frames: () => busiest(visits, 5).frames }],
       },
       {
-        id: 'stretchy', tab: 'Grow and shrink', task: 'Each number is what a day costs. How many days in a row can you afford?', file: { name: 'longest.js', code: longestCode },
+        id: 'stretchy', tab: 'Grow and shrink', task: 'Each number is what a day costs. How many days in a row can you afford?', file: { name: 'longest.js', code: longestCode }, py: { name: 'longest.py', code: longestPy, at: pyAt.longest },
         runs: [{ label: 'Budget of 10', frames: () => longest(costs, 10).frames }, { label: 'Budget of 6', frames: () => longest(costs, 6).frames }],
       },
     ],
@@ -158,14 +165,14 @@ export const algos: Algo[] = [
     ],
     like: 'guessing a number between 1 and 100 when the other person says “higher” or “lower”. Seven guesses are always enough.',
     signs: ['The list is sorted', 'You look for the first or last item where something becomes true', 'You need the smallest number that is good enough, and can test one'],
-    real: ['Git finds the commit that broke something this way: `git bisect`.', 'A database index uses the same idea, with wider steps, to find a row.'],
+    real: ['Git finds the commit that broke something this way: `git bisect`.', 'A database index uses the same idea, with wider steps, to find a row.', 'Python has it built in, in the `bisect` module.'],
     demos: [
       {
-        id: 'find', tab: 'Find a number', task: 'The list is sorted. Is the number there, and where?', file: { name: 'search.js', code: searchCode },
+        id: 'find', tab: 'Find a number', task: 'The list is sorted. Is the number there, and where?', file: { name: 'search.js', code: searchCode }, py: { name: 'search.py', code: searchPy, at: pyAt.search },
         runs: [{ label: 'Find 31', frames: () => search(sizes, 31).frames }, { label: 'Find 57', frames: () => search(sizes, 57).frames }, { label: 'Find 30', frames: () => search(sizes, 30).frames }],
       },
       {
-        id: 'border', tab: 'Find the border', task: 'The newest release is broken. Which one broke it? Testing one takes ten minutes.', file: { name: 'first-broken.js', code: brokenCode },
+        id: 'border', tab: 'Find the border', task: 'The newest release is broken. Which one broke it? Testing one takes ten minutes.', file: { name: 'first-broken.js', code: brokenCode }, py: { name: 'first_broken.py', code: brokenPy, at: pyAt.first_broken },
         runs: [{ label: 'Ten releases', frames: () => broken(10, 6).frames }, { label: 'Another day', frames: () => broken(10, 2).frames }],
       },
     ],
@@ -176,11 +183,11 @@ export const algos: Algo[] = [
         answer: [
           'It takes **O(log n)** steps. Doubling the list adds only one look.',
           'The list has to be sorted. If I search once in an unsorted list, sorting first costs more than just walking through it. If I search many times, sorting once pays off.',
-          'If I only ask “is it in there?”, a `Set` is simpler still.',
+          'If I only ask “is it in there?”, a set is simpler still.',
         ],
         checking: 'That you include the cost of getting the list sorted.',
         trap: 'Offering it for a linked list. You cannot jump to the middle of one.',
-        next: 'What can a sorted list do that a `Set` cannot? Find the nearest value, or everything between two values.',
+        next: 'What can a sorted list do that a set cannot? Find the nearest value, or everything between two values.',
       },
       {
         kind: 'Explain', q: 'Many people get binary search slightly wrong. Which mistakes do you watch for?',
@@ -191,7 +198,7 @@ export const algos: Algo[] = [
         ],
         checking: 'That you work from a rule, and do not change signs until it passes.',
         trap: 'Testing only with a number in the middle of a long list.',
-        next: 'What is the famous bug with `(low + high) / 2`? In languages with fixed-size whole numbers, the sum can overflow on huge lists. Use `low + (high - low) / 2`. In JavaScript it is not a problem at list sizes.',
+        next: 'What is the famous bug with `(low + high) / 2`? In languages with fixed-size whole numbers, the sum can overflow on huge lists. Use `low + (high - low) / 2`. Python’s whole numbers never overflow, and in JavaScript it is not a problem at list sizes.',
       },
       {
         kind: 'Explain', q: 'How can you use binary search when there is no list?',

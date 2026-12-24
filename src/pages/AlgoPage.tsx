@@ -2,8 +2,9 @@ import { useEffect } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { algoBySlug, algos, type Algo } from '../data/algorithms'
-import { Link, Parts, Rich } from '../ui/bits'
-import { InterviewSet } from '../ui/Code'
+import { Link, Parts, Rich, Seg } from '../ui/bits'
+import { setLang, useProgress } from '../store'
+import { algoLangs, InterviewSet } from '../ui/Code'
 import { Pip } from '../ui/art'
 import { Player } from '../ui/Player'
 import { ProblemCard } from '../ui/Problem'
@@ -16,6 +17,7 @@ export default function AlgoPage() {
 
 function Lesson({ a }: { a: Algo }) {
   useEffect(() => { document.title = `${a.name}: ${a.title} | Ten Hops` }, [a])
+  const { lang } = useProgress()
   const hash = useLocation().hash.slice(1)
   const part = hash === 'interview' ? hash : hash === 'solve' || a.problems.some((p) => p.fn === hash) ? 'solve' : 'watch'
   const next = algos[algos.indexOf(a) + 1]
@@ -49,7 +51,8 @@ function Lesson({ a }: { a: Algo }) {
 
       {part === 'solve' && <section className="band flood paint" id="solve" aria-labelledby="solve-h">
         <div className="wrap">
-          <div className="band-head"><h2 id="solve-h">Now you</h2><p>Write your answer and run it right here. Your code is saved in this browser.</p></div>
+          <div className="band-head"><h2 id="solve-h">Now you</h2><p>Write your answer and run it right here. Your code is saved in this browser.</p>
+            <Seg label="Language" value={lang} onChange={setLang} options={algoLangs} /></div>
           <div className="asks">{a.problems.map((p) => <ProblemCard key={p.fn} p={p} slug={a.slug} />)}</div>
         </div>
       </section>}

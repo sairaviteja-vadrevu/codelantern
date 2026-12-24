@@ -26,8 +26,8 @@ One idea carried all the way through: understand it, play with it, use it in fro
 - Practice (`/deeper`): interview practice one question at a time (`/interview`), coding problems, a printable cheat sheet (`/cheatsheet`), and the ten lessons with machines and full code. Lessons show one part at a time.
 - Ten chapters ("hops"), each with a stepped story, a machine with one task per step, related terms and a quiz.
 - All ten chapters have real code to copy and five interview questions each.
-- Algorithms: two pointers, sliding window and binary search, each with animations made by running the real code, a guess-the-move mode, three original problems with an in-page JavaScript runner, and interview questions.
-- Python (FastAPI, psycopg, redis) is the main backend language. Every backend example, coding answer and short snippet opens in Python, with Node.js one switch away and remembered everywhere. Frontend examples and the coding problems that run in the browser are JavaScript.
+- Algorithms: two pointers, sliding window and binary search, each with animations made by running the real code, a guess-the-move mode, three original problems that run on the page in Python or JavaScript, and interview questions.
+- Python (FastAPI, psycopg, redis) is the main backend language. Every backend example, coding answer and short snippet opens in Python, with Node.js one switch away and remembered everywhere. Frontend examples are JavaScript.
 - One guided project at `/project`: a link shortener in Python, nine steps from an empty folder to a server. Every step works, is tested, and has one main button.
 - Planned, not built: a guided project (link shortener), more algorithm patterns, wider interview prep, learning paths and accounts.
 - A pattern finder organised by symptom, and a searchable glossary.

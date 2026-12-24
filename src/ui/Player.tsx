@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react'
 import type { Demo, Frame } from '../data/algorithms'
-import { CopyBtn, paint } from './Code'
+import { setLang, useProgress } from '../store'
+import { algoLangs, CopyBtn, paint } from './Code'
 import { Seg, Switch } from './bits'
 
 /** Steps through a real run of an algorithm, with the matching line of code lit up. */
@@ -18,12 +19,14 @@ export function Player({ demos }: { demos: Demo[] }) {
         <Seg label="Example" value={String(run)} onChange={(v) => setRun(Number(v))} options={demo.runs.map((r, i) => [String(i), r.label])} />
         <Switch on={guess} onChange={setGuess}>Let me guess the moves</Switch>
       </div></details>
-      <Stage key={`${id}/${run}/${guess}`} frames={demo.runs[run].frames} file={demo.file} guess={guess} />
+      <Stage key={`${id}/${run}/${guess}`} frames={demo.runs[run].frames} demo={demo} guess={guess} />
     </div>
   )
 }
 
-function Stage({ frames: make, file, guess }: { frames: () => Frame[]; file: Demo['file']; guess: boolean }) {
+function Stage({ frames: make, demo, guess }: { frames: () => Frame[]; demo: Demo; guess: boolean }) {
+  const { lang } = useProgress()
+  const file = lang === 'py' ? demo.py : demo.file
   const frames = useMemo(make, [make])
   const [i, setI] = useState(0)
   const [play, setPlay] = useState(false)
@@ -32,7 +35,7 @@ function Stage({ frames: make, file, guess }: { frames: () => Frame[]; file: Dem
   const f = frames[i]
   const last = i === frames.length - 1
   const lines = file.code.trimEnd().split('\n')
-  const line = lines.findIndex((l) => l.includes(f.at))
+  const line = lines.findIndex((l) => l.includes(lang === 'py' ? demo.py.at[f.at] : f.at))
   const code = useRef<HTMLPreElement>(null)
 
   useEffect(() => {
@@ -55,7 +58,8 @@ function Stage({ frames: make, file, guess }: { frames: () => Frame[]; file: Dem
 
   return (
     <>
-      <Cells f={f} />
+      {/* `sum` is already a function in Python, so the code there says `total` */}
+      <Cells f={lang === 'py' ? { ...f, vars: f.vars.map(([k, v]) => [k === 'sum' ? 'total' : k, v]) } : f} />
       <div className={`verdict ${last ? 'good' : ''}`} aria-live="polite">
         <p>{f.note}{last && guess && score.asked > 0 && ` You guessed ${score.right} of ${score.asked} right first time.`}</p>
       </div>
@@ -73,7 +77,7 @@ function Stage({ frames: make, file, guess }: { frames: () => Frame[]; file: Dem
         <span className="step-no">Step {i + 1} of {frames.length}</span>
       </div>
       <div className="code">
-        <div className="code-top"><b>{file.name}</b><CopyBtn text={file.code} what={file.name} /></div>
+        <div className="code-top"><Seg label="Language" value={lang} onChange={setLang} options={algoLangs} /><CopyBtn text={file.code} what={file.name} /></div>
         <pre ref={code} tabIndex={0} aria-label={`Code: ${file.name}`}>{lines.map((l, n) => <span key={n} className={`ln ${n === line ? 'now' : ''}`}>{paint(l, file.name)}{'\n'}</span>)}</pre>
       </div>
     </>
