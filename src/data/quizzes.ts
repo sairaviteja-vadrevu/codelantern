@@ -1,6 +1,4 @@
-import { hops } from './hops'
-
-type Question = (typeof hops)[number]['quiz'][number]
+import { hops, type Question } from './hops'
 
 /** Questions for topics that have no lesson with a machine. `a` is the right option, counted from 0. */
 const more: Record<string, Question[]> = {
@@ -15,8 +13,8 @@ const more: Record<string, Question[]> = {
     { q: 'You hide the “Delete” button from normal users. Is that enough?', options: ['Yes, they cannot click it', 'No, the server must check too', 'Yes, if the page uses HTTPS'], a: 1, why: 'Anybody can send the request without your page. Only a check on the server really protects it.' },
   ],
   'hash-maps': [
-    { q: 'How does a hash map find a value so quickly?', options: ['It looks at every key, very fast', 'It keeps the keys sorted', 'It works out the place from the key'], a: 2, why: 'A small sum turns the key into a place. So it goes straight there, like Tobin to hook 5.' },
-    { q: 'Two keys land in the same place. What happens?', options: ['Both are kept, and the map compares the keys', 'The first one is deleted', 'The map breaks'], a: 0, why: 'This is a collision, and it is normal. The map checks the key itself, as Mira read the name on the cloak.' },
+    { q: 'How does a hash map find a value so quickly?', options: ['It looks at half of the keys each time', 'It keeps the keys sorted', 'It works out the place from the key'], a: 2, why: 'A small sum turns the key into a place. So it goes straight there, like Tobin to hook 5.' },
+    { q: 'Two keys land in the same place. What happens?', options: ['Both are kept, and the map compares the keys', 'The first one is deleted', 'You get an error, and choose another key'], a: 0, why: 'This is a collision, and it is normal. The map checks the key itself, as Mira read the name on the cloak.' },
     { q: 'When is a hash map the wrong choice?', options: ['Counting how often each word appears', 'Finding everything between May and June', 'Looking up a user by id'], a: 1, why: 'A hash map keeps no sorted order, so it cannot answer “from here to there”. A sorted tree can.' },
   ],
   'stacks-queues': [
@@ -30,7 +28,7 @@ const more: Record<string, Question[]> = {
     { q: 'Which of these is a tree?', options: ['A list of prices', 'A pair of numbers', 'Folders inside folders'], a: 2, why: 'One folder holds others, and those hold more. HTML and comment threads have the same shape.' },
   ],
   'binary-search': [
-    { q: 'What must be true before you can use binary search?', options: ['The list is short', 'The list holds only numbers', 'The list is sorted'], a: 2, why: 'You throw away half because everything there is too small or too big. That only works in order.' },
+    { q: 'What must be true before you can use binary search?', options: ['The list has no repeats', 'The list holds only numbers', 'The list is sorted'], a: 2, why: 'You throw away half because everything there is too small or too big. That only works in order.' },
     { q: 'A sorted list has a million items. About how many looks do you need?', options: ['20', '1,000', '500,000'], a: 0, why: 'Each look halves the list. After 20 halvings, a million is down to one.' },
     { q: 'You looked at the middle, and it was too small. What do you do next?', options: ['Look at the item right after it', 'Look in the middle of the bigger half', 'Start again from the beginning'], a: 1, why: 'Everything up to the middle is too small as well. Going one by one would lose all the speed.' },
   ],
@@ -41,42 +39,42 @@ const more: Record<string, Question[]> = {
   ],
   'two-pointers': [
     { q: 'The list is sorted. The pair you hold is too light. What do you move?', options: ['The left finger, to something heavier', 'The right finger, to something lighter', 'Both fingers'], a: 0, why: 'You need more, and only the left finger can bring more. The right one is already as heavy as it can be.' },
-    { q: 'Why is this faster than trying every pair?', options: ['It uses two processors', 'It guesses well', 'Each step rules out one item for good'], a: 2, why: 'With n items there are fewer than n steps. Trying every pair takes about n × n steps.' },
+    { q: 'Why is this faster than trying every pair?', options: ['It sorts the list again at every step', 'It remembers every pair it has seen', 'Each step rules out one item for good'], a: 2, why: 'With n items there are fewer than n steps. Trying every pair takes about n × n steps.' },
     { q: 'The list is not sorted, and you may not change the order. What is a good way to find the pair?', options: ['Two pointers anyway', 'A hash map of what you have seen', 'Binary search'], a: 1, why: 'For each number, ask the map for the one that is missing. It needs no order, but some memory.' },
   ],
   git: [
-    { q: 'You pushed a broken commit, and your team already has it. What is the safe way back?', options: ['git revert', 'git push --force', 'Delete the project'], a: 0, why: 'Revert adds a new commit that does the opposite. The history stays, so nobody’s copy goes wrong.' },
-    { q: 'What is a branch for?', options: ['Making a backup of your computer', 'Trying something without touching the version that works', 'Making Git faster'], a: 1, why: 'You can break things there in peace. When it works, you merge it.' },
-    { q: 'You committed a password by mistake, and pushed it. What do you do first?', options: ['Delete the line and commit again', 'Hope that nobody saw it', 'Change the password'], a: 2, why: 'The old commit still has it, and somebody may have a copy. Only a new password makes the old one worthless.' },
+    { q: 'You pushed a broken commit, and your team already has it. What is the safe way back?', options: ['git revert', 'git push --force', 'git reset --hard, then push'], a: 0, why: 'Revert adds a new commit that does the opposite. The history stays, so nobody’s copy goes wrong.' },
+    { q: 'What is a branch for?', options: ['Keeping a copy on another computer', 'Trying something without touching the version that works', 'Giving each person their own files'], a: 1, why: 'You can break things there in peace. When it works, you merge it.' },
+    { q: 'You committed a password by mistake, and pushed it. What do you do first?', options: ['Delete the line and commit again', 'Make the repository private', 'Change the password'], a: 2, why: 'The old commit still has it, and somebody may have a copy. Only a new password makes the old one worthless.' },
   ],
   'sql-nosql': [
-    { q: 'You build a shop: users, orders and payments. Where do you start?', options: ['A document database', 'A SQL database', 'One big text file'], a: 1, why: 'These things belong together and must always be correct. That is what tables, rules and transactions are for.' },
+    { q: 'You build a shop: users, orders and payments. Where do you start?', options: ['A document database', 'A SQL database', 'A cache such as Redis'], a: 1, why: 'These things belong together and must always be correct. That is what tables, rules and transactions are for.' },
     { q: 'Each product has different details: sizes, volts, pages. What fits well?', options: ['One column for every possible detail', 'A text column with commas', 'A document, such as a jsonb column'], a: 2, why: 'A document can have any shape. Keep what every product has, such as the price, in normal columns.' },
-    { q: 'You ask one question across a million documents, and it takes a minute. Why?', options: ['It opens every single one', 'Documents are always slow', 'The network is broken'], a: 0, why: 'Without an index, the database has to look into each document, just like Rafe with the trunks.' },
+    { q: 'You ask one question across a million documents, and it takes a minute. Why?', options: ['It opens every single one', 'Documents are always slow', 'The answer is too big to send'], a: 0, why: 'Without an index, the database has to look into each document, just like Rafe with the trunks.' },
   ],
   'message-queues': [
-    { q: 'Somebody signs up, and you send a welcome email. When does the page answer?', options: ['After the email is sent', 'As soon as the job is on the queue', 'After the person opens the email'], a: 1, why: 'The person does not need to wait for the email. A worker sends it a moment later.' },
-    { q: 'A worker crashes in the middle of a job. What should happen?', options: ['The job is lost', 'The whole queue stops', 'The job comes back, and another worker takes it'], a: 2, why: 'A job only leaves the queue when a worker says that it is done.' },
+    { q: 'Somebody signs up, and you send a welcome email. When does the page answer?', options: ['After the email is sent', 'As soon as the job is on the queue', 'When the worker has started the job'], a: 1, why: 'The person does not need to wait for the email. A worker sends it a moment later.' },
+    { q: 'A worker crashes in the middle of a job. What should happen?', options: ['The job is lost', 'The queue waits until that worker is back', 'The job comes back, and another worker takes it'], a: 2, why: 'A job only leaves the queue when a worker says that it is done.' },
     { q: 'Which job is safe to run twice?', options: ['Set the order to “paid”', 'Take 10 euros from the card', 'Send a text message'], a: 0, why: 'Setting the same value again changes nothing. The other two would happen twice, unless you remember the job’s id.' },
   ],
   'rate-limiting': [
     { q: 'A caller sends too many requests. Which status code do you answer?', options: ['404', '429', '500'], a: 1, why: '429 means “too many requests”. Add `Retry-After`, so the caller knows when to come back.' },
-    { q: 'Your app gets a 429 from an API. What does it do?', options: ['Ask again at once', 'Ask ten times, to be sure', 'Wait as long as it says, then ask again'], a: 2, why: 'Asking again at once makes the rush bigger, and often blocks you for longer.' },
+    { q: 'Your app gets a 429 from an API. What does it do?', options: ['Ask again at once', 'Ask again through another server', 'Wait as long as it says, then ask again'], a: 2, why: 'Asking again at once makes the rush bigger, and often blocks you for longer.' },
     { q: 'You have five servers, and each counts in its own memory. The limit is 100. How many can get through?', options: ['Up to 500', 'Exactly 100', '20'], a: 0, why: 'Each server allows 100 by itself. To count together, they need one shared place, such as Redis.' },
   ],
   microservices: [
-    { q: 'Three people build a new product. What is a good start?', options: ['Twelve microservices', 'One app with tidy parts', 'One service for each person'], a: 1, why: 'One app is easier to build, test and change. You can split it later, when you know where.' },
+    { q: 'Three people build a new product. What is a good start?', options: ['Twelve microservices', 'One app with tidy parts', 'One service for each table'], a: 1, why: 'One app is easier to build, test and change. You can split it later, when you know where.' },
     { q: 'The stock service does not answer. What should the product page do?', options: ['Wait until it does', 'Show an error for the whole page', 'Stop waiting soon, and show the rest'], a: 2, why: 'A short time limit and a plan B keep one sick service from breaking everything.' },
-    { q: 'The orders service needs a number from the stock service. How does it get it?', options: ['It asks the stock service', 'It reads the stock tables directly', 'It guesses'], a: 0, why: 'If both read the same tables, neither can change them without breaking the other.' },
+    { q: 'The orders service needs a number from the stock service. How does it get it?', options: ['It asks the stock service', 'It reads the stock tables directly', 'It keeps its own copy, and never updates it'], a: 0, why: 'If both read the same tables, neither can change them without breaking the other.' },
   ],
   solid: [
-    { q: 'One function checks the form, saves it and sends an email. Which rule does it break?', options: ['Single responsibility', 'Liskov substitution', 'None, it is short'], a: 0, why: 'It has three jobs, so it has three reasons to change. Split it into three.' },
+    { q: 'One function checks the form, saves it and sends an email. Which rule does it break?', options: ['Single responsibility', 'Liskov substitution', 'Dependency inversion'], a: 0, why: 'It has three jobs, so it has three reasons to change. Split it into three.' },
     { q: 'You want to add payment by voucher. What does good code let you do?', options: ['Change every file that says “card”', 'Copy the checkout and edit it', 'Add a new piece, and leave the checkout alone'], a: 2, why: 'That is open/closed: open for new things, closed for changes to what already works.' },
-    { q: 'Why hand `sendMail` to the checkout from outside?', options: ['It makes the code faster', 'You can swap it, for example for a fake one in a test', 'JavaScript demands it'], a: 1, why: 'The checkout depends on a promise, “this sends a mail”, and not on one special service.' },
+    { q: 'Why hand `sendMail` to the checkout from outside?', options: ['It makes the code faster', 'You can swap it, for example for a fake one in a test', 'The checkout then has fewer lines'], a: 1, why: 'The checkout depends on a promise, “this sends a mail”, and not on one special service.' },
   ],
   browser: [
     { q: 'Which change is the cheapest for the browser?', options: ['A new width', 'A new text colour', 'A new font size'], a: 1, why: 'A colour only needs painting. A new size means that the boxes must be measured again.' },
-    { q: 'Your script in the `<head>` holds up the page. What helps?', options: ['Add `defer`', 'Move it into the CSS', 'Give it a shorter name'], a: 0, why: 'With `defer`, it is downloaded on the side and runs when the HTML has been read.' },
+    { q: 'Your script in the `<head>` holds up the page. What helps?', options: ['Add `defer`', 'Move it into the CSS', 'Move it above the CSS'], a: 0, why: 'With `defer`, it is downloaded on the side and runs when the HTML has been read.' },
     { q: 'You want to slide a box to the right, very smoothly. What do you animate?', options: ['`left`', '`margin-left`', '`transform`'], a: 2, why: '`left` and `margin-left` need layout in every picture. `transform` usually moves a finished picture.' },
   ],
   'event-loop': [
@@ -87,22 +85,22 @@ const more: Record<string, Question[]> = {
   components: [
     { q: 'You have a list of items. Where do you keep how many there are?', options: ['Nowhere: use `items.length`', 'In its own state', 'In `localStorage`'], a: 0, why: 'What you can work out, you do not save. A second copy can be wrong.' },
     { q: 'Two components need the same filter. Where does it live?', options: ['In both, and you keep them the same', 'In the first one', 'In their nearest parent'], a: 2, why: 'One truth, in one place. The parent hands it down to both.' },
-    { q: 'You write `items.push(x)` and then `setItems(items)`. Why does nothing change on the page?', options: ['`push` is too slow', 'It is still the same array for React', 'You need a longer list'], a: 1, why: 'React compares the old array with the new one, and it is the same. Write `setItems([...items, x])`.' },
+    { q: 'You write `items.push(x)` and then `setItems(items)`. Why does nothing change on the page?', options: ['`push` returns the new length, not the list', 'It is still the same array for React', 'State only changes after a reload'], a: 1, why: 'React compares the old array with the new one, and it is the same. Write `setItems([...items, x])`.' },
   ],
   'web-performance': [
     { q: 'You are about to press “Cancel”. An advert loads, and you hit “Buy”. Which number is bad?', options: ['LCP', 'CLS', 'INP'], a: 1, why: 'CLS says how much things jump. Keep a free place for everything that arrives late.' },
     { q: 'A page is slow. What do you do first?', options: ['Rewrite it in another framework', 'Add `useMemo` everywhere', 'Measure where the time goes'], a: 2, why: 'The slow part is often not where you think. Fix the biggest one, and measure again.' },
-    { q: 'A chart library is huge, and only the report page needs it. What now?', options: ['Load it when somebody opens the report', 'Load it first, so it is ready', 'Copy it into your own code'], a: 0, why: 'Then nobody else pays for it. `import()` makes a separate file.' },
+    { q: 'A chart library is huge, and only the report page needs it. What now?', options: ['Load it when somebody opens the report', 'Load it first, so it is ready', 'Load it on every page, but minified'], a: 0, why: 'Then nobody else pays for it. `import()` makes a separate file.' },
   ],
   accessibility: [
     { q: 'Something should happen on this page when people click. Which element do you use?', options: ['`<div onclick>`', '`<a href="#">`', '`<button>`'], a: 2, why: 'A button already works with the keyboard, and a screen reader says that it is one.' },
     { q: 'A picture is only decoration. What do you write?', options: ['`alt=""`', 'No `alt` at all', '`alt="picture"`'], a: 0, why: 'An empty `alt` says “skip this”. With no `alt`, some screen readers read out the name of the file.' },
-    { q: 'What is the quickest useful test?', options: ['Ask a friend if it looks nice', 'Use the page without your mouse', 'Make the letters bigger'], a: 1, why: 'Press Tab. If you get lost or stuck, so will others. It takes two minutes.' },
+    { q: 'What is the quickest useful test?', options: ['Check that the page has no console errors', 'Use the page without your mouse', 'Add `aria-label` to everything'], a: 1, why: 'Press Tab. If you get lost or stuck, so will others. It takes two minutes.' },
   ],
   testing: [
-    { q: 'You find a bug in the price. What do you do first?', options: ['Write a test that fails', 'Fix it quickly', 'Tell everybody'], a: 0, why: 'The test proves that you found it. When it passes, you know it is fixed, and it stays fixed.' },
+    { q: 'You find a bug in the price. What do you do first?', options: ['Write a test that fails', 'Fix it quickly', 'Add a log line and wait'], a: 0, why: 'The test proves that you found it. When it passes, you know it is fixed, and it stays fixed.' },
     { q: 'How should a test find the “Buy” button?', options: ['By its CSS class', 'By its role and its name', 'As the third button on the page'], a: 1, why: 'That is how people find it. Classes and places change, although the button still works.' },
-    { q: 'Which path most deserves a test through the whole app?', options: ['The page “About us”', 'The colour of a link', 'Paying'], a: 2, why: 'These tests are slow. Keep them for what would hurt the most if it broke.' },
+    { q: 'Which path most deserves a test through the whole app?', options: ['The search filters', 'The profile picture', 'Paying'], a: 2, why: 'These tests are slow. Keep them for what would hurt the most if it broke.' },
   ],
 }
 

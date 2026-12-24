@@ -15,6 +15,6 @@ export type Example = {
   /** What is different in the Python version, if there is one */
   py?: Partial<Example>
 }
-export type Interview = { q: string; kind: string; answer: string[]; code?: { name: string; code: string }; checking: string; trap: string; next: string; /** what is different in Python */ py?: Partial<Interview> }
+export type Interview = { /** its place in the first version of the list, once others were removed. “I knew it” is saved under this number */ was?: number; q: string; kind: string; answer: string[]; code?: { name: string; code: string }; checking: string; trap: string; next: string; /** what is different in Python */ py?: Partial<Interview> }
 export type Extra = { examples: Example[]; interview: Interview[] }
 

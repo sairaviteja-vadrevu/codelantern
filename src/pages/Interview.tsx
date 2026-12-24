@@ -4,12 +4,12 @@ import { extras } from '../data/build'
 import { algos } from '../data/algorithms'
 import { real } from '../data/real'
 import { stories, storyBySlug } from '../data/stories'
-import { markDid, useProgress } from '../store'
+import { bringBack, day, markDid, putOff, useProgress } from '../store'
 import { Link, Rich } from '../ui/bits'
 import { Code, inLang } from '../ui/Code'
 import { Cover } from '../ui/Tale'
 
-const all = stories.flatMap((s) => (extras[s.slug]?.interview ?? algos.find((a) => a.slug === s.slug)?.interview ?? []).map((x, i) => ({ ...x, slug: s.slug, id: `${s.slug}-${i}` })))
+const all = stories.flatMap((s) => (extras[s.slug]?.interview ?? algos.find((a) => a.slug === s.slug)?.interview ?? []).map((x, i) => ({ ...x, slug: s.slug, id: `${s.slug}-${'was' in x && x.was !== undefined ? x.was : i}` })))
 
 /** One question at a time. Say it out loud, then compare. */
 export default function InterviewPage() {
@@ -19,12 +19,13 @@ export default function InterviewPage() {
   const list = topic ? all.filter((x) => x.slug === topic.slug) : all
   const knows = (id: string) => p.did.includes(`drill/${id}`)
   const known = list.filter((x) => knows(x.id)).length
-  // Questions put off go to the back of the line.
-  const [later, setLater] = useState<string[]>([])
+  // Questions put off come back the next day, before the new ones.
+  const today = day()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLElement>(null)
   const moved = useRef(false)
-  const left = list.filter((x) => !knows(x.id)).sort((a, b) => later.lastIndexOf(a.id) - later.lastIndexOf(b.id))
+  const left = list.filter((x) => !knows(x.id) && !(p.later[x.id] > today)).sort((a, b) => +!!p.later[b.id] - +!!p.later[a.id])
+  const waiting = list.filter((x) => !knows(x.id) && p.later[x.id] > today).map((x) => x.id)
   const x = left[0] && { ...left[0], ...inLang(left[0], p.lang) }
   useEffect(() => { document.title = 'Interview practice | Ten Hops' }, [])
   useEffect(() => { if (moved.current) box.current?.focus({ preventScroll: true }) }, [x?.id, open])
@@ -41,7 +42,7 @@ export default function InterviewPage() {
             {stories.map((s) => <option key={s.slug} value={s.slug}>{s.topic}</option>)}
           </select>
         </label>
-        <p className="cap" aria-live="polite">You know {known} of {list.length}</p>
+        <p className="cap" aria-live="polite">You know {known} of {list.length}{waiting.length > 0 && `. ${waiting.length} ${waiting.length === 1 ? 'comes' : 'come'} back tomorrow`}</p>
       </header>
       {x ? (
         <article className={`drill sheet c-${story!.color}`} key={x.id} ref={box} tabIndex={-1} aria-label="Question">
@@ -57,13 +58,14 @@ export default function InterviewPage() {
             </div>
             <div className="drill-end">
               <button type="button" className="btn hot big" onClick={() => step(() => markDid('drill', x.id))}>I knew it</button>
-              <button type="button" className="btn big" onClick={() => step(() => setLater((l) => [...l, x.id]))}>Ask me again later</button>
+              <button type="button" className="btn big" onClick={() => step(() => putOff(x.id))}>Ask me tomorrow</button>
             </div>
           </>}
         </article>
       ) : (
         <article className="drill sheet" ref={box} tabIndex={-1}>
-          <h2>You know them all.</h2>
+          <h2>{waiting.length ? 'That is all for today.' : 'You know them all.'}</h2>
+          {waiting.length > 0 && <button type="button" className="btn hot big" onClick={() => step(() => bringBack(waiting))}>Ask me now</button>}
           <p>{topic ? <Link to="/interview">Practise every topic</Link> : <Link to="/cheatsheet" viewTransition>Read the cheat sheet once more before the interview</Link>}</p>
         </article>
       )}

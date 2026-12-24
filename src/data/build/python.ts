@@ -89,7 +89,7 @@ export const python: Record<string, Record<string, Partial<Example>>> = {
         '`async for` waits for the next message, and lets the others talk in the meantime. That is how one thread serves a whole room.',
       ],
       mistake: 'Forgetting to check who is connecting. A real chat needs a login check before it accepts the line.',
-      check: 'The frontend file in the first tab talks to this server too, without changing a line.',
+      check: 'The file in the Frontend tab talks to this server too, without changing a line.',
     },
     tcp: {
       packages: [],

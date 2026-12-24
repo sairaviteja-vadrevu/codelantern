@@ -1,17 +1,21 @@
-import { useEffect } from 'react'
-import { useParams } from 'react-router'
+import { useEffect, type ReactNode } from 'react'
+import { useLocation, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { algoBySlug } from '../data/algorithms'
 import { extras } from '../data/build'
 import { bySlug } from '../data/hops'
+import { patterns } from '../data/patterns'
 import { quizFor } from '../data/quizzes'
 import { stories, storyBySlug, type Story } from '../data/stories'
-import { Link } from '../ui/bits'
+import { setFirst, useProgress } from '../store'
+import { Link, Seg } from '../ui/bits'
 import { Examples } from '../ui/Code'
 import { Menu } from '../ui/Menu'
+import { Play, Words } from '../ui/Play'
 import { Quiz } from '../ui/Quiz'
 import { RealStory } from '../ui/Real'
 import { Tale } from '../ui/Tale'
+import { Trouble } from '../ui/Trouble'
 import NotFound from './NotFound'
 
 export default function StoryPage() {
@@ -19,13 +23,43 @@ export default function StoryPage() {
   return story ? <Topic key={story.slug} story={story} /> : <NotFound />
 }
 
-/** One topic on one page: what it is, the story, the real thing, the code, a quiz. */
+type Part = { id: string; name: string; body: ReactNode }
+
+/** One topic on one page. The reader chooses if it starts with the story or with the code. */
 function Topic({ story }: { story: Story }) {
   const n = stories.indexOf(story), prev = stories[n - 1], next = stories[n + 1]
-  const extra = extras[story.slug], hop = bySlug(story.slug), algo = algoBySlug(story.slug), quiz = quizFor(story.slug)
+  const extra = extras[story.slug], hop = bySlug(story.slug), algo = algoBySlug(story.slug), quiz = quizFor(story.slug)!
+  const trouble = patterns.filter((p) => p.topic === story.slug)
   const questions = (extra ?? algo)!.interview.length
+  const { first } = useProgress(), { hash } = useLocation(), [params] = useSearchParams()
   useEffect(() => { document.title = `${story.topic} | Ten Hops` }, [story])
-  const parts = [['story', 'Story'], ['real', 'For real'], ['code', algo ? 'Problems' : 'Code'], ...(quiz ? [['quiz', 'Quiz']] : []), ['interview', 'Interview']]
+  const tale: Part = { id: 'story', name: 'Story', body: <section key="story" id="story" aria-label="Story"><Tale story={story} /></section> }
+  const real: Part = { id: 'real', name: 'For real', body: (
+    <section key="real" id="real" className={`tale paint c-${story.color}`}>
+      <h2 className="tale-title">The same story, for real</h2>
+      <RealStory story={story} />
+    </section>
+  ) }
+  const code: Part = { id: 'code', name: algo ? 'Problems' : 'Code', body: (
+    <section key="code" id="code">
+      <h2>{algo ? 'Solve it yourself' : 'Use it in your code'}</h2>
+      {extra && <Examples list={extra.examples} />}
+      {algo && <p className="learn-go"><Link className="btn hot big" to={`/algorithms/${algo.slug}#solve`} viewTransition>Solve {algo.problems.length} problems</Link><Link className="btn big" to={`/algorithms/${algo.slug}#watch`} viewTransition>Watch the code run</Link></p>}
+    </section>
+  ) }
+  const parts: Part[] = [
+    ...(first === 'code' ? [code, tale, real] : [tale, real, code]),
+    ...(hop ? [{ id: 'play', name: 'Try it', body: <section key="play" id="play" className={`c-${story.color}`}><h2>Try it, step by step</h2><Play hop={hop} /><div id="words"><Words hop={hop} open={hash === '#words'} /></div></section> }] : []),
+    ...(trouble.length ? [{ id: 'problem', name: 'Problems it solves', body: <section key="problem" id="problem"><h2>{trouble.length > 1 ? 'Problems it solves' : 'A problem it solves'}</h2><Trouble list={trouble} show={params.get('problem')} /></section> }] : []),
+    { id: 'quiz', name: 'Quiz', body: <section key="quiz" id="quiz"><h2>Quick quiz</h2><Quiz slug={story.slug} quiz={quiz} /></section> },
+    { id: 'interview', name: 'Interview', body: (
+      <section key="interview" id="interview">
+        <h2>Ready for an interview?</h2>
+        <p>{questions} questions about this topic. Say each answer out loud, then compare it with a strong one.</p>
+        <p className="learn-go"><Link className="btn big" to={`/interview?topic=${story.slug}`} viewTransition>Practise the questions</Link></p>
+      </section>
+    ) },
+  ]
   return (
     <div className="wrap learn">
       <Menu current={story.slug} />
@@ -34,25 +68,10 @@ function Topic({ story }: { story: Story }) {
           <h1>{story.topic}</h1>
           <p className="learn-what">{story.what}</p>
           <p><b>Why you need it:</b> {story.why}</p>
-          <nav aria-label="On this page">{parts.map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}</nav>
+          <div className="learn-first"><span aria-hidden>Start with</span><Seg label="Start every topic with" value={first} onChange={setFirst} options={[['story', 'The story'], ['code', algo ? 'The problems' : 'The code']]} /></div>
+          <nav aria-label="On this page">{parts.map(({ id, name }) => <a key={id} href={`#${id}`}>{name}</a>)}</nav>
         </header>
-        <section id="story" aria-label="Story"><Tale story={story} /></section>
-        <section id="real" className={`tale paint c-${story.color}`}>
-          <h2 className="tale-title">The same story, for real</h2>
-          <RealStory story={story} />
-        </section>
-        <section id="code">
-          <h2>{algo ? 'Solve it yourself' : 'Use it in your code'}</h2>
-          {extra && <Examples list={extra.examples} />}
-          {algo && <p className="learn-go"><Link className="btn hot big" to={`/algorithms/${algo.slug}#solve`} viewTransition>Solve {algo.problems.length} problems</Link><Link className="btn big" to={`/algorithms/${algo.slug}#watch`} viewTransition>Watch the code run</Link></p>}
-          {hop && <p className="learn-go"><Link className="btn big" to={`/hop/${hop.slug}`} viewTransition>Play with it, step by step</Link></p>}
-        </section>
-        {quiz && <section id="quiz"><h2>Quick quiz</h2><Quiz hop={{ slug: story.slug, quiz }} /></section>}
-        <section id="interview">
-          <h2>Ready for an interview?</h2>
-          <p>{questions} questions about this topic. Say each answer out loud, then compare it with a strong one.</p>
-          <p className="learn-go"><Link className="btn big" to={`/interview?topic=${story.slug}`} viewTransition>Practise the questions</Link></p>
-        </section>
+        {parts.map((p) => p.body)}
         <nav className="learn-turn" aria-label="Previous and next topic">
           {prev ? <Link to={`/story/${prev.slug}`} viewTransition><ArrowLeft aria-hidden /><span><small>Previous</small>{prev.topic}</span></Link> : <span />}
           {next && <Link to={`/story/${next.slug}`} viewTransition className={`paint c-${next.color}`}><span><small>Next</small>{next.topic}</span><ArrowRight aria-hidden /></Link>}

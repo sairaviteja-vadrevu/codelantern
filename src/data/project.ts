@@ -106,7 +106,7 @@ export const project: Step[] = [
       'The table already has links in it, so `ALTER TABLE` adds the owner. Bigger projects use **Alembic** to keep such changes in order.',
     ],
     own: { say: 'Let people change their password. All their other badges must stop working.', hint: 'Ask for the old password too. Update `users`, then delete their rows in `sessions`, both in one `with pool.connection()`. Then give them a new badge.' },
-    ask: { q: 'Why sessions in the database, and not a JWT?', a: 'I can end a session at once, by deleting a row. A JWT stays good until it runs out. The price is one small question to the database for each request, and that is cheap here.' },
+    ask: { q: 'Somebody steals a copy of your sessions table. Can they log in?', a: 'No. The table only has a hash of each badge, and nobody can turn a hash back into the badge. The badge is long and random, so guessing does not help. I would still end all the sessions, to be safe.' },
     lessons: ['logins', 'names-and-locks'],
   },
   {

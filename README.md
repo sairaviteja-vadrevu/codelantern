@@ -1,6 +1,6 @@
 # Ten Hops
 
-For developers: hard ideas told as one simple picture story at a school of magic. Thirty topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. "Practice" adds interview questions one at a time, coding problems, a cheat sheet, and ten lessons with machines to break and full code to copy.
+For developers: hard ideas told as one simple picture story at a school of magic. Thirty topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has five things: a guided project, a skills check, interview questions one at a time, coding problems and a cheat sheet.
 
 ```bash
 npm install
@@ -13,12 +13,13 @@ React, Vite, TypeScript and plain CSS. No backend: progress is kept in localStor
 
 | Path | What it holds |
 |---|---|
-| `src/data/hops.ts` | Every lesson, term, command and quiz question |
-| `src/data/patterns.ts` | The pattern finder and its diagrams |
-| `src/labs/` | One machine per hop; `kit.tsx` holds the shared parts |
+| `src/data/hops.ts` | The ten machines: steps, words, commands and quiz questions |
+| `src/data/patterns.ts` | Twelve problems with and without the fix, each shown on its `topic` page |
+| `src/labs/` | The machines, shown by `src/ui/Play.tsx`; `kit.tsx` holds the shared parts |
 | `src/ui/` | Labs parts, diagrams, search, quiz |
 | `src/styles.css` | Colours, type and shared components |
-
+| `src/store.ts` | Everything kept in the browser, and the backup file |
+| `src/pages/Moved.tsx` | Sends old addresses (`/hop/`, `/patterns/`, `/glossary`) to the right topic |
 | `src/data/quizzes.ts` | Quiz questions for topics without a machine |
 | `src/data/skills.ts` | The skills check, and the words that find skills in a work story |
 | `src/data/build/` | Real-code examples and interview questions, per chapter |

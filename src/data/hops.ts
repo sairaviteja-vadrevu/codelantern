@@ -3,13 +3,10 @@ export type Step = { title: string; do: string; body: string[]; like?: string }
 export type Term = { term: string; what: string; like: string }
 export type Question = { q: string; options: string[]; a: number; why: string }
 export type Hop = {
-  n: number
   slug: string
   name: string
   title: string
   line: string
-  color: string
-  minutes: number
   lab: string
   steps: Step[]
   terms: Term[]
@@ -19,13 +16,10 @@ export type Hop = {
 
 export const hops: Hop[] = [
   {
-    n: 1,
     slug: 'request',
     name: 'Request',
     title: 'What happens when you press Enter',
     line: 'One page load, followed from your keyboard to a faraway computer and back.',
-    color: 'yellow',
-    minutes: 6,
     lab: 'Send a request',
     steps: [
       {
@@ -33,7 +27,7 @@ export const hops: Hop[] = [
         do: 'Press Enter, and follow the letter.',
         body: [
           'You type `shop.example` and press Enter. Your browser is the **client**: it asks. Somewhere else, a computer called a **server** is waiting to be asked.',
-          'That is the whole web. One side sends a **request**, the other sends back a **response**. Everything in the next nine squares makes that exchange faster, safer, or able to happen a million times at once.',
+          'That is the whole web. One side sends a **request**, the other sends back a **response**. Everything else on this site makes that exchange faster, safer, or able to happen a million times at once.',
         ],
         like: 'ordering at a counter. You ask, the kitchen makes it, a plate comes back.',
       },
@@ -97,18 +91,15 @@ export const hops: Hop[] = [
     ],
     quiz: [
       { q: 'Your browser asks for a page. In that conversation, your browser is the…', options: ['client', 'server', 'database'], a: 0, why: 'The client asks and the server answers. The same computer can play either part.' },
-      { q: 'The page comes back with status 500. Whose problem is it?', options: ['Yours: you typed it wrong', 'The server’s: something broke there', 'The network’s: a cable is loose'], a: 1, why: 'Codes starting with 5 mean the server failed. Codes starting with 4 mean the request itself was wrong.' },
-      { q: 'Your users are far away and every page feels slow. What helps most?', options: ['A faster database', 'A shorter domain name', 'A server closer to them'], a: 2, why: 'Distance adds time to every round trip, and a page load needs several.' },
+      { q: 'The page comes back with status 500. Whose problem is it?', options: ['Yours: the request was wrong', 'The server’s: something broke there', 'The network’s: the answer got lost'], a: 1, why: 'Codes starting with 5 mean the server failed. Codes starting with 4 mean the request itself was wrong.' },
+      { q: 'Your users are far away and every page feels slow. What helps most?', options: ['A faster database', 'A server with more memory', 'A server closer to them'], a: 2, why: 'Distance adds time to every round trip, and a page load needs several.' },
     ],
   },
   {
-    n: 2,
     slug: 'network',
     name: 'Network',
     title: 'How computers pass notes',
     line: 'Addresses, doors and packets: the plumbing under every app you use.',
-    color: 'sky',
-    minutes: 8,
     lab: 'Lose some packets',
     steps: [
       {
@@ -185,19 +176,16 @@ export const hops: Hop[] = [
       { cmd: 'nc -zv example.com 443', does: 'Check whether one port is open' },
     ],
     quiz: [
-      { q: 'A server runs a website and a database. How does a packet reach the right one?', options: ['Each has its own port', 'Each has its own keyboard', 'The router guesses'], a: 0, why: 'The IP address finds the machine and the port finds the service on it.' },
+      { q: 'A server runs a website and a database. How does a packet reach the right one?', options: ['Each has its own port', 'Each has its own IP address', 'The router reads what is inside it'], a: 0, why: 'The IP address finds the machine and the port finds the service on it.' },
       { q: 'You are building a voice call app. A few packets go missing. What do you want?', options: ['Stop and send them again', 'Skip them and carry on', 'End the call'], a: 1, why: 'Late sound is worse than a tiny gap, so live audio usually runs over UDP.' },
       { q: 'What does TCP do when a packet gets no receipt?', options: ['Sends it again', 'Ignores it', 'Switches to UDP'], a: 0, why: 'TCP keeps resending until the piece is confirmed or the connection is given up.' },
     ],
   },
   {
-    n: 3,
     slug: 'names-and-locks',
     name: 'Names & locks',
     title: 'Finding the right place, privately',
     line: 'DNS turns names into addresses. HTTPS keeps strangers out of the conversation.',
-    color: 'pink',
-    minutes: 7,
     lab: 'Catch a snooper',
     steps: [
       {
@@ -272,19 +260,16 @@ export const hops: Hop[] = [
       { cmd: 'sudo certbot --nginx -d shop.example', does: 'Get and install a free certificate on an Nginx server' },
     ],
     quiz: [
-      { q: 'You pointed your domain at a new server. It works for you, but a friend still sees the old site. Why?', options: ['An old DNS answer is still cached for them', 'Their computer is broken', 'You need to buy the domain again'], a: 0, why: 'Stored answers live until their TTL runs out. Lowering the TTL before a move shortens the wait.' },
-      { q: 'You browse an HTTPS site on café wifi. What can the café see?', options: ['Everything you type', 'Usually which site, but not what you send', 'Nothing at all'], a: 1, why: 'TLS hides the contents. The site you connect to is usually still visible.' },
-      { q: 'What does a certificate prove?', options: ['The site is honest', 'The site is fast', 'The server controls that domain'], a: 2, why: 'A scam site can have a valid certificate for its own name. Always read the name.' },
+      { q: 'You pointed your domain at a new server. It works for you, but a friend still sees the old site. Why?', options: ['An old DNS answer is still cached for them', 'Your new server blocks their address', 'The new certificate is not valid yet'], a: 0, why: 'Stored answers live until their TTL runs out. Lowering the TTL before a move shortens the wait.' },
+      { q: 'You browse an HTTPS site on café wifi. What can the café see?', options: ['The full address of every page', 'Usually which site, but not what you send', 'Nothing at all'], a: 1, why: 'TLS hides the contents. The site you connect to is usually still visible.' },
+      { q: 'What does a certificate prove?', options: ['The site is honest', 'The company behind it was checked', 'The server controls that domain'], a: 2, why: 'A scam site can have a valid certificate for its own name. Always read the name.' },
     ],
   },
   {
-    n: 4,
     slug: 'vps',
     name: 'VPS',
     title: 'Rent a computer you never see',
     line: 'What a virtual private server is, how to size one, and what you get for the money.',
-    color: 'orange',
-    minutes: 7,
     lab: 'Size a server',
     steps: [
       {
@@ -317,7 +302,7 @@ export const hops: Hop[] = [
         title: 'Choose a place',
         do: 'Pick a city for the server.',
         body: [
-          'Providers have buildings in many cities, called **regions**. Put your server near the people who use it. From hop 1 you know why: every round trip pays for distance.',
+          'Providers have buildings in many cities, called **regions**. Put your server near the people who use it. From the first topic you know why: every round trip pays for distance.',
           'Next choose an operating system. **Linux**, often Ubuntu or Debian, is the usual answer. It is free, and nearly every guide assumes it.',
         ],
       },
@@ -350,19 +335,16 @@ export const hops: Hop[] = [
       { cmd: 'htop', does: 'A live view of what is using the machine' },
     ],
     quiz: [
-      { q: 'What makes a VPS “virtual”?', options: ['It only exists in your browser', 'It is a software slice of a bigger real machine', 'It has no memory'], a: 1, why: 'There is always a physical computer underneath. A hypervisor shares it out.' },
+      { q: 'What makes a VPS “virtual”?', options: ['It runs without any real machine', 'It is a software slice of a bigger real machine', 'You share its files with other customers'], a: 1, why: 'There is always a physical computer underneath. A hypervisor shares it out.' },
       { q: 'Your app keeps vanishing, and the log says “out of memory”. What ran out?', options: ['Disk', 'RAM', 'CPU'], a: 1, why: 'When RAM is full, Linux kills a process to keep the machine alive.' },
       { q: 'You want a small app online and never want to patch a server. Best fit?', options: ['Bare metal', 'A VPS', 'A managed platform'], a: 2, why: 'With a VPS, updates and security are your job. A managed platform takes that on.' },
     ],
   },
   {
-    n: 5,
     slug: 'ssh',
     name: 'SSH',
     title: 'Your hands on a faraway keyboard',
     line: 'Make a key, open the door and control a server from a terminal you can type in right here.',
-    color: 'lilac',
-    minutes: 9,
     lab: 'Log in to a server',
     steps: [
       {
@@ -438,17 +420,14 @@ export const hops: Hop[] = [
     quiz: [
       { q: 'Which key do you put on the server?', options: ['The private key', 'The public key', 'Both, to be safe'], a: 1, why: 'The private key never leaves your laptop. If it does, make a new pair.' },
       { q: 'In ssh deploy@203.0.113.7, what is “deploy”?', options: ['The command to run', 'The user you log in as', 'The server’s name'], a: 1, why: 'It reads as user@machine. That user must already exist on the server.' },
-      { q: 'You lost your laptop. How do you stop its key working?', options: ['Remove its public key from each server', 'Change your wifi password', 'Restart the server'], a: 0, why: 'A key only opens servers that list its public half in authorized_keys.' },
+      { q: 'You lost your laptop. How do you stop its key working?', options: ['Remove its public key from each server', 'Make a new key pair on a new laptop', 'Change the server’s host key'], a: 0, why: 'A key only opens servers that list its public half in authorized_keys.' },
     ],
   },
   {
-    n: 6,
     slug: 'go-live',
     name: 'Go live',
     title: 'Put your app on the internet',
     line: 'Firewall, web server, app: three gates every visitor passes, and the error each one gives.',
-    color: 'lime',
-    minutes: 8,
     lab: 'Fix a broken site',
     steps: [
       {
@@ -524,19 +503,16 @@ export const hops: Hop[] = [
       { cmd: 'docker compose up -d', does: 'Start every container described in compose.yaml' },
     ],
     quiz: [
-      { q: 'A visitor sees 502 Bad Gateway. Where do you look first?', options: ['Their wifi', 'Your app, behind the web server', 'The domain name'], a: 1, why: 'A 502 means the web server is fine but got no good answer from the app behind it.' },
-      { q: 'The browser hangs and then says “timed out”. A likely cause?', options: ['A firewall is silently dropping the request', 'The page has a typo', 'The app returned an error'], a: 0, why: 'Silence usually means something dropped the packets. An error page would mean somebody answered.' },
-      { q: 'Should your database port be open to the internet?', options: ['Yes, or the app cannot reach it', 'No, only the app needs it', 'Only at night'], a: 1, why: 'The app reaches the database privately. An open database port invites attacks.' },
+      { q: 'A visitor sees 502 Bad Gateway. Where do you look first?', options: ['The firewall, which blocks port 443', 'Your app, behind the web server', 'The DNS records'], a: 1, why: 'A 502 means the web server is fine but got no good answer from the app behind it.' },
+      { q: 'The browser hangs and then says “timed out”. A likely cause?', options: ['A firewall is silently dropping the request', 'The page does not exist', 'The app returned an error'], a: 0, why: 'Silence usually means something dropped the packets. An error page would mean somebody answered.' },
+      { q: 'Should your database port be open to the internet?', options: ['Yes, or the app cannot reach it', 'No, only the app needs it', 'Yes, if the password is strong'], a: 1, why: 'The app reaches the database privately. An open database port invites attacks.' },
     ],
   },
   {
-    n: 7,
     slug: 'data',
     name: 'Data',
     title: 'Remember things, and find them again',
     line: 'Tables, indexes and transactions: how a database stays quick and never half-finishes a job.',
-    color: 'pink',
-    minutes: 8,
     lab: 'Race an index',
     steps: [
       {
@@ -610,19 +586,16 @@ export const hops: Hop[] = [
       { cmd: 'pg_dump shop > backup.sql', does: 'Save a copy of a PostgreSQL database' },
     ],
     quiz: [
-      { q: 'Searching users by email got slower as you grew. First thing to try?', options: ['Buy a bigger server', 'Add an index on email', 'Delete old users'], a: 1, why: 'Without an index, the database reads every row. An index turns that into a handful of looks.' },
-      { q: 'Why not index every column?', options: ['Each index slows down writes and takes space', 'Indexes are illegal', 'Only one is allowed'], a: 0, why: 'Every insert or update has to maintain every index.' },
-      { q: 'A transfer crashes after taking the money but before giving it. With a transaction…', options: ['the money is lost', 'the money is doubled', 'everything goes back to how it was'], a: 2, why: 'That is called a rollback. The half-finished change never happened.' },
+      { q: 'Searching users by email got slower as you grew. First thing to try?', options: ['Buy a bigger server', 'Add an index on email', 'Split the users over two databases'], a: 1, why: 'Without an index, the database reads every row. An index turns that into a handful of looks.' },
+      { q: 'Why not index every column?', options: ['Each index slows down writes and takes space', 'Indexes make reading slower', 'Two indexes can give different answers'], a: 0, why: 'Every insert or update has to maintain every index.' },
+      { q: 'A transfer crashes after taking the money but before giving it. With a transaction…', options: ['the giving half runs after a restart', 'the money stays taken, but it is logged', 'everything goes back to how it was'], a: 2, why: 'That is called a rollback. The half-finished change never happened.' },
     ],
   },
   {
-    n: 8,
     slug: 'cache',
     name: 'Cache',
     title: 'Do the work once, keep the answer',
     line: 'The cheapest speed-up there is, and the oldest bug in the book.',
-    color: 'sky',
-    minutes: 7,
     lab: 'Stock the shelf',
     steps: [
       {
@@ -685,19 +658,16 @@ export const hops: Hop[] = [
       { cmd: 'redis-cli TTL price:hat', does: 'Ask how long it has left' },
     ],
     quiz: [
-      { q: 'You changed a price, and some shoppers still see the old one. Likely cause?', options: ['The database refused the change', 'A cached copy has not expired', 'They are on Linux'], a: 1, why: 'The database is right and the copy is old. Remove the copy when you change the original.' },
+      { q: 'You changed a price, and some shoppers still see the old one. Likely cause?', options: ['The database refused the change', 'A cached copy has not expired', 'The load balancer sends them to a slow server'], a: 1, why: 'The database is right and the copy is old. Remove the copy when you change the original.' },
       { q: 'Which is the worst thing to cache for everyone?', options: ['The logo', 'A blog post', 'Somebody’s bank balance'], a: 2, why: 'It is private and must be correct. Shared caches suit things that are the same for everyone.' },
-      { q: 'What does a CDN mainly shorten?', options: ['The distance to your visitors', 'Your code', 'Your domain name'], a: 0, why: 'Copies sit in many cities, so data travels less far.' },
+      { q: 'What does a CDN mainly shorten?', options: ['The distance to your visitors', 'The time your database needs', 'The size of your images'], a: 0, why: 'Copies sit in many cities, so data travels less far.' },
     ],
   },
   {
-    n: 9,
     slug: 'scale',
     name: 'Scale',
     title: 'When one server is not enough',
     line: 'Send live traffic at a row of servers, crash some, and keep the site up.',
-    color: 'orange',
-    minutes: 8,
     lab: 'Crash a server',
     steps: [
       {
@@ -765,19 +735,16 @@ export const hops: Hop[] = [
       { term: 'Single point of failure', what: 'One part that takes everything down with it.', like: 'The only bridge into town.' },
     ],
     quiz: [
-      { q: 'What can several small servers do that one huge one cannot?', options: ['Survive losing one', 'Run Linux', 'Use HTTPS'], a: 0, why: 'Redundancy is the big win. With one machine, its bad day is everybody’s bad day.' },
-      { q: 'Users keep getting logged out at random after you added a second server. Why?', options: ['Logins are stored on one server’s own memory', 'The load balancer is rude', 'Cookies expired worldwide'], a: 0, why: 'Move sessions to a shared store so any server can recognise the user.' },
-      { q: 'Your app reads a lot and writes little, and the database is struggling. Try first:', options: ['Sharding', 'Read replicas or a cache', 'A new programming language'], a: 1, why: 'Both take reads off the main database with far less upheaval than sharding.' },
+      { q: 'What can several small servers do that one huge one cannot?', options: ['Survive losing one', 'Answer one request faster', 'Keep all data in one place'], a: 0, why: 'Redundancy is the big win. With one machine, its bad day is everybody’s bad day.' },
+      { q: 'Users keep getting logged out at random after you added a second server. Why?', options: ['Logins are stored on one server’s own memory', 'The second server uses another certificate', 'The session cookie is too big'], a: 0, why: 'Move sessions to a shared store so any server can recognise the user.' },
+      { q: 'Your app reads a lot and writes little, and the database is struggling. Try first:', options: ['Sharding', 'Read replicas or a cache', 'More app servers'], a: 1, why: 'Both take reads off the main database with far less upheaval than sharding.' },
     ],
   },
   {
-    n: 10,
     slug: 'design',
     name: 'Design',
     title: 'Put it all together',
     line: 'Design a link shortener, then grow it from a thousand people to ten million.',
-    color: 'yellow',
-    minutes: 10,
     lab: 'Grow to ten million',
     steps: [
       {
@@ -857,9 +824,9 @@ export const hops: Hop[] = [
       { term: 'WebSocket', what: 'A connection that stays open so both sides can talk at any time.', like: 'A phone call instead of letters.' },
     ],
     quiz: [
-      { q: 'The database is at 98% and the app servers at 20%. You add app servers. What happens?', options: ['Nothing much. The database is still the limit', 'It gets faster', 'The database shrinks'], a: 0, why: 'Only relieving the bottleneck helps. More app servers may even push the database harder.' },
+      { q: 'The database is at 98% and the app servers at 20%. You add app servers. What happens?', options: ['Nothing much. The database is still the limit', 'It gets about twice as fast', 'The database load drops'], a: 0, why: 'Only relieving the bottleneck helps. More app servers may even push the database harder.' },
       { q: 'Which job belongs in a queue?', options: ['Checking a password at login', 'Sending a welcome email', 'Loading the page someone asked for'], a: 1, why: 'Nobody is waiting for the email. The other two block the user until they finish.' },
-      { q: 'What should you do first in a system design interview?', options: ['Draw Kafka', 'Pick a programming language', 'Ask what it must do and for how many'], a: 2, why: 'The requirements decide everything that follows.' },
+      { q: 'What should you do first in a system design interview?', options: ['Draw the main parts and the arrows', 'Choose the database', 'Ask what it must do and for how many'], a: 2, why: 'The requirements decide everything that follows.' },
     ],
   },
 ]
@@ -869,4 +836,4 @@ export const bySlug = (s?: string) => hops.find((h) => h.slug === s)
 export type GlossaryEntry = Term & { hop: Hop }
 export const glossary: GlossaryEntry[] = hops
   .flatMap((hop) => hop.terms.map((t) => ({ ...t, hop })))
-  .sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }))
+

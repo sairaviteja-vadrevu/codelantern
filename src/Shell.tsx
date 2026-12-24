@@ -16,7 +16,7 @@ export default function Shell() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'day')
   const [sure, setSure] = useState(false)
   const p = useProgress()
-  const any = Object.keys(p.seen).length + p.did.length + Object.keys(p.answers).length + Object.keys(p.code).length + p.asked.length + p.can.length + p.stories.length > 0
+  const any = Object.keys(p.seen).length + p.did.length + Object.keys(p.answers).length + Object.keys(p.code).length + p.asked.length + p.can.length + p.stories.length + Object.keys(p.later).length > 0
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -27,10 +27,9 @@ export default function Shell() {
     setTheme(t)
     try { localStorage.setItem('ten-hops:theme', t) } catch { /* not remembered in private mode */ }
   }
-  // Tell keyboard and screen reader users that the page changed. Switching patterns stays in the list.
-  const path = useLocation().pathname
-  const page = path.startsWith('/patterns') ? '/patterns' : path
-  const deep = path !== '/' && !path.startsWith('/story')
+  // Tell keyboard and screen reader users that the page changed
+  const page = useLocation().pathname
+  const deep = page !== '/' && !page.startsWith('/story')
   const shown = useRef(page)
   useEffect(() => {
     if (shown.current === page) return
@@ -66,14 +65,14 @@ export default function Shell() {
       <Outlet />
       <footer className="foot">
         <div className="wrap">
-          <p>Your progress is saved in this browser and nowhere else.</p>
+          <p>Your progress is saved in this browser and nowhere else. <Link to="/me#backup">Make a backup</Link></p>
           {any && (sure
             ? <span className="lab-row"><button type="button" className="btn small" onClick={() => { resetAll(); setSure(false) }}>Yes, clear my progress, code, skills and work stories</button><button type="button" className="btn small" onClick={() => setSure(false)}>Keep it</button></span>
             : <button type="button" className="btn small" onClick={() => setSure(true)}>Clear my progress</button>)}
         </div>
       </footer>
       {searched.current && <Suspense><Search open={search} onClose={() => setSearch(false)} /></Suspense>}
-      <ScrollRestoration getKey={(l) => l.pathname.startsWith('/patterns') ? 'patterns' : l.key === 'default' ? l.pathname : l.key} />
+      <ScrollRestoration getKey={(l) => l.key === 'default' ? l.pathname : l.key} />
     </MotionConfig>
   )
 }

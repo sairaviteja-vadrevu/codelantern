@@ -10,12 +10,12 @@ Flat fills, never gradients. Text on any coloured fill is always `--ink`.
 |---|---|---|
 | `--ink` | #1b1523 | Text, outlines, main buttons, code blocks |
 | `--floor` | #f3efff | Page background |
-| `--yellow` | #ffd84d | Home headline, hops 1 and 10, packets |
-| `--sky` | #b4dcff | Hops 2 and 8 |
-| `--pink` | #ffc6e5 | Hops 3 and 7 |
-| `--orange` | #ffb79e | Hops 4 and 9, "easy mistake" notes |
-| `--lilac` | #d9c7ff | Hop 5 |
-| `--lime` | #bff0ce | Hop 6 |
+| `--yellow` | #ffd84d | Home headline, packets, topics |
+| `--sky` | #b4dcff | Topics |
+| `--pink` | #ffc6e5 | Topics |
+| `--orange` | #ffb79e | Topics, "easy mistake" notes |
+| `--lilac` | #d9c7ff | Topics |
+| `--lime` | #bff0ce | Topics |
 | `--court` | #7fe0a6 | Success only |
 | `--bad` | #ff8a78 | Failure only |
 | `--focus` | #7a2bd6 | Keyboard focus |

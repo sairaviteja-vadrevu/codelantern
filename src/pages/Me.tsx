@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { ArrowRight, Check } from 'lucide-react'
 import { advice, finished, intro, level, nextUp, parts, shows, skillGroups, skills, type Level, type WorkStory } from '../data/skills'
 import { storyBySlug } from '../data/stories'
-import { dropStory, markAsked, saveStory, setCan, useProgress } from '../store'
+import { backup, day, read, restore, type Progress, dropStory, markAsked, saveStory, setCan, useProgress } from '../store'
 import { Link, Rich } from '../ui/bits'
 import { CopyBtn } from '../ui/Code'
 
@@ -156,7 +156,45 @@ function Sky() {
         <button type="button" className="btn big" onClick={() => go({ story: newId(), part: '1' })}>{told.length ? 'Tell another one' : 'Tell my first story'}</button>
         {told.length < 3 && <p>Three good stories are enough for most interviews.</p>}
       </section>
+      <Backup />
     </>
+  )
+}
+
+/** Everything is kept in one browser, so the reader can take a copy along */
+function Backup() {
+  const [found, setFound] = useState<Progress | null>(null), [note, setNote] = useState('')
+  const save = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' }))
+    a.download = `ten-hops-${day()}.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    setNote('Downloaded. Keep the file somewhere safe.')
+  }
+  const open = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const p = read(await file.text().catch(() => null))
+    setFound(p)
+    setNote(p ? '' : 'This is not a Ten Hops backup. Nothing has changed.')
+  }
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
+  return (
+    <section id="backup">
+      <h2>Keep a copy</h2>
+      <p>Your skills, stories, answers and code live only in this browser. Download them to keep them, or to move to another computer.</p>
+      <div className="me-go">
+        <button type="button" className="btn big" onClick={save}>Download a backup</button>
+        <label className="btn big">Open a backup<input type="file" accept=".json,application/json" className="sr" onChange={open} /></label>
+      </div>
+      {found && <div className="me-note c-yellow">
+        <p>This backup has {count(found.did.filter((d) => d.startsWith('story/')).length, 'finished topic')}, {count(found.asked.length, 'checked skill')} and {found.stories.length} work {found.stories.length === 1 ? 'story' : 'stories'}. It replaces everything that is here now.</p>
+        <div className="me-go"><button type="button" className="btn" onClick={() => { restore(found); setFound(null); setNote('Done. Your progress is back.') }}>Replace with this backup</button><button type="button" className="btn" onClick={() => setFound(null)}>Cancel</button></div>
+      </div>}
+      <p role="status">{note}</p>
+    </section>
   )
 }
 

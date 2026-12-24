@@ -44,3 +44,21 @@ test('every topic has a quiz with one right answer, not always in the same place
     assert.ok(new Set(quiz.map((x) => x.a)).size > 1, `${slug}: the answer is always number ${quiz[0].a + 1}`)
   }
 })
+test('every problem, machine and word belongs to a topic that exists', async () => {
+  const slugs = stories.map((s) => s.slug)
+  const { patterns } = await load('../src/data/patterns.ts', { bundle: true })
+  const { hops, glossary } = await load('../src/data/hops.ts', { bundle: true })
+  for (const p of patterns) assert.ok(slugs.includes(p.topic), p.slug)
+  for (const h of hops) assert.ok(slugs.includes(h.slug), h.slug)
+  assert.equal(patterns.length, 12)
+  assert.equal(glossary.length, 103)
+})
+test('no interview question is asked twice, and saved answers keep their number', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const dir = new URL('../../src/data/build/', import.meta.url)
+  const text = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n')
+  const asked = [...text.matchAll(/kind: '[^']+', (?:was: \d+, )?q: (['"])(.*?)\1/g)].map((m) => m[2])
+  assert.ok(asked.length > 90, `${asked.length} questions`)
+  assert.equal(new Set(asked).size, asked.length)
+  for (const words of [/CAP theorem/, /SQL or NoSQL/, /Sessions or JWTs/, /keep a login/]) assert.equal(asked.filter((q) => words.test(q)).length, 1, `${words}`)
+})

@@ -169,12 +169,6 @@ a.tile:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink
 .band-head h2, .h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.02; letter-spacing: -0.03em }
 .band-head p { font-size: 1.125rem; margin-top: 10px }
 
-.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 36px; margin-top: 34px }
-.toc a { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 2px 14px; padding: 12px; margin-inline: -12px; border-radius: var(--r2); text-decoration: none }
-.toc a:hover { background: var(--sheet) }
-.toc .num { grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border: var(--bw) solid var(--line); border-radius: var(--r2); background: var(--hop); color: var(--ink); font: 720 1.3rem/1 var(--head) }
-.toc h3 { font-size: 1.15rem; line-height: 1.2 }
-.toc .side { font-size: 0.9375rem; line-height: 1.4 }
 
 .foot { background: var(--ink); color: #fff; padding-block: 40px }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 40px; align-items: center }
@@ -182,19 +176,14 @@ a.tile:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink
 .foot .btn { background: transparent; color: inherit; border-color: currentColor; --shade: transparent }
 .foot :focus-visible { outline-color: var(--yellow) }
 
-/* ---------- hop page ---------- */
+/* ---------- a page with a machine ---------- */
 .hop-head { background: var(--hop); color: var(--ink); border: var(--bw) solid var(--ink); border-radius: calc(var(--r) + 6px); width: min(var(--max), 100% - var(--pad) * 2); margin: 10px auto 0 }
 .hop-head .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px clamp(18px, 3vw, 40px); align-items: center; padding: clamp(20px, 2.6vw, 34px) clamp(18px, 3vw, 40px) }
 .parts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
 .parts a { padding: 0.5em 1em; border: var(--bw) solid var(--ink); border-radius: 99px; background: #fff; font: 600 0.9375rem/1.2 var(--sans); text-decoration: none }
 .parts a:hover { background: var(--ink); color: #fff }
-.bignum { font: 720 clamp(4rem, 9vw, 7.5rem)/0.8 var(--head); letter-spacing: -0.05em }
 .hop-head h1 { font-size: clamp(1.9rem, 3.8vw, 3.2rem); font-weight: 720; line-height: 0.95; letter-spacing: -0.035em }
 .hop-head p { margin-top: 12px; font-size: clamp(1.05rem, 1.4vw, 1.25rem); max-width: 40em; line-height: 1.45 }
-.mini { display: grid; grid-template-columns: repeat(7, 26px); grid-template-rows: repeat(4, 12px); gap: 3px }
-.mini a { border: 2px solid var(--ink); border-radius: 7px; background: rgb(255 255 255 / 0.45); display: grid; place-items: center; font: 720 0.8125rem/1 var(--head); text-decoration: none; color: var(--ink) }
-.mini a:hover, .mini a.done { background: #fff }
-.mini a[aria-current] { background: var(--ink); color: #fff }
 
 .work { padding-block: 16px clamp(40px, 5vw, 72px) }
 .work .wrap { display: grid; grid-template-columns: minmax(330px, 5fr) minmax(0, 8fr); gap: 16px; align-items: start }
@@ -318,13 +307,6 @@ mark { background: var(--yellow); color: var(--ink); border-radius: 4px; padding
 .band.sheeted + .next { margin-top: clamp(40px, 5vw, 72px) }
 
 /* ---------- patterns ---------- */
-.pat { display: grid; grid-template-columns: minmax(280px, 4fr) minmax(0, 8fr); gap: clamp(20px, 3vw, 44px); align-items: start }
-.symptoms { border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--sheet); padding: 8px }
-.symptoms a { display: block; padding: 13px 16px; text-decoration: none; font: 600 1.03rem/1.25 var(--sans); border-radius: var(--r2) }
-.symptoms a:hover { background: var(--sunk) }
-.symptoms a[aria-current] { background: var(--line); color: var(--sheet) }
-.symptoms a:focus-visible { outline-offset: -6px }
-.case { position: sticky; top: 84px }
 .case-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; align-items: center; padding: clamp(16px, 2vw, 26px); border-bottom: var(--bw) solid var(--line) }
 .case-head h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 720 }
 .case figure { border-bottom: var(--bw) solid var(--line); background: var(--sunk) }
@@ -333,12 +315,10 @@ mark { background: var(--yellow); color: var(--ink); border-radius: 4px; padding
 .case-body h3 { font-size: 1.15rem; margin-bottom: 6px }
 .case-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-top: 16px; border-top: var(--bw) solid var(--line) }
 
-/* ---------- glossary ---------- */
-.gloss-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 24px; align-items: center; margin-bottom: 28px }
+/* ---------- page heads ---------- */
 .page-head { padding-block: clamp(32px, 5vw, 72px) clamp(24px, 3vw, 40px) }
 .page-head h1 { font-size: clamp(2.4rem, 5.2vw, 4.4rem); font-weight: 720; line-height: 0.92; letter-spacing: -0.035em }
 .page-head p { font-size: 1.2rem; max-width: 38em; margin-top: 18px; line-height: 1.45 }
-.from { font: 600 0.9375rem var(--sans); display: inline-block; margin-top: 8px }
 
 /* ---------- search ---------- */
 dialog.search { width: min(680px, calc(100vw - 24px)); max-height: min(640px, 80dvh); margin: 9dvh auto auto; padding: 0; border: 2px solid var(--line); background: var(--sheet); color: var(--text); overflow: hidden; border-radius: var(--r) }
@@ -357,9 +337,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.62) }
 .hits a.on { background: var(--lilac); color: var(--ink) }
 .none { padding: 28px 18px; font-size: 1.0625rem }
 
-/* ---------- view transitions: the square you press becomes the page ---------- */
-::view-transition-group(hop-square) { animation-duration: 0.52s; animation-timing-function: var(--out); z-index: 2 }
-::view-transition-old(hop-square), ::view-transition-new(hop-square) { height: 100%; width: 100%; object-fit: cover; object-position: left top; overflow: clip }
+/* ---------- view transitions ---------- */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s }
 
 /* ---------- responsive ---------- */
@@ -367,14 +345,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.62) }
   .work .wrap { grid-template-columns: 1fr }
   .story { position: static }
   .step { min-height: 0 }
-  .mini { display: none }
   .hop-head .wrap { grid-template-columns: auto minmax(0, 1fr) }
   .steer { position: sticky; bottom: 0; background: var(--sheet); padding-block: 12px max(12px, env(safe-area-inset-bottom)); border-top: var(--bw) solid var(--line); z-index: 5 }
 }
 @media (max-width: 860px) {
-  .pat { grid-template-columns: 1fr }
-  .case { position: static; scroll-margin-top: 76px }
-  .symptoms { max-height: 318px; overflow-y: auto }
   .q, .reply, .example { grid-template-columns: minmax(0, 1fr) }
   .example > .code { border-left: 0; border-top: var(--bw) solid var(--line) }
   .ask summary { grid-template-columns: minmax(0, 1fr) 24px }
@@ -403,7 +377,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.62) }
   .next h2 { font-size: 1.55rem }
   .next .go { width: 32px }
   .case-body { grid-template-columns: 1fr }
-  .gloss-tools { grid-template-columns: 1fr }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important }
@@ -417,4 +390,28 @@ dialog::backdrop { background: rgb(0 0 0 / 0.62) }
 .more-about h3 { margin: 14px 0 6px }
 .step-of { padding: clamp(16px, 2vw, 24px) clamp(18px, 2.4vw, 28px) 0 }
 #learn, #code, #check, #interview, #watch, #solve { scroll-margin-top: 260px }
-.more-links { display: flex; flex-wrap: wrap; gap: 12px 36px; padding-block: 32px 48px; font-weight: 600 }
+
+/* ---------- the machine and the problems on a topic page ---------- */
+.play { container-type: inline-size; scroll-margin-top: 84px }
+.play-in { display: grid; gap: 16px; align-items: start }
+.play .story { position: static }
+.play .step h3 { font-size: clamp(1.4rem, 2.2vw, 1.8rem); margin-bottom: 12px }
+.play .step h3:focus { outline: none }
+@container (min-width: 780px) {
+  .play-in { grid-template-columns: minmax(280px, 4fr) minmax(0, 7fr) }
+}
+.words { margin-top: 16px }
+.words summary { grid-template-columns: minmax(0, 1fr) 24px }
+#words { scroll-margin-top: 84px }
+.words-in { padding: 0 clamp(16px, 2.4vw, 28px) clamp(16px, 2.4vw, 28px) }
+.words-in h4 { font: 700 1.25rem/1.2 var(--head); margin: 24px 0 12px }
+.trouble { display: grid; gap: 14px }
+.trouble > .seg { justify-self: start }
+.case h3 { font-size: clamp(1.4rem, 2.4vw, 1.9rem) }
+.case-head p { margin-top: 4px }
+.case-body h4 { font: 700 1.15rem/1.2 var(--head); margin-bottom: 6px }
+.learn-first { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-weight: 600 }
+.play .step { padding-top: 10px }
+.play .steer { position: static }
+.learn-head + #code { margin-top: 14px }
+@media (max-width: 640px) { .trouble > .seg { border-radius: 26px } }

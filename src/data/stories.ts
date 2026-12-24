@@ -37,7 +37,6 @@ export type Story = {
   title: string
   /** the idea, as a plain question */ ask: string
   color: string
-  /** the lesson with machines or problems, when there is one */ deep?: string
   /** the scene shown on its card */ cover: number
   scenes: Scene[]
   /** makes you want the next chapter */ then: string
@@ -91,7 +90,7 @@ export const groups: { name: string; line: string; slugs: string[] }[] = [
 
 export const stories: Story[] = [
   {
-    slug: 'request', topic: 'Requests and responses', color: 'yellow', deep: '/hop/request', cover: 1,
+    slug: 'request', topic: 'Requests and responses', color: 'yellow', cover: 1,
     what: 'A request is a question one computer sends to another. The answer that comes back is the response.',
     why: 'Every page, login and button on the web works this way. When something breaks, you look here first.',
     title: 'The letter that flew', ask: 'What happens when you open a page?',
@@ -111,7 +110,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'network', topic: 'Networking and TCP', color: 'sky', deep: '/hop/network', cover: 1,
+    slug: 'network', topic: 'Networking and TCP', color: 'sky', cover: 1,
     what: 'A network moves data in small numbered pieces, called packets. TCP makes sure that all of them arrive.',
     why: 'It explains slow pages, dropped calls and timeouts. It also comes up in nearly every interview.',
     title: 'The book in three parts', ask: 'How do big things travel?',
@@ -130,7 +129,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'names-and-locks', topic: 'DNS and HTTPS', color: 'pink', deep: '/hop/names-and-locks', cover: 3,
+    slug: 'names-and-locks', topic: 'DNS and HTTPS', color: 'pink', cover: 3,
     what: 'DNS turns a name like example.com into a number. HTTPS locks what you send, so nobody can read it on the way.',
     why: 'You need both to put a site online. When a new domain does not work, it is often DNS.',
     title: 'The boy in the dark cloak', ask: 'How do you find a place and keep a secret?',
@@ -168,7 +167,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'vps', topic: 'Servers and VPS', color: 'orange', deep: '/hop/vps', cover: 2,
+    slug: 'vps', topic: 'Servers and VPS', color: 'orange', cover: 2,
     what: 'A server is a computer that never sleeps. A VPS is your own rented part of a big one.',
     why: 'Your laptop closes, moves and loses wifi. Your app needs a home that is always there.',
     title: 'The tower that never sleeps', ask: 'Where does a website live?',
@@ -187,7 +186,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'ssh', topic: 'SSH', color: 'lilac', deep: '/hop/ssh', cover: 2,
+    slug: 'ssh', topic: 'SSH', color: 'lilac', cover: 2,
     what: 'SSH is a safe way to type commands on a computer that is far away.',
     why: 'It is how you log in to a server, look at its files and fix it. Git uses it too.',
     title: 'The key that fits one door', ask: 'How do you use a computer far away?',
@@ -206,7 +205,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'go-live', topic: 'Going live', color: 'sky', deep: '/hop/go-live', cover: 1,
+    slug: 'go-live', topic: 'Going live', color: 'sky', cover: 1,
     what: 'Going live means that anybody can reach your app: open the firewall, add a web server, keep the app running.',
     why: '“It works on my machine” is only half of the job. This is the other half.',
     title: 'The gates open', ask: 'How does a new website open?',
@@ -225,7 +224,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'data', topic: 'Databases', color: 'pink', deep: '/hop/data', cover: 2,
+    slug: 'data', topic: 'Databases', color: 'pink', cover: 2,
     what: 'A database is where an app writes down everything it must remember.',
     why: 'Without one, everything is gone after a restart. With a slow one, everything is slow.',
     title: 'The book that remembers', ask: 'How does an app remember things?',
@@ -244,7 +243,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'cache', topic: 'Caching', color: 'yellow', deep: '/hop/cache', cover: 2,
+    slug: 'cache', topic: 'Caching', color: 'yellow', cover: 2,
     what: 'A cache keeps a copy of an answer close by, so nobody has to work it out again.',
     why: 'It is often the easiest way to make a slow app fast. It is also an easy way to show old data.',
     title: 'The basket by the door', ask: 'Why make the same thing twice?',
@@ -341,7 +340,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'binary-search', topic: 'Binary search', color: 'pink', deep: '/algorithms/binary-search', cover: 1,
+    slug: 'binary-search', topic: 'Binary search', color: 'pink', cover: 1,
     what: 'Binary search looks in the middle of a sorted list, and throws half of it away each time.',
     why: 'It finds one thing among a million in about 20 looks. Interviewers love it.',
     title: 'The seven lost pages', ask: 'How do you find one thing fast?',
@@ -358,7 +357,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'sliding-window', topic: 'Sliding window', color: 'yellow', deep: '/algorithms/sliding-window', cover: 2,
+    slug: 'sliding-window', topic: 'Sliding window', color: 'yellow', cover: 2,
     what: 'A sliding window looks at a few things in a row, then moves along by one without starting over.',
     why: 'Use it for “the best three days in a row” or “no more than 100 requests a minute”.',
     title: 'Three lanterns in a row', ask: 'How do you find the best part of a row?',
@@ -376,7 +375,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'two-pointers', topic: 'Two pointers', color: 'lilac', deep: '/algorithms/two-pointers', cover: 2,
+    slug: 'two-pointers', topic: 'Two pointers', color: 'lilac', cover: 2,
     what: 'Two pointers start at both ends of a sorted list, and walk towards each other.',
     why: 'It finds a matching pair without trying every pair. It turns a slow answer into a fast one.',
     title: 'The door that wants ten', ask: 'How do you find a perfect pair?',
@@ -394,7 +393,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'scale', topic: 'Scaling', color: 'orange', deep: '/hop/scale', cover: 3,
+    slug: 'scale', topic: 'Scaling', color: 'orange', cover: 3,
     what: 'Scaling means that your app keeps working when many more people come.',
     why: 'One server can only do so much. Good news about your app should not break it.',
     title: 'When the whole valley came', ask: 'What if everybody comes at once?',
@@ -413,7 +412,7 @@ export const stories: Story[] = [
     ],
   },
   {
-    slug: 'design', topic: 'System design', color: 'lime', deep: '/hop/design', cover: 3,
+    slug: 'design', topic: 'System design', color: 'lime', cover: 3,
     what: 'System design means choosing the parts of an app, and how they work together.',
     why: 'It is how you build something that lasts. It is also a whole round in many interviews.',
     title: 'Mira in charge', ask: 'How do you build the whole thing?',

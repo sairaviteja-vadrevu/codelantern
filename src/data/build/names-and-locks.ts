@@ -98,16 +98,5 @@ export const names: Extra = {
       trap: 'Using `mode: \'no-cors\'`. The error goes away, and so does the reply: you are not allowed to read it.',
       next: 'Does CORS protect the API? No. A script or a tool like curl ignores it, so the API still needs its own login checks.',
     },
-    {
-      kind: 'Frontend', q: 'Where would you keep a login token: a cookie or localStorage?',
-      answer: [
-        'I prefer a cookie marked `HttpOnly`, `Secure` and `SameSite`. Scripts on the page cannot read it, so an injected script cannot steal it and use it elsewhere.',
-        'Anything in `localStorage` can be read by every script on the page, including one from a package I did not check.',
-        'Cookies have their own risk: the browser sends them by itself, so another site may try to trigger actions. `SameSite` blocks most of that, and I add a CSRF token for important actions.',
-      ],
-      checking: 'That you know each choice has a different attack.',
-      trap: 'Claiming a cookie makes you safe from injected scripts. They cannot read it, but they can still act as the user while the page is open.',
-      next: 'How do you log somebody out everywhere? Keep sessions on the server, so you can delete them there.',
-    },
   ],
 }

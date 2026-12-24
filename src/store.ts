@@ -2,12 +2,17 @@ import { useSyncExternalStore } from 'react'
 import type { WorkStory } from './data/skills'
 
 export type Lang = 'js' | 'py'
+export type First = 'story' | 'code'
 
-type Progress = {
+export type Progress = {
   /** the backend language the reader wants to see */
   lang: Lang
 
-  /** furthest step index seen, per hop */
+  /** what every topic page starts with */
+  first: First
+  /** interview questions put off, with the day they come back */
+  later: Record<string, string>
+  /** furthest step reached with a machine, per topic */
   seen: Record<string, number>
   /** completed challenge ids, as "slug/id" */
   did: string[]
@@ -24,28 +29,35 @@ type Progress = {
 }
 
 const KEY = 'ten-hops:progress'
-const empty: Progress = { lang: 'py', seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
+const empty: Progress = { lang: 'py', first: 'story', later: {}, seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
 
-function load(): Progress {
+const words = (x: unknown): string[] => (Array.isArray(x) ? x.filter((w) => typeof w === 'string') : [])
+const dict = <T,>(x: unknown, kind: 'string' | 'number') => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([, v]) => typeof v === kind)) as Record<string, T>
+
+/** Reads saved progress, and drops anything that is not what we expect. Null when it is not ours. */
+export function read(text: string | null): Progress | null {
   try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    if (!p || typeof p !== 'object') return empty
+    const p = JSON.parse(text ?? 'null')
+    if (!p || typeof p !== 'object' || !Array.isArray(p.did)) return null
     return {
       lang: p.lang === 'js' ? 'js' : 'py',
-      seen: p.seen && typeof p.seen === 'object' ? p.seen : {},
-      did: Array.isArray(p.did) ? p.did : [],
-      answers: p.answers && typeof p.answers === 'object' ? p.answers : {},
-      code: p.code && typeof p.code === 'object' ? p.code : {},
-      can: Array.isArray(p.can) ? p.can : [],
-      asked: Array.isArray(p.asked) ? p.asked : [],
-      stories: Array.isArray(p.stories) ? p.stories : [],
+      first: p.first === 'code' ? 'code' : 'story',
+      later: dict(p.later, 'string'),
+      seen: dict(p.seen, 'number'),
+      did: words(p.did),
+      answers: dict(p.answers, 'number'),
+      code: dict(p.code, 'string'),
+      can: words(p.can),
+      asked: words(p.asked),
+      stories: (Array.isArray(p.stories) ? p.stories : []).filter((s: WorkStory) => s && [s.id, s.made, s.hard, s.did, s.changed].every((x) => typeof x === 'string')),
     }
   } catch {
-    return empty
+    return null
   }
 }
 
-let state = load()
+const stored = () => { try { return localStorage.getItem(KEY) } catch { return null } }
+let state = read(stored()) ?? empty
 const subs = new Set<() => void>()
 
 function set(next: Progress) {
@@ -87,8 +99,13 @@ export const markAsked = (slug: string) => { if (!state.asked.includes(slug)) se
 export const saveStory = (s: WorkStory) => set({ ...state, stories: state.stories.some((x) => x.id === s.id) ? state.stories.map((x) => (x.id === s.id ? s : x)) : [...state.stories, s] })
 export const dropStory = (id: string) => set({ ...state, stories: state.stories.filter((x) => x.id !== id) })
 export const setLang = (lang: Lang) => set({ ...state, lang })
-export const resetAll = () => set({ ...empty, lang: state.lang })
+export const setFirst = (first: First) => set({ ...state, first })
+export const resetAll = () => set({ ...empty, lang: state.lang, first: state.first })
 
-export const isDone = (p: Progress, slug: string, steps: number, questions: number) =>
-  (p.seen[slug] ?? -1) >= steps - 1 &&
-  Array.from({ length: questions }, (_, i) => p.answers[`${slug}/${i}`]).every((a) => a !== undefined)
+/** Days as text, such as 2027-01-31, so they can be compared */
+export const day = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() + plus); return d.toLocaleDateString('sv') }
+export const putOff = (id: string) => set({ ...state, later: { ...state.later, [id]: day(1) } })
+export const bringBack = (ids: string[]) => set({ ...state, later: { ...state.later, ...Object.fromEntries(ids.map((id) => [id, day()])) } })
+
+export const backup = () => JSON.stringify(state, null, 1)
+export const restore = (p: Progress) => set(p)

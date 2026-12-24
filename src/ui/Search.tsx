@@ -14,13 +14,8 @@ const index: Hit[] = [
   { to: '/project', title: 'Build a link shortener in Python', kind: 'Project', text: 'One real app, from an empty folder to your own server. FastAPI, PostgreSQL, Redis, Docker.' },
   ...project.map((s, i) => ({ to: `/project/${s.slug}`, title: s.name, kind: `Project, step ${i + 1}`, text: s.why.join(' ').replace(/[*`]/g, '') })),
   { to: '/me', title: 'My skills', kind: 'Practice', text: 'The skills check: what you already know, what to learn next, and how to tell your work as interview stories.' },
-  ...hops.map((h) => ({ to: `/hop/${h.slug}`, title: `${h.name}: ${h.title}`, kind: `Hop ${h.n}`, text: h.line })),
-  ...hops.flatMap((h) => extras[h.slug] ? [
-    ...extras[h.slug]!.examples.map((e) => ({ to: `/hop/${h.slug}#code`, title: `${h.name} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
-    ...extras[h.slug]!.interview.map((x) => ({ to: `/hop/${h.slug}#interview`, title: x.q, kind: 'Interview', text: x.answer.join(' ').replace(/[*`]/g, '') })),
-  ] : []),
-  ...stories.flatMap((s) => !s.deep && extras[s.slug] ? [
-    ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#real`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
+  ...stories.flatMap((s) => extras[s.slug] ? [
+    ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#code`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
     ...extras[s.slug]!.interview.map((x) => ({ to: `/interview?topic=${s.slug}`, title: x.q, kind: 'Interview', text: x.answer.join(' ').replace(/[*`]/g, '') })),
   ] : []),
   ...algos.flatMap((a) => [
@@ -28,14 +23,14 @@ const index: Hit[] = [
     ...a.problems.map((x) => ({ to: `/algorithms/${a.slug}#${x.fn}`, title: x.title, kind: 'Problem', text: x.story[0].replace(/[*`]/g, '') })),
     ...a.interview.map((x) => ({ to: `/algorithms/${a.slug}#interview`, title: x.q, kind: 'Interview', text: x.answer.join(' ').replace(/[*`]/g, '') })),
   ]),
-  ...patterns.map((p) => ({ to: `/patterns/${p.slug}`, title: p.name, kind: 'Pattern', text: `${p.symptom}. ${p.fix}` })),
-  ...glossary.map((t) => ({ to: `/glossary?q=${encodeURIComponent(t.term)}`, title: t.term, kind: 'Term', text: t.what })),
-  ...hops.flatMap((h) => h.steps.map((s, i) => ({ to: `/hop/${h.slug}?step=${i + 1}`, title: s.title, kind: `${h.name}, step ${i + 1}`, text: s.body.join(' ').replace(/[*`]/g, '') }))),
+  ...patterns.map((p) => ({ to: `/story/${p.topic}?problem=${p.slug}#problem`, title: p.name, kind: 'Problem solved', text: `${p.symptom}. ${p.fix}` })),
+  ...glossary.map((t) => ({ to: `/story/${t.hop.slug}#words`, title: t.term, kind: 'Word', text: t.what })),
+  ...hops.flatMap((h) => h.steps.map((s, i) => ({ to: `/story/${h.slug}?step=${i + 1}#play`, title: s.title, kind: `${h.name}, step ${i + 1}`, text: s.body.join(' ').replace(/[*`]/g, '') }))),
 ]
 
 export function find(q: string) {
   const s = q.trim().toLowerCase()
-  if (!s) return index.slice(0, hops.length)
+  if (!s) return index.slice(0, 8)
   return index
     .map((h) => {
       const t = h.title.toLowerCase()
@@ -61,7 +56,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <dialog ref={ref} className="search" aria-label="Search" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="search-top">
-        <input autoFocus value={q} placeholder="Try “firewall” or “502”" aria-label="Search lessons, terms and patterns"
+        <input autoFocus value={q} placeholder="Try “firewall” or “502”" aria-label="Search topics, words, code and questions"
           role="combobox" aria-expanded={hits.length > 0} aria-controls="hits" aria-autocomplete="list" aria-activedescendant={hits[i] ? `hit-${i}` : undefined}
           onChange={(e) => { setQ(e.target.value); setI(0) }}
           onKeyDown={(e) => {
@@ -80,7 +75,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
           </Link>
         ))}
         </div>
-        {!hits.length && <p className="none">Nothing matches “{q}”. Try a shorter word, or browse the glossary.</p>}
+        {!hits.length && <p className="none">Nothing matches “{q}”. Try a shorter word.</p>}
       </div>
     </dialog>
   )

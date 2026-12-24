@@ -70,7 +70,9 @@ export const langs: [Lang, string][] = [['py', 'Python'], ['js', 'Node.js']]
 export const algoLangs: [Lang, string][] = [['py', 'Python'], ['js', 'JavaScript']]
 const names = new Intl.ListFormat('en-GB')
 
-export function Examples({ list }: { list: Example[] }) {
+export function Examples({ list: all }: { list: Example[] }) {
+  // The backend comes first, whatever order a lesson was written in
+  const list = [...all].sort((a, b) => +(b.tab === 'Backend') - +(a.tab === 'Backend'))
   const [id, setId] = useState(list[0].id)
   const { lang } = useProgress()
   const base = list.find((x) => x.id === id)!

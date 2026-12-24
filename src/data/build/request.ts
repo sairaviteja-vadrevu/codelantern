@@ -44,7 +44,7 @@ export const request: Extra = {
       setup: [{ cmd: "performance.getEntriesByType('navigation')[0]", does: 'Open any site, open the developer tools and try this in the console. No install needed' }],
       files: [{ name: 'timing.js', code: timing }],
       notes: [
-        'These are the same bars as in the lab above, in milliseconds.',
+        'These are the same bars as in “Try it, step by step”, in milliseconds.',
         'A long “Wait for the server” points at your code or database. A long “Say hello” points at distance.',
         'Zeros are normal. The browser had already looked up the address or still had a connection open.',
       ],

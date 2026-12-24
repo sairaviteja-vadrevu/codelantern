@@ -73,17 +73,7 @@ export const data: Extra = {
       next: 'What if payment takes a minute? Do not hold a lock that long. Reserve the ticket with an expiry, and release it if the payment never comes.',
     },
     {
-      kind: 'Backend', q: 'SQL or NoSQL for a new app?',
-      answer: [
-        'I would start with PostgreSQL. Most apps have users, orders and other things that belong together, and it keeps those connections correct. It can store loose JSON as well.',
-        'I would choose something else for a clear reason: Redis for very quick short-lived data, or a store built for huge numbers of simple writes. Using both is common.',
-      ],
-      checking: 'That your choice follows from the data and how it is used.',
-      trap: 'Saying “NoSQL because it scales”. PostgreSQL carries far more traffic than most products ever see.',
-      next: 'What do you give up with a document store? Often joins and strict rules about shape, so your own code has to keep the data tidy.',
-    },
-    {
-      kind: 'Coding', q: 'Write a query that finds everyone who has never ordered.',
+      kind: 'Coding', was: 4, q: 'Write a query that finds everyone who has never ordered.',
       answer: [
         'I read it as “accounts where no order exists”, and SQL has almost those words: `NOT EXISTS`.',
         'The database can stop at the first order it finds for each person, and an index on `account_id` makes that quick. A `LEFT JOIN` that keeps the rows with no match works too.',
