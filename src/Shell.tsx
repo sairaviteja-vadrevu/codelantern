@@ -4,7 +4,7 @@ import { MotionConfig } from 'motion/react'
 import { Moon, Search as SearchIcon, Sun } from 'lucide-react'
 import { resetAll, useProgress } from './store'
 import { Link } from './ui/bits'
-import { Pip } from './ui/art'
+import { Lantern } from './ui/art'
 
 // Search knows every lesson, so it is only fetched when somebody opens it
 const Search = lazy(() => import('./ui/Search').then((m) => ({ default: m.Search })))
@@ -52,7 +52,7 @@ export default function Shell() {
       <a className="btn skip" href="#main">Skip to the content</a>
       <header className="top">
         <div className="wrap">
-          <Link to="/" viewTransition className="brand"><Pip fill="var(--yellow)" />Ten Hops</Link>
+          <Link to="/" viewTransition className="brand"><Lantern />Codelantern</Link>
           <nav aria-label="Main">
             <Link to="/" viewTransition aria-current={deep || route ? undefined : 'page'} className={deep || route ? '' : 'active'}>Learn</Link>
             <Link to="/deeper" viewTransition aria-current={deep ? 'page' : undefined} className={deep ? 'active' : ''}>Practice</Link>

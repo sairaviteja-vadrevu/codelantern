@@ -4,7 +4,7 @@ import { Pip } from '../ui/art'
 import { Link } from '../ui/bits'
 
 export default function NotFound() {
-  useEffect(() => { document.title = 'No such page | Ten Hops' }, [])
+  useEffect(() => { document.title = 'No such page | Codelantern' }, [])
   return (
     <main id="main" className="wrap page-head c-yellow" style={{ minHeight: '68dvh' }}>
       <Pip mood="sad" width={110} />

@@ -30,7 +30,7 @@ function Speed() {
 
 export default function Algorithms() {
   const p = useProgress()
-  useEffect(() => { document.title = 'Algorithms | Ten Hops' }, [])
+  useEffect(() => { document.title = 'Algorithms | Codelantern' }, [])
   return (
     <main id="main">
       <div className="wrap page-head">

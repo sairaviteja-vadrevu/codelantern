@@ -5,7 +5,7 @@ import { asks } from '../data/queries'
 import { Link } from '../ui/bits'
 
 export default function Deeper() {
-  useEffect(() => { document.title = 'Practice | Ten Hops' }, [])
+  useEffect(() => { document.title = 'Practice | Codelantern' }, [])
   return (
     <main id="main">
       <div className="wrap page-head">

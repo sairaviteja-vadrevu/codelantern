@@ -27,7 +27,7 @@ export default function InterviewPage() {
   const left = list.filter((x) => !knows(x.id) && !(p.later[x.id] > today)).sort((a, b) => +!!p.later[b.id] - +!!p.later[a.id])
   const waiting = list.filter((x) => !knows(x.id) && p.later[x.id] > today).map((x) => x.id)
   const x = left[0] && { ...left[0], ...inLang(left[0], p.lang) }
-  useEffect(() => { document.title = 'Interview practice | Ten Hops' }, [])
+  useEffect(() => { document.title = 'Interview practice | Codelantern' }, [])
   useEffect(() => { if (moved.current) box.current?.focus({ preventScroll: true }) }, [x?.id, open])
   const step = (f: () => void) => { moved.current = true; f(); setOpen(false); scrollTo({ top: 0 }) }
   const story = x && storyBySlug(x.slug)!

@@ -17,7 +17,7 @@ export default function Home() {
   const p = useProgress()
   const next = stories.find((s) => !p.did.includes(`story/${s.slug}`)) ?? stories[0]
   const fresh = next === stories[0]
-  useEffect(() => { document.title = 'Ten Hops: developer ideas, explained like you’re five' }, [])
+  useEffect(() => { document.title = 'Codelantern: developer ideas, explained like you’re five' }, [])
   return (
     <main id="main">
       <div className="wrap front">

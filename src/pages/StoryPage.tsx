@@ -34,7 +34,7 @@ function Topic({ story }: { story: Story }) {
   const trouble = patterns.filter((p) => p.topic === story.slug)
   const questions = (extra ?? algo)!.interview.length
   const { first } = useProgress(), { hash } = useLocation(), [params] = useSearchParams()
-  useEffect(() => { document.title = `${story.topic} | Ten Hops` }, [story])
+  useEffect(() => { document.title = `${story.topic} | Codelantern` }, [story])
   const tale: Part = { id: 'story', name: 'Story', body: <section key="story" id="story" aria-label="Story"><Tale story={story} /></section> }
   const real: Part = { id: 'real', name: 'For real', body: (
     <section key="real" id="real" className={`tale paint c-${story.color}`}>

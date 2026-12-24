@@ -43,7 +43,7 @@ function Page({ n, intro }: { n: number; intro: boolean }) {
   const { did } = useProgress()
   const go = useGo()
   const files = useMemo(() => filesOf(n), [n])
-  useEffect(() => { document.title = `${s.name} | Link shortener in Python | Ten Hops` }, [s])
+  useEffect(() => { document.title = `${s.name} | Link shortener in Python | Codelantern` }, [s])
   return (
     <div className="wrap learn">
       <Steps n={n} />

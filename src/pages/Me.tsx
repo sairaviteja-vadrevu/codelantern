@@ -167,7 +167,7 @@ function Backup() {
   const save = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([backup()], { type: 'application/json' }))
-    a.download = `ten-hops-${day()}.json`
+    a.download = `codelantern-${day()}.json`
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     setNote('Downloaded. Keep the file somewhere safe.')
@@ -178,7 +178,7 @@ function Backup() {
     if (!file) return
     const p = read(await file.text().catch(() => null))
     setFound(p)
-    setNote(p ? '' : 'This is not a Ten Hops backup. Nothing has changed.')
+    setNote(p ? '' : 'This is not a Codelantern backup. Nothing has changed.')
   }
   const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
   return (
@@ -204,7 +204,7 @@ export default function Me() {
   const check = skills.find((s) => s.slug === params.get('check')), id = params.get('story')
   const part = Number(params.get('part')) - 1
   const story = id ? p.stories.find((s) => s.id === id) ?? { id, made: '', hard: '', did: '', changed: '' } : null
-  useEffect(() => { document.title = 'My skills | Ten Hops' }, [])
+  useEffect(() => { document.title = 'My skills | Codelantern' }, [])
   return (
     <main id="main" className="wrap me">
       {check ? <Ask slug={check.slug} /> : story && parts[part] ? <Tell story={story} part={part} /> : story && written(story) ? <Told story={story} /> : <Sky />}

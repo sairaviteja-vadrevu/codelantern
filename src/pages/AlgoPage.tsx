@@ -16,7 +16,7 @@ export default function AlgoPage() {
 }
 
 function Lesson({ a }: { a: Algo }) {
-  useEffect(() => { document.title = `${a.name}: ${a.title} | Ten Hops` }, [a])
+  useEffect(() => { document.title = `${a.name}: ${a.title} | Codelantern` }, [a])
   const { lang } = useProgress()
   const hash = useLocation().hash.slice(1)
   const part = hash === 'interview' ? hash : hash === 'solve' || a.problems.some((p) => p.fn === hash) ? 'solve' : 'watch'

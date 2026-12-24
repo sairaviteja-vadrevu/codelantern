@@ -39,7 +39,7 @@ export default function PathPage() {
   // The button that was pressed is gone, so the focus moves to the new next thing
   const pass = (ids: string[]) => { passed.current = true; skip(ids) }
   useEffect(() => { if (passed.current) { passed.current = false; box.current?.focus() } }, [past])
-  useEffect(() => { document.title = 'My path | Ten Hops' }, [])
+  useEffect(() => { document.title = 'My path | Codelantern' }, [])
   return (
     <main id="main" className="wrap way">
       <header>

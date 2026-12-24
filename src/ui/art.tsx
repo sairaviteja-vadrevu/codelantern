@@ -1,6 +1,21 @@
 import type { CSSProperties, SVGProps } from 'react'
 
-/** A flying letter: the message in every lab, and the mark of the site. */
+/** The mark of the site: a lit lantern between two code brackets. public/favicon.svg is the same drawing. */
+export function Lantern(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 66 70" aria-hidden {...p}>
+      <g strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" stroke="var(--ink)">
+        <path d="M11 30 3 41l8 11M55 30l8 11-8 11" fill="none" stroke="var(--line)" strokeWidth="4" />
+        <path d="M25 17a8 8 0 0 1 16 0" fill="none" stroke="var(--line)" />
+        <path d="M20 28h26l3 28H17z" fill="var(--yellow)" />
+        <path d="M33 33c6 6 7 9 7 12a7 7 0 0 1-14 0c0-3 1-6 7-12z" fill="var(--bad)" />
+        <path d="M23 17h20l5 11H18zM15 56h36v8H15z" fill="var(--lilac)" />
+      </g>
+    </svg>
+  )
+}
+
+/** A flying letter: the message in every lab. */
 export function Pip({ mood = 'ok', fill = '#fff', ...p }: { mood?: 'ok' | 'sad' | 'yay'; fill?: string } & SVGProps<SVGSVGElement>) {
   const wing = mood === 'sad' ? 'M19 36C10 36 5 44 4 54c5-3 8-2 9 1 2-4 5-4 8-2z' : mood === 'yay' ? 'M20 34C9 30 5 16 8 3c7 2 9 6 10 10 4-2 8 3 9 11z' : 'M20 38C9 38 3 27 2 13c7 0 9 3 10 6 4-2 9 2 13 9z'
   return (

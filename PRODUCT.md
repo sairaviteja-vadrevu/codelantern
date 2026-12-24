@@ -39,7 +39,7 @@ One idea carried all the way through: understand it, play with it, use it in fro
 
 ## Brand Commitments
 - Visual direction chosen by the owner: "Friendly blocks", a softer neubrutalism, with interaction and animation on par with designed-to-scale, learnsystem.design and SimuVeda.
-- Name "Ten Hops" was chosen by Claude and is open to change.
+- Name: "Codelantern", chosen by the owner. The logo is a lit lantern between two code brackets. It was called "Ten Hops" before: the folder, the package names and the localStorage keys keep that name, so saved progress still works.
 
 ## Evidence on Hand
 No users, testimonials or metrics exist. Do not invent any.

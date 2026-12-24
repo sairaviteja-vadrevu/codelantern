@@ -30,6 +30,7 @@ export type Progress = {
   stories: WorkStory[]
 }
 
+// The site's first name. Changing it would lose everybody's progress
 const KEY = 'ten-hops:progress'
 const empty: Progress = { lang: 'py', first: 'story', path: false, later: {}, seen: {}, did: [], answers: {}, code: {}, can: [], asked: [], stories: [] }
 
