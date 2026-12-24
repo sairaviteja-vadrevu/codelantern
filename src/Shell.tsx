@@ -56,7 +56,7 @@ export default function Shell() {
           <nav aria-label="Main">
             <Link to="/" viewTransition aria-current={deep || route ? undefined : 'page'} className={deep || route ? '' : 'active'}>Learn</Link>
             <Link to="/deeper" viewTransition aria-current={deep ? 'page' : undefined} className={deep ? 'active' : ''}>Practice</Link>
-            {(p.path || route) && <Link to="/path" viewTransition aria-current={route ? 'page' : undefined} className={route ? 'active' : ''}>My path</Link>}
+            <Link to="/path" viewTransition aria-current={route ? 'page' : undefined} className={route ? 'active' : ''}>My path</Link>
           </nav>
           <div className="tools">
             <button type="button" className="btn" aria-label="Search" onClick={() => setSearch(true)}><SearchIcon /><span className="lbl">Search</span><kbd>/</kbd></button>

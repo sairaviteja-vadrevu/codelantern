@@ -39,11 +39,11 @@ export default function PathPage() {
   // The button that was pressed is gone, so the focus moves to the new next thing
   const pass = (ids: string[]) => { passed.current = true; skip(ids) }
   useEffect(() => { if (passed.current) { passed.current = false; box.current?.focus() } }, [past])
-  useEffect(() => { document.title = 'The backend path | Ten Hops' }, [])
+  useEffect(() => { document.title = 'My path | Ten Hops' }, [])
   return (
     <main id="main" className="wrap way">
       <header>
-        <h1>The backend path</h1>
+        <h1>My path to backend</h1>
         <p>One clear order, from your first API to your first interview. Give it 8 to 10 hours a week and about a year. Faster is fine too.</p>
       </header>
       <section className={`way-next c-${c?.color ?? 'lime'}`} aria-label="What to do next">

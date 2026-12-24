@@ -14,7 +14,7 @@ const index: Hit[] = [
   ...stories.map((s) => ({ to: `/story/${s.slug}`, title: s.topic, kind: 'Story', text: s.title + '. ' + s.ask + ' ' + s.words.map((w) => w.word).join(', ') })),
   { to: '/project', title: 'Build a link shortener in Python', kind: 'Project', text: 'One real app, from an empty folder to your own server. FastAPI, PostgreSQL, Redis, Docker.' },
   ...project.map((s, i) => ({ to: `/project/${s.slug}`, title: s.name, kind: `Project, step ${i + 1}`, text: s.why.join(' ').replace(/[*`]/g, '') })),
-  { to: '/path', title: 'The backend path', kind: 'Path', text: 'What to do next: one order through topics, SQL, coding problems, the project and interview questions.' },
+  { to: '/path', title: 'My path', kind: 'Path', text: 'The backend path. What to do next: one order through topics, SQL, coding problems, the project and interview questions.' },
   { to: '/me', title: 'My skills', kind: 'Practice', text: 'The skills check: what you already know, what to learn next, and how to tell your work as interview stories.' },
   ...stories.flatMap((s) => extras[s.slug] ? [
     ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#code`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),

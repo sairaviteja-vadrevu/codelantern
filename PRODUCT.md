@@ -29,7 +29,7 @@ One idea carried all the way through: understand it, play with it, use it in fro
 - Progress can be downloaded and restored on My skills.
 - Algorithms: two pointers, sliding window, binary search, graphs, heaps, dynamic programming and backtracking, each with animations made by running the real code, a guess-the-move mode, three to five original problems (29 in all) that run on the page in Python or JavaScript, and interview questions.
 - Python (FastAPI, psycopg, redis) is the main backend language. Every backend example, coding answer and short snippet opens in Python, with Node.js one switch away and remembered everywhere. Frontend examples are JavaScript.
-- The backend path (`/path`): 66 stops in four parts, about a year at 8 to 10 hours a week. It shows one next thing, ticks off what is finished anywhere on the site, and offers to skip topics the reader is strong in. Skipped stops can come back. “My path” joins the top menu once it is started.
+- The backend path (`/path`): 66 stops in four parts, about a year at 8 to 10 hours a week. It shows one next thing, ticks off what is finished anywhere on the site, and offers to skip topics the reader is strong in. Skipped stops can come back. It is called “My path” everywhere, and is always in the top menu.
 - One guided project at `/project`: a link shortener in Python, nine steps from an empty folder to a server. Every step works, is tested, and has one main button.
 - Ask a database: five topics (SQL joins, grouping, indexes, MongoDB, MongoDB aggregation) with a free box and four questions each, run on the page. PostgreSQL is real, MongoDB is a small stand-in, and the page says so.
 - Planned, not built: problems for hash maps, stacks and trees, accounts.
