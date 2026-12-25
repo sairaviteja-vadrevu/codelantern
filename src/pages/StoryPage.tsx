@@ -3,6 +3,7 @@ import { useLocation, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { algoBySlug } from '../data/algorithms'
 import { extras } from '../data/build'
+import { fixes } from '../data/fixes'
 import { bySlug } from '../data/hops'
 import { patterns } from '../data/patterns'
 import { asks } from '../data/queries'
@@ -14,9 +15,11 @@ import { Examples } from '../ui/Code'
 import { Menu } from '../ui/Menu'
 import { Play, Words } from '../ui/Play'
 import { Queries } from '../ui/Query'
+import { ProblemCard } from '../ui/Problem'
 import { Quiz } from '../ui/Quiz'
 import { RealStory } from '../ui/Real'
 import { Tale } from '../ui/Tale'
+import { Tokens } from '../ui/Tokens'
 import { Trouble } from '../ui/Trouble'
 import NotFound from './NotFound'
 
@@ -30,7 +33,7 @@ type Part = { id: string; name: string; body: ReactNode }
 /** One topic on one page. The reader chooses if it starts with the story or with the code. */
 function Topic({ story }: { story: Story }) {
   const n = stories.indexOf(story), prev = stories[n - 1], next = stories[n + 1]
-  const extra = extras[story.slug], hop = bySlug(story.slug), algo = algoBySlug(story.slug), quiz = quizFor(story.slug)!, set = asks[story.slug]
+  const extra = extras[story.slug], hop = bySlug(story.slug), algo = algoBySlug(story.slug), quiz = quizFor(story.slug)!, set = asks[story.slug], fix = fixes[story.slug]
   const trouble = patterns.filter((p) => p.topic === story.slug)
   const questions = (extra ?? algo)!.interview.length
   const { first } = useProgress(), { hash } = useLocation(), [params] = useSearchParams()
@@ -49,9 +52,17 @@ function Topic({ story }: { story: Story }) {
       {algo && <p className="learn-go"><Link className="btn hot big" to={`/algorithms/${algo.slug}#solve`} viewTransition>Solve {algo.problems.length} problems</Link><Link className="btn big" to={`/algorithms/${algo.slug}#watch`} viewTransition>Watch the code run</Link></p>}
     </section>
   ) }
-  const ask: Part[] = set ? [{ id: 'ask', name: 'Write queries', body: <section key="ask" id="ask"><h2>Write the queries yourself</h2><Queries slug={story.slug} set={set} /></section> }] : []
+  const tool: Part[] = story.slug === 'tokens' ? [{ id: 'cut', name: 'See the tokens', body: <section key="cut" id="cut"><h2>See your own words in pieces</h2><Tokens /></section> }] : []
+  const ask: Part[] = set ? [{ id: 'ask', name: 'Write queries', body: <section key="ask" id="ask"><h2>Write the queries yourself</h2><Queries slug={story.slug} set={set} /></section> }]
+    : fix ? [{ id: 'fix', name: 'Problems', body: (
+      <section key="fix" id="fix">
+        <h2>Solve it yourself</h2>
+        <p>These run on this page, in Python.</p>
+        <div className="asks">{fix.map((p) => <ProblemCard key={p.fn} p={p} slug={story.slug} only="py" />)}</div>
+      </section>
+    ) }] : []
   const parts: Part[] = [
-    ...(first === 'code' ? [...ask, code, tale, real] : [tale, real, ...ask, code]),
+    ...(first === 'code' ? [...tool, ...ask, code, tale, real] : [tale, real, ...tool, ...ask, code]),
     ...(hop ? [{ id: 'play', name: 'Try it', body: <section key="play" id="play" className={`c-${story.color}`}><h2>Try it, step by step</h2><Play hop={hop} /><div id="words"><Words hop={hop} open={hash === '#words'} /></div></section> }] : []),
     ...(trouble.length ? [{ id: 'problem', name: 'Problems it solves', body: <section key="problem" id="problem"><h2>{trouble.length > 1 ? 'Problems it solves' : 'A problem it solves'}</h2><Trouble list={trouble} show={params.get('problem')} /></section> }] : []),
     { id: 'quiz', name: 'Quiz', body: <section key="quiz" id="quiz"><h2>Quick quiz</h2><Quiz slug={story.slug} quiz={quiz} /></section> },

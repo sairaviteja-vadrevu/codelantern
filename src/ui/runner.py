@@ -1,8 +1,13 @@
 """Runs a reader's Python answer against the examples. The browser loads this file into Pyodide."""
+import asyncio
 import builtins
+import inspect
 import json
 import sys
 import traceback
+
+
+STUCK = 2  # seconds
 
 
 def short(text):
@@ -41,7 +46,7 @@ def explain(error):
     return (f'Line {line}. ' if line else '') + (f'{name}: {said}' if said else name)
 
 
-def check(code, name, cases, send):
+async def check(code, name, cases, send):
     """Calls send(json) once for each example, then once with 'done'."""
 
     def reply(**message):
@@ -58,7 +63,17 @@ def check(code, name, cases, send):
             return
         for i, case in enumerate(json.loads(cases)):
             sys.stdout = printed = Printed()
-            got = repr(solve(*case['args']))
+            got = solve(*case['args'])
+            if inspect.isawaitable(got):
+                try:
+                    async with asyncio.timeout(STUCK) as limit:
+                        got = await got
+                except TimeoutError:
+                    if not limit.expired():
+                        raise
+                    reply(type='error', i=i, stuck=True, message=f'Still waiting after {STUCK} seconds. Does somebody wait for something that never comes?', logs=printed.lines())
+                    return
+            got = repr(got)
             reply(type='case', i=i, ok=got == repr(case['want']), got=short(got), logs=printed.lines())
     except BaseException as error:  # also exit() and the like
         reply(type='error', i=i, message=explain(error), logs=printed.lines())

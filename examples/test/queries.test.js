@@ -16,15 +16,16 @@ test('every question for a database is complete', () => {
 test('PostgreSQL: every solution is right, and likely mistakes are found', async () => {
   const { askSql } = await load('../src/ui/ask-sql.ts', { bundle: true })
   const { PGlite } = await import('@electric-sql/pglite')
-  const db = await PGlite.create()
+  const { vector } = await import('@electric-sql/pglite-pgvector')
+  const db = await PGlite.create({ extensions: { vector } })
   for (const [slug, set] of all) if (set.db === 'sql') {
-    assert.ok((await askSql(db, set.first, undefined, set.big)).mine.rows.length, slug)
+    assert.ok((await askSql(db, set.first, undefined, set.big, set.onShelf)).mine.rows.length, slug)
     for (const a of set.list) {
-      const r = await askSql(db, a.solution, a)
+      const r = await askSql(db, a.solution, a, a.big, set.onShelf)
       assert.equal(r.ok, true, `${slug}/${a.id}: ${JSON.stringify(r)}`)
     }
   }
-  const wrong = async (slug, id, sql, note) => { const r = await askSql(db, sql, get(slug, id)); assert.equal(r.ok, false, `${id}: ${sql}`); if (note) assert.match(r.note, note) }
+  const wrong = async (slug, id, sql, note) => { const r = await askSql(db, sql, get(slug, id), undefined, asks[slug].onShelf); assert.equal(r.ok, false, `${id}: ${sql}`); if (note) assert.match(r.note, note) }
   await wrong('sql-joins', 'north', "SELECT name, year FROM pupils WHERE tower = 'North' ORDER BY year", /order/)
   await wrong('sql-joins', 'north', "SELECT name FROM pupils WHERE tower = 'North'", /1 column\./)
   await wrong('sql-joins', 'never', "SELECT 'The quiet night'", /can change/)
@@ -36,6 +37,11 @@ test('PostgreSQL: every solution is right, and likely mistakes are found', async
   await wrong('sql-indexes', 'small-letters', 'CREATE INDEX ON visits (email)', /every row/)
   await wrong('sql-indexes', 'one-day', "SELECT id, place FROM visits WHERE at::date = '2026-08-01'", /every row/)
   await wrong('sql-joins', 'north', '-- nothing', /first/)
+  await wrong('vector-databases', 'about-time', "SELECT title FROM shelf ORDER BY meaning <=> '[1, 0, 0]' DESC LIMIT 3")
+  await wrong('vector-databases', 'may-read', get('vector-databases', 'about-time').solution)
+  await wrong('vector-databases', 'may-read', `SELECT title FROM (${get('vector-databases', 'about-time').solution.replace('title', '*').replace(';', '')}) x WHERE NOT secret`)
+  await wrong('vector-databases', 'about-time', "SELECT unnest(ARRAY['Clocks and how to mend them', 'The secret of the clock tower', 'The sand in the hourglass'])", /can change/)
+  await wrong('vector-databases', 'more-like-this', "SELECT title FROM shelf WHERE id IN (3, 2)")
   // Other good ways are right too
   const right = async (slug, id, sql) => assert.equal((await askSql(db, sql, get(slug, id))).ok, true, id)
   await right('sql-joins', 'never', 'SELECT title FROM books b WHERE NOT EXISTS (SELECT 1 FROM loans WHERE book_id = b.id)')

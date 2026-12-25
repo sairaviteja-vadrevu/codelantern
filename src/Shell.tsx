@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { MotionConfig } from 'motion/react'
 import { Moon, Search as SearchIcon, Sun } from 'lucide-react'
+import { update, useApp } from './app'
 import { resetAll, useProgress } from './store'
 import { Link } from './ui/bits'
 import { Lantern } from './ui/art'
@@ -16,6 +17,7 @@ export default function Shell() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'day')
   const [sure, setSure] = useState(false)
   const p = useProgress()
+  const { fresh, installed } = useApp()
   const any = Object.keys(p.seen).length + p.did.length + Object.keys(p.answers).length + Object.keys(p.code).length + p.asked.length + p.can.length + p.stories.length + Object.keys(p.later).length > 0
 
   useEffect(() => {
@@ -30,7 +32,8 @@ export default function Shell() {
   // Tell keyboard and screen reader users that the page changed
   const page = useLocation().pathname
   const route = page === '/path'
-  const deep = page !== '/' && !page.startsWith('/story') && !route
+  const learn = page === '/' || page.startsWith('/story')
+  const deep = !learn && !route && page !== '/install'
   const shown = useRef(page)
   useEffect(() => {
     if (shown.current === page) return
@@ -68,7 +71,7 @@ export default function Shell() {
         <div className="wrap">
           <Link to="/" viewTransition className="brand"><Lantern />Codelantern</Link>
           <nav aria-label="Main">
-            <Link to="/" viewTransition aria-current={deep || route ? undefined : 'page'} className={deep || route ? '' : 'active'}>Learn</Link>
+            <Link to="/" viewTransition aria-current={learn ? 'page' : undefined} className={learn ? 'active' : ''}>Learn</Link>
             <Link to="/deeper" viewTransition aria-current={deep ? 'page' : undefined} className={deep ? 'active' : ''}>Practice</Link>
             <Link to="/path" viewTransition aria-current={route ? 'page' : undefined} className={route ? 'active' : ''}>My path</Link>
           </nav>
@@ -81,12 +84,13 @@ export default function Shell() {
       <Outlet />
       <footer className="foot">
         <div className="wrap">
-          <p>Your progress is saved in this browser and nowhere else. <Link to="/me#backup">Make a backup</Link></p>
+          <p>Your progress is saved in this browser and nowhere else. <Link to="/me#backup">Make a backup</Link>{!installed && <> or <Link to="/install">install the app</Link></>}</p>
           {any && (sure
             ? <span className="lab-row"><button type="button" className="btn small" onClick={() => { resetAll(); setSure(false) }}>Yes, clear my progress, code, skills and work stories</button><button type="button" className="btn small" onClick={() => setSure(false)}>Keep it</button></span>
             : <button type="button" className="btn small" onClick={() => setSure(true)}>Clear my progress</button>)}
         </div>
       </footer>
+      {fresh && <div className="fresh" role="status"><p>A new version is ready.</p><button type="button" className="btn" onClick={update}>Use it now</button></div>}
       {searched.current && <Suspense><Search open={search} onClose={() => setSearch(false)} /></Suspense>}
       <ScrollRestoration getKey={(l) => l.key === 'default' ? l.pathname : l.key} />
     </MotionConfig>

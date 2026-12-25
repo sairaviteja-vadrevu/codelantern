@@ -4,23 +4,28 @@ import { glossary, hops } from '../data/hops'
 import { extras } from '../data/build'
 import { stories } from '../data/stories'
 import { algos } from '../data/algorithms'
+import { fixes } from '../data/fixes'
 import { asks } from '../data/queries'
-import { project } from '../data/project'
+import { projects } from '../data/projects'
 import { patterns } from '../data/patterns'
 import { Link, useGo } from './bits'
 
 type Hit = { to: string; title: string; kind: string; text: string }
 const index: Hit[] = [
   ...stories.map((s) => ({ to: `/story/${s.slug}`, title: s.topic, kind: 'Story', text: s.title + '. ' + s.ask + ' ' + s.words.map((w) => w.word).join(', ') })),
-  { to: '/project', title: 'Build a link shortener in Python', kind: 'Project', text: 'One real app, from an empty folder to your own server. FastAPI, PostgreSQL, Redis, Docker.' },
-  ...project.map((s, i) => ({ to: `/project/${s.slug}`, title: s.name, kind: `Project, step ${i + 1}`, text: s.why.join(' ').replace(/[*`]/g, '') })),
+  ...projects.flatMap((p) => [
+    { to: `/project/${p.slug}`, title: p.build, kind: 'Project', text: `${p.line} ${p.tools}.` },
+    ...p.steps.map((s, i) => ({ to: `/project/${s.slug}`, title: s.name, kind: `${p.name}, step ${i + 1}`, text: s.why.join(' ').replace(/[*`]/g, '') })),
+  ]),
   { to: '/path', title: 'My path', kind: 'Path', text: 'The backend path. What to do next: one order through topics, SQL, coding problems, the project and interview questions.' },
+  { to: '/install', title: 'Install the app', kind: 'App', text: 'Its own icon and window on your phone or computer. Lessons, Python and SQL without a connection.' },
   { to: '/me', title: 'My skills', kind: 'Practice', text: 'The skills check: what you already know, what to learn next, and how to tell your work as interview stories.' },
   ...stories.flatMap((s) => extras[s.slug] ? [
     ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#code`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
     ...extras[s.slug]!.interview.map((x) => ({ to: `/interview?topic=${s.slug}`, title: x.q, kind: 'Interview', text: x.answer.join(' ').replace(/[*`]/g, '') })),
   ] : []),
   ...Object.entries(asks).flatMap(([slug, a]) => a.list.map((x) => ({ to: `/story/${slug}#${x.id}`, title: x.title, kind: 'Problem', text: x.story[0].replace(/[*`]/g, '') }))),
+  ...Object.entries(fixes).flatMap(([slug, list]) => list.map((x) => ({ to: `/story/${slug}#${x.fn}`, title: x.title, kind: 'Problem', text: x.story.join(' ').replace(/[*`]/g, '') }))),
   ...algos.flatMap((a) => [
     { to: `/algorithms/${a.slug}`, title: a.name, kind: 'Algorithm', text: a.line },
     ...a.problems.map((x) => ({ to: `/algorithms/${a.slug}#${x.fn}`, title: x.title, kind: 'Problem', text: x.story[0].replace(/[*`]/g, '') })),

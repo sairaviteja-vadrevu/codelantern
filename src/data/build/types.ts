@@ -5,6 +5,8 @@ export type Example = {
   title: string
   when: string
   packages: string[]
+  /** There is no Node version, so the packages are from pip */
+  only?: 'py'
   /** Shown instead of, or after, the tested versions. Say so when an example was not run. */
   check?: string
   setup: { cmd: string; does: string }[]

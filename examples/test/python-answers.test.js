@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +16,7 @@ import { pop, push } from '../algorithms/heap.js'
 import { pickExactly } from '../algorithms/pick.js'
 import { pondSize } from '../algorithms/pond.js'
 import { seatRivals } from '../algorithms/rivals.js'
+import { fixes } from '../../src/data/fixes.ts'
 import { problems, pyName } from '../../src/data/algorithms/problems.ts'
 import * as traces from '../../src/data/algorithms/traces.ts'
 import { env, py, skip } from './py.js'
@@ -125,6 +126,35 @@ test('Python walkthroughs: same answers as the animations, and one line for each
   }
 })
 
+const allFixes = Object.values(fixes).flat()
+const fixed = (p) => readFileSync(at(`../fixes/${pyName(p.fn)}.py`), 'utf8')
+const every = (p) => [...p.cases, ...(p.big ? [p.big.make()] : [])]
+
+test('problems about many things at once: the solutions pass, and the code to fix really fails', { skip }, async () => {
+  assert.equal(new Set([...all, ...allFixes].map((p) => p.fn)).size, all.length + allFixes.length)
+  run(allFixes.map((p) => {
+    assert.ok(fixed(p).includes(`def ${pyName(p.fn)}(${p.params}):`), p.fn)
+    return { code: fixed(p), name: pyName(p.fn), cases: every(p) }
+  })).forEach((r, i) => {
+    good(r, every(allFixes[i]).length, allFixes[i].fn)
+    assert.ok(r.ms < 1500, `${allFixes[i].fn} took ${r.ms} ms`)
+  })
+  // The code to fix, and what the reader hears about it
+  const broken = allFixes.filter((p) => p.given)
+  // Side by side, because some of them wait for two seconds
+  const heard = await Promise.all(broken.map((p) => new Promise((done, fail) => {
+    const kid = spawn(py, [at('./python/answers_check.py')], { env })
+    let out = ''
+    kid.stdout.on('data', (d) => { out += d })
+    kid.on('close', () => { try { done(JSON.parse(out)[0].replies.find((x) => x.type !== 'done' && !x.ok)) } catch (e) { fail(e) } })
+    kid.stdin.end(JSON.stringify({ runner, jobs: [{ code: p.given, name: pyName(p.fn), cases: every(p) }] }))
+  })))
+  assert.deepEqual(broken.map((p, i) => [p.fn, heard[i]?.stuck ? `stuck on ${heard[i].i}` : heard[i]?.got]), [
+    ['boilAll', 'stuck on 3'], ['sellSeats', '[10, -9]'], ['loadOnce', "[['TEA', 'TEA', 'TEA'], 3]"], ['swapAll', 'stuck on 0'], ['sendLetters', "[['A', 'B', 'C'], 3]"], ['waitForAnswers', 'stuck on 0'],
+    ['fitHistory', '[3, 4]'], ['cutText', "[['a', 'b', 'c'], ['c', 'd', 'e'], ['e', 'f', 'g'], ['g']]"],
+  ])
+})
+
 const cases = [{ args: [2], want: 4 }]
 const odd = [
   ['def f(x):\n    return x * 2.0', { ok: false, got: '4.0' }],
@@ -134,6 +164,8 @@ const odd = [
   ['def f(x):\n    y = 1\n    return y + z', { type: 'error', i: 0, message: "Line 3. NameError: name 'z' is not defined" }],
   ['def f(x)\n    return 4', { type: 'error', i: -1, message: "Line 1. SyntaxError: expected ':'" }],
   ['def f(x):\n    raise SystemExit', { type: 'error', message: 'Line 2. SystemExit' }],
+  ['async def f(x):\n    return x * 2', { ok: true, got: '4' }],
+  ['async def f(x):\n    raise TimeoutError("mine")', { type: 'error', i: 0, message: 'Line 2. TimeoutError: mine' }],
   ['def f(x):\n    return f(x)', { type: 'error', i: 0 }],
 ]
 const jobs = odd.map(([code]) => ({ code, name: 'f', cases }))
@@ -150,11 +182,18 @@ test('the same runner works in the Python that the browser uses', { skip: !exist
   const p = await loadPyodide()
   p.runPython(readFileSync(runner, 'utf8'))
   const check = p.globals.get('check')
-  const go = (j) => { const out = []; check(j.code, j.name, JSON.stringify(j.cases), (t) => out.push(JSON.parse(t))); return out }
-  same(jobs.slice(0, 7).map(go))
+  const go = async (j) => { const out = []; await check(j.code, j.name, JSON.stringify(j.cases), (t) => out.push(JSON.parse(t))); return out }
+  const heard = []
+  for (const j of jobs.slice(0, 9)) heard.push(await go(j))
+  same(heard)
+  const passes = async (x, code) => {
+    const n = every(x).length, got = await go({ code, name: pyName(x.fn), cases: every(x) })
+    return got.length === n + 1 && got.slice(0, -1).every((y) => y.ok)
+  }
+  for (const x of allFixes) assert.ok(await passes(x, fixed(x)), x.fn)
   for (const x of all) {
     const c = [...x.cases, ...(x.big ? [x.big.make()] : [])], began = performance.now()
-    assert.ok(go({ code: file(`problems/${pyName(x.fn)}.py`), name: pyName(x.fn), cases: c }).slice(0, -1).every((r) => r.ok), x.fn)
+    assert.ok((await go({ code: file(`problems/${pyName(x.fn)}.py`), name: pyName(x.fn), cases: c })).slice(0, -1).every((r) => r.ok), x.fn)
     assert.ok(performance.now() - began < 1500, x.fn)
   }
 })

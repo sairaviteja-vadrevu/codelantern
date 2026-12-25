@@ -1,5 +1,6 @@
 import pkg from '../../../examples/package.json'
 import pip from '../../../examples/requirements.txt?raw'
+import { ai } from './ai'
 import { ask } from './ask'
 import { cache } from './cache'
 import { data } from './data'
@@ -15,6 +16,7 @@ import { scale } from './scale'
 import { school } from './school'
 import { ssh } from './ssh'
 import type { Lang } from '../../store'
+import { together } from './together'
 import type { Extra } from './types'
 import { vps } from './vps'
 
@@ -26,7 +28,7 @@ export const version = (p: string, lang: Lang = 'js') => `${p} ${lang === 'py' ?
 
 /** Keyed by chapter slug */
 export const extras: Record<string, Extra | undefined> = {
-  request, network, 'names-and-locks': names, vps, ssh, 'go-live': goLive, data, cache, scale, design, ...school, ...grow, ...frontend, ...ask,
+  request, network, 'names-and-locks': names, vps, ssh, 'go-live': goLive, data, cache, scale, design, ...school, ...grow, ...frontend, ...ask, ...together, ...ai,
 }
 
 for (const [slug, list] of Object.entries(python))

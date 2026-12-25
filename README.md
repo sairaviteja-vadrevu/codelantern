@@ -1,6 +1,6 @@
 # Codelantern
 
-For developers: hard ideas told as one simple picture story at a school of magic. Thirty-nine topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has five things: a guided project, a skills check, interview questions one at a time, coding problems and a cheat sheet.
+For developers: hard ideas told as one simple picture story at a school of magic. Fifty-one topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has two guided projects, a skills check, interview questions one at a time, coding problems and a cheat sheet.
 
 ```bash
 npm install
@@ -41,11 +41,17 @@ To add an algorithm problem, add it to `problems.ts` and put a solution with the
 
 Every step in `hops.ts` has one task (`do`). The machine for that step shows only what the task needs and calls `done()` when it is finished.
 
+## The installed app
+
+`public/app.webmanifest` and the icons make the site installable, and `/install` explains how. `src/sw.js` keeps the site on the reader's device. The `offline` plugin in `vite.config.ts` fills in the list of built files and a version, and writes `dist/sw.js`. Lessons are saved on the first visit; Python and PostgreSQL (about 20 MB to download) when they are first used, or from `/install`. After a deploy, readers see "A new version is ready" and choose when to switch.
+
+It is off in `npm run dev`. `npm run preview` does use it, so a page there may be the saved one: press "Use it now", or clear the site data. To take the offline part away for good, do not just delete `sw.js`: publish one that unregisters itself, or devices keep the old site.
+
 ## The backend path
 
 `/path` leads through topics, database questions, coding problems, the project and interview questions in one order. The order is in `src/data/path.ts`. A test checks that every stop exists and that nothing is asked before it is explained. What counts as finished comes from the reader's saved progress.
 
-## The guided project
+## The guided projects
 
 `/project` builds a link shortener in Python in nine steps. Each folder in `examples/shortener/` holds only the files that are new or changed in that step, and `src/data/project.ts` holds the text. The tests put the folders on top of each other and run the project's own tests after every step. From step 3 on they need a real PostgreSQL and Redis, and are skipped without them:
 
@@ -59,9 +65,20 @@ npm run test:examples
 
 Not run by any test: building the Docker images, Caddy, and the GitHub Actions workflows.
 
+The second project, "Ask my documents", works the same way: `examples/documents/`, `src/data/documents.ts`, and `src/data/projects.ts` for both. Slugs of steps must be unique across the two. Its tests need no real database: they use PGlite with pgvector. To run them on a real one, which the test of twenty questions at once deserves:
+
+```bash
+docker run -d -p 5433:5432 -e POSTGRES_PASSWORD=dev pgvector/pgvector:pg18
+TEST_VECTOR_DATABASE_URL=postgresql://postgres:dev@localhost:5433/postgres npm run test:examples
+```
+
+The model and the embeddings are pretend in those tests, and `examples/test/python/documents_check.py` runs the two `model.py` files against a stand-in. Not run by any test: Claude itself, the embedding model, and the Docker images.
+
 ## Code that runs in the browser
 
 ### SQL and MongoDB
+
+The AI topics have three things that run in the browser: `src/ui/Tokens.tsx` cuts text with [gpt-tokenizer](https://github.com/niieani/gpt-tokenizer) (about 1 MB compressed, loaded when somebody types), the vector questions use pgvector inside PGlite, and the problems are in `src/data/fixes.ts`. The examples that call Claude or Ollama are tested against a stand-in in `examples/test/python/ai_check.py`, so the tests cost nothing. To run one for real: `ant auth login   # or set ANTHROPIC_API_KEY`, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 
 The SQL topics run real PostgreSQL in the browser with [PGlite](https://pglite.dev), about 16 MB (5.5 MB compressed), loaded when somebody writes or runs a query. The MongoDB topics use [mingo](https://github.com/kofrasa/mingo), which knows MongoDB's query language but is not a database. `src/ui/ask-sql.ts` and `src/ui/ask-mongo.ts` compare the reader's result with the solution's, on two sets of data, so an answer written by hand is found out. Every run starts with fresh data and is stopped after 5 seconds. The tests run each solution, and some likely mistakes. No real MongoDB server was used: Python runs on mongomock, Node.js on a stand-in.
 

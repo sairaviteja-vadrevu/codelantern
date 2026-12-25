@@ -7,6 +7,7 @@ import '@fontsource-variable/onest/wght.css'
 import '@fontsource-variable/geist-mono/wght.css'
 import './styles.css'
 import './ui/algo.css'
+import { startApp } from './app'
 import Shell from './Shell'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
       { path: '/me', lazy: page(() => import('./pages/Me')) },
       { path: '/cheatsheet', lazy: page(() => import('./pages/CheatSheet')) },
       { path: '/deeper', lazy: page(() => import('./pages/Deeper')) },
+      { path: '/install', lazy: page(() => import('./pages/Install')) },
       { path: '/hop/:slug', lazy: page(() => import('./pages/Moved')) },
       { path: '/algorithms', lazy: page(() => import('./pages/Algorithms')) },
       { path: '/algorithms/:slug', lazy: page(() => import('./pages/AlgoPage')) },
@@ -44,4 +46,5 @@ const router = createBrowserRouter([
   },
 ])
 
+startApp()
 createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>)

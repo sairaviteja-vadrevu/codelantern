@@ -4,7 +4,7 @@ import type { Ask } from '../data/queries'
 export type Shown = { cols: string[]; rows: string[][] } | { docs: string[] }
 export type Answer = { type: 'answer'; /** null when there was nothing to check */ ok: boolean | null; mine: Shown | null; want?: Shown; note?: string; plan?: string }
 export type Reply = { type: 'ready' } | { type: 'missing' } | { type: 'error'; message: string; /** it ran for too long */ stopped?: true } | Answer
-export type Job = { id: number; code: string; ask?: Ask; big?: boolean }
+export type Job = { id: number; code: string; ask?: Ask; big?: boolean; onShelf?: boolean }
 
 const size = (s: Shown) => ('docs' in s ? s.docs : s.rows).length
 const lines = (s: Shown) => ('docs' in s ? s.docs : s.rows.map((r) => JSON.stringify(r)))

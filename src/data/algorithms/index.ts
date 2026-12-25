@@ -35,7 +35,8 @@ export type { Case, Problem } from './problems'
 export type { Ask, Frame } from './traces'
 
 const files = import.meta.glob<string>('../../../examples/algorithms/problems/*.{js,py}', { query: '?raw', import: 'default', eager: true })
-export const solution = (name: string) => files[`../../../examples/algorithms/problems/${name}`]
+const fixed = import.meta.glob<string>('../../../examples/fixes/*.py', { query: '?raw', import: 'default', eager: true })
+export const solution = (name: string) => files[`../../../examples/algorithms/problems/${name}`] ?? fixed[`../../../examples/fixes/${name}`]
 
 export type Demo = { id: string; tab: string; task: string; file: { name: string; code: string }; py: { name: string; code: string; at: Record<string, string> }; runs: { label: string; frames: () => Frame[] }[] }
 export type Algo = {

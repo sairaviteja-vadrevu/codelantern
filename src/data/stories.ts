@@ -1,13 +1,13 @@
-/** Five mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24),
-    the dots under the picture (25 to 30), the bowl too many (31 to 35)
-    and the half map (36 to 39).
+/** Seven mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24),
+    the dots under the picture (25 to 30), the bowl too many (31 to 35),
+    the half map (36 to 39), the clock that ran late (40 to 44) and the book that always answers (45 to 51).
     The school, its people and its magic are our own. Do not borrow names, places or details from existing books or films.
     Each chapter is also one topic. Keep this file free of imports, so the tests can load it. */
 export type Mood = 'ok' | 'yay' | 'sad' | 'sleep'
 export type Place = 'town' | 'lake' | 'meadow' | 'shore' | 'yard' | 'study' | 'hall'
 export type Time = 'dusk' | 'night' | 'dawn'
 export type Person = 'mira' | 'tobin' | 'juno' | 'rafe' | 'alder' | 'hazel' | 'linden' | 'orla' | 'button' | 'grim' | 'vera' | 'nell' | 'willa' | 'guest1' | 'guest2'
-export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block' | 'wall' | 'stamp' | 'dots' | 'sack' | 'paths' | 'lines'
+export type Art = Person | 'letter' | 'house' | 'castle' | 'sign' | 'tower' | 'room' | 'door' | 'lamp' | 'scroll' | 'star' | 'long' | 'strip' | 'splash' | 'quill' | 'lock' | 'key' | 'chest' | 'gate' | 'clock' | 'bell' | 'book' | 'basket' | 'gem' | 'coin' | 'scales' | 'lantern' | 'page' | 'frame' | 'hook' | 'cloak' | 'tree' | 'tome' | 'pot' | 'soup' | 'plate' | 'card' | 'hatch' | 'menu' | 'mill' | 'badge' | 'snap' | 'rail' | 'fork' | 'spark' | 'table' | 'shelf' | 'cake' | 'bowl' | 'cell' | 'block' | 'wall' | 'stamp' | 'dots' | 'sack' | 'paths' | 'lines' | 'spoon' | 'ladder'
 type More = {
   /** lift off the ground */ y?: number
   m?: Mood
@@ -96,6 +96,8 @@ export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'Frontend', line: 'The part that people see and touch.', slugs: ['browser', 'event-loop', 'components', 'web-performance', 'accessibility', 'testing'] },
   { name: 'Ask a database', line: 'SQL and MongoDB. You write real queries, right on the page.', slugs: ['sql-joins', 'sql-grouping', 'sql-indexes', 'mongodb', 'mongodb-aggregation'] },
   { name: 'Harder algorithms', line: 'Maps, piles, tables and dead ends. Solve them in Python, right on the page.', slugs: ['graphs', 'heaps', 'dynamic-programming', 'backtracking'] },
+  { name: 'Many things at once', line: 'Threads, locks and async. The mistakes here are real, and you fix them on the page.', slugs: ['concurrency', 'threads', 'race-conditions', 'deadlocks', 'async-python'] },
+  { name: 'Working with AI', line: 'What is inside, how to build with it, and how to know if it is any good.', slugs: ['llm', 'tokens', 'embeddings', 'vector-databases', 'rag', 'agents', 'ai-quality'] },
 ]
 
 export const stories: Story[] = [
@@ -862,6 +864,246 @@ export const stories: Story[] = [
       { art: 'door', here: 'Trying a door', word: 'choose', real: 'Make one choice, then solve the rest in the same way.' },
       { art: 'rafe', here: 'One door back', word: 'backtrack', real: 'Undo the last choice, and only that one. Then try the next.' },
       { art: 'door', m: 'yay', here: 'Not going in at all', word: 'pruning', real: 'If you can see that a choice must fail, skip it, and everything behind it.' },
+    ],
+  },
+  {
+    slug: 'concurrency', topic: 'Concurrency and parallelism', color: 'orange', cover: 2,
+    what: 'Concurrency is one worker who switches between many things. Parallelism is many workers at the same moment.',
+    why: 'It tells you what makes a slow program faster: waiting better, or more workers.',
+    title: 'Three pots, two hands', ask: 'How do you do many things at once?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: 'The gates were open, and a thousand guests came to the feast. Tobin had three pots, and two hands.', talk: ['tobin', 'One after the other, then.'], do: 'Tap the first pot.', tap: 'p1', oops: { p2: 'He starts with the first one.', p3: 'He starts with the first one.' }, things: [tobin(14), a('p1', 'pot', 40, 19), a('p2', 'pot', 63, 19), a('p3', 'pot', 86, 19)] },
+      { place: 'hall', time: 'dusk', say: 'He stood beside the first pot until it boiled. The other two were still cold.', do: 'What could he do while it boils? Tap it.', tap: ['p2', 'p3'], oops: { p1: 'It does not boil faster because he looks at it.' }, things: [tobin(18, { m: 'sad' }), a('p1', 'pot', 40, 19), a('p2', 'pot', 63, 19), a('p3', 'pot', 86, 19)] },
+      { place: 'hall', time: 'dusk', say: 'So he put all three on the fire. Then he went to whichever pot needed him.', do: 'One of them rings its bell. Tap it.', tap: 'p3', oops: { p1: 'This one is still fine. Listen for the bell.', p2: 'This one is still fine. Listen for the bell.' }, things: [tobin(14), a('p1', 'pot', 40, 19), a('p2', 'pot', 63, 19), a('p3', 'pot', 86, 19, { has: 'bell' })] },
+      { place: 'hall', time: 'dusk', say: 'One cook, three pots. But a sack of carrots does not cut itself while you stir.', do: 'Who can cut while Tobin stirs? Tap her.', tap: 'mira', oops: { tobin: 'His hands are full.' }, things: [tobin(16), a('p1', 'pot', 38, 19), a('sack', 'sack', 62, 19, { t: 'carrots' }), mira(85)] },
+      { place: 'hall', time: 'dusk', say: 'Now two people worked at the very same moment. Four hands get more done than two.', talk: ['mira', 'You stir, I cut.'], do: 'Tap the soup.', tap: 'soup', things: [mira(22, { m: 'yay' }), a('soup', 'soup', 50, 24, { y: 4 }), tobin(80, { m: 'yay' })] },
+      { place: 'hall', time: 'dusk', say: 'Then many more helpers came. But the cellar had one door, and everybody stood in line.', do: 'What holds them up now? Tap it.', tap: 'door', oops: { juno: 'She would love to help. She cannot get in.', g1: 'More helpers only make the line longer.', g2: 'More helpers only make the line longer.' }, things: [a('g2', 'guest2', 14, 16), a('g1', 'guest1', 33, 16), juno(53, {}, 16), a('door', 'door', 82, 26)] },
+    ],
+    then: 'At midnight the bell rang. But the great clock said a quarter to twelve…',
+    words: [
+      { art: 'pot', here: 'One cook, three pots', word: 'concurrency', real: 'Many things are going on, and one worker switches between them.' },
+      { art: 'soup', here: 'Four hands at once', word: 'parallelism', real: 'Several workers do something at the very same moment.' },
+      { art: 'door', here: 'One door for everybody', word: 'Amdahl’s law', real: 'The part that cannot be shared sets the limit, however many workers you add.' },
+    ],
+  },
+  {
+    slug: 'threads', topic: 'Threads and processes', color: 'sky', cover: 1,
+    what: 'Threads are workers who share one memory. Processes are workers who each have their own.',
+    why: 'In Python the choice decides if your program gets faster or not. Interviewers like to ask why.',
+    title: 'The golden spoon', ask: 'Why do more cooks not always help?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'The next feast was even bigger. But the old kitchen had a golden spoon, and a rule.', talk: ['tobin', 'Only its holder may work.'], do: 'Tap the golden spoon.', tap: 'spoon', things: [tobin(20), a('spoon', 'spoon', 50, 20, { y: 6 }), juno(80)] },
+      { place: 'study', time: 'night', say: 'So four cooks stood around one table. One of them worked, and three looked on.', do: 'Who may work? Tap that cook.', tap: 'tobin', oops: { mira: 'No spoon, no work.', juno: 'No spoon, no work.', rafe: 'No spoon, no work.' }, things: [mira(14), tobin(36), a('spoon', 'spoon', 49, 9, { y: 12 }), juno(64), rafe(87)] },
+      { place: 'study', time: 'night', say: 'Tobin put his pot on the fire. While it boiled, he did not need the spoon.', do: 'Who could use it now? Tap her.', tap: 'mira', oops: { tobin: 'He is only waiting for his pot.' }, things: [tobin(18), a('pot', 'pot', 40, 19), a('spoon', 'spoon', 60, 14, { y: 8 }), mira(82)] },
+      { place: 'study', time: 'night', say: 'That was perfect for soup. But today there was a mountain of carrots, and cutting never waits.', do: 'Do more cooks at this table help?', tap: 'c2', oops: { c1: 'Only one of them has the spoon.' }, things: [a('sack', 'sack', 24, 28, { t: 'carrots' }), a('c1', 'card', 68, 38, { t: 'yes, a lot', y: 26 }), a('c2', 'card', 68, 38, { t: 'not at all', y: 8 })] },
+      { place: 'study', time: 'night', say: 'So they opened a second kitchen. It had its own table, and its own golden spoon.', do: 'Tap the new kitchen.', tap: 'r2', oops: { r1: 'That is the old one.' }, things: [a('r1', 'room', 27, 38), a('s1', 'spoon', 27, 11, { y: 9 }), a('r2', 'room', 74, 38, { m: 'yay' }), a('s2', 'spoon', 74, 11, { y: 9 })] },
+      { place: 'study', time: 'night', say: 'Both kitchens cut at the same time. Only now, somebody had to carry the carrots across.', do: 'Tap the one who carries them.', tap: 'rafe', things: [a('r1', 'room', 20, 30), rafe(50, { has: 'basket' }), a('r2', 'room', 81, 30, { m: 'yay' })] },
+    ],
+    then: 'On his way, Rafe passed the great clock. It was late again, and beside it lay a book…',
+    words: [
+      { art: 'tobin', here: 'Cooks at one table', word: 'threads', real: 'Several lines of work in one program. They all see the same memory.' },
+      { art: 'spoon', here: 'The golden spoon', word: 'the GIL', real: 'A lock in normal Python. Only one thread runs Python code at a time, and it lets go while it waits.' },
+      { art: 'room', m: 'yay', here: 'The second kitchen', word: 'process', real: 'A program of its own, with its own memory and its own GIL. Things must be copied across.' },
+    ],
+  },
+  {
+    slug: 'race-conditions', topic: 'Race conditions and locks', color: 'pink', cover: 2,
+    what: 'A race condition is a mistake that only happens when two things run at the same moment. A lock prevents it.',
+    why: 'It sells one seat twice and loses money, but never on your own computer. You have to see it in the code.',
+    title: 'The minute that was lost', ask: 'What if two people change the same thing?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'Each hour, the keeper of the clock read the number in the book. Then he wrote down one more.', do: 'Tap the book.', tap: 'book', things: [mira(18), a('book', 'book', 50, 26, { y: 2 }), a('clock', 'clock', 82, 24)] },
+      { place: 'hall', time: 'night', say: 'There were two kinds of handwriting! So Juno and Rafe played both keepers, to see what goes wrong.', talk: ['juno', 'It says 10.'], do: 'Juno has read it. Now Rafe reads it too. Tap him.', tap: 'rafe', things: [juno(16), a('book', 'page', 50, 18, { m: 'yay', t: '10', y: 3 }), rafe(84)] },
+      { place: 'hall', time: 'night', say: 'Both had read 10. Then Juno added one, and wrote it down.', do: 'What does Juno write?', tap: 'c1', oops: { c2: 'She read 10, and adds one.' }, things: [juno(14), a('c1', 'card', 38, 20, { t: '11', y: 24 }), a('c2', 'card', 62, 20, { t: '12', y: 24 }), a('book', 'page', 50, 16, { m: 'yay', t: '10', y: 2 }), rafe(86)] },
+      { place: 'hall', time: 'night', say: 'Now it was Rafe’s turn to write. But in his head there was still the old 10.', do: 'What does Rafe write?', tap: 'c1', oops: { c2: 'It should be 12! But he never saw Juno’s 11.' }, things: [juno(14), a('c1', 'card', 38, 20, { t: '11', y: 24 }), a('c2', 'card', 62, 20, { t: '12', y: 24 }), a('book', 'page', 50, 16, { m: 'yay', t: '11', y: 2 }), rafe(86)] },
+      { place: 'hall', time: 'night', say: 'Two people had worked, and only one was counted. That was how the clock lost its time.', do: 'What would help? Tap it.', tap: 'lock', oops: { clock: 'A new clock would have the same two keepers.', quill: 'With two quills they write even faster over each other.' }, things: [a('clock', 'clock', 20, 24), a('lock', 'lock', 50, 20, { y: 2 }), a('quill', 'quill', 80, 20)] },
+      { place: 'hall', time: 'night', say: 'Now the book had a lock, with one key. Read, add, write, and only then give it back.', do: 'Juno is done. Give the key to Rafe. Tap it.', tap: 'key', things: [juno(16, { m: 'yay' }), a('book', 'book', 40, 20, { y: 2 }), a('key', 'key', 62, 17, { y: 8 }), rafe(85)] },
+    ],
+    then: 'But who was the second keeper? Somebody had to climb up to the clock, in the dark…',
+    words: [
+      { art: 'page', m: 'yay', t: '10', here: 'The number that was already old', word: 'race condition', real: 'The result depends on who comes first. It works for weeks, and fails on a busy day.' },
+      { art: 'key', here: 'One key for the book', word: 'lock, or mutex', real: 'Only one may hold it. All the others wait until it comes back.' },
+      { art: 'book', here: 'Read, add, write', word: 'critical section', real: 'The steps that nobody may interrupt. Keep them short, because others are waiting.' },
+    ],
+  },
+  {
+    slug: 'deadlocks', topic: 'Deadlocks', color: 'lilac', cover: 2,
+    what: 'In a deadlock, each one holds something and waits for what the other holds. Nobody ever goes on.',
+    why: 'Nothing crashes and nothing is in the log. The app just stops answering, so you must know the pattern.',
+    title: 'The ladder and the lantern', ask: 'What if everybody waits for somebody else?',
+    scenes: [
+      { place: 'yard', time: 'night', say: 'To climb up to the clock, you needed a ladder and a lantern. There was one of each.', do: 'Juno wants to go. Give her the ladder.', tap: 'ladder', oops: { lantern: 'She takes the ladder first.' }, things: [juno(14), a('ladder', 'ladder', 38, 15), a('lantern', 'lantern', 62, 14), rafe(86)] },
+      { place: 'yard', time: 'night', say: 'At the same moment, Rafe had the same idea. But he took the lantern first.', do: 'Now Juno needs the lantern. Tap it.', tap: 'lantern', things: [juno(14), a('ladder', 'ladder', 30, 15), a('lantern', 'lantern', 71, 14), rafe(86)] },
+      { place: 'yard', time: 'night', say: 'Juno would not let go of the ladder. Rafe would not let go of the lantern.', do: 'How long will they wait?', tap: 'c2', oops: { c1: 'Then one of them would have to give in. Neither does.' }, things: [juno(12, { m: 'sad' }), a('ladder', 'ladder', 27, 14), a('c1', 'card', 50, 26, { t: 'a minute', y: 22 }), a('c2', 'card', 50, 26, { t: 'for ever', y: 9 }), a('lantern', 'lantern', 73, 13), rafe(88, { m: 'sad' })] },
+      { place: 'yard', time: 'night', say: 'An hour later, Mr Button found them. They had not moved at all.', talk: ['button', 'The ladder first, always!'], do: 'They put both back. What does everybody take first?', tap: 'ladder', oops: { lantern: 'Then it can happen again. Everybody takes them in the same order.' }, things: [button(18), a('ladder', 'ladder', 60, 16), a('lantern', 'lantern', 84, 15)] },
+      { place: 'yard', time: 'night', say: 'Juno got the ladder. So Rafe had to wait for it, and his hands were empty.', do: 'Nobody holds the lantern. Juno can take it. Tap it.', tap: 'lantern', things: [juno(18), a('ladder', 'ladder', 36, 15), a('lantern', 'lantern', 60, 14), rafe(84)] },
+      { place: 'yard', time: 'night', say: 'She climbed up, looked, and gave both things back. Then it was Rafe’s turn.', talk: ['juno', 'I heard heavy, iron steps!'], do: 'Tap Rafe.', tap: 'rafe', things: [juno(15), a('ladder', 'ladder', 42, 15), a('lantern', 'lantern', 63, 14), rafe(85, { m: 'yay' })] },
+    ],
+    then: 'Iron steps, at midnight? Mira decided to ask everybody in the school, and quickly…',
+    words: [
+      { art: 'juno', m: 'sad', here: 'Each holds what the other needs', word: 'deadlock', real: 'A circle of waiting. It never ends by itself.' },
+      { art: 'ladder', here: 'The ladder first, for everybody', word: 'lock ordering', real: 'If all take the locks in the same order, there can be no circle.' },
+      { art: 'clock', here: 'Not waiting for ever', word: 'lock timeout', real: 'Give up after a while, put everything back, and try again.' },
+    ],
+  },
+  {
+    slug: 'async-python', topic: 'Async Python', color: 'lime', cover: 3,
+    what: 'With async and await, one thread looks after thousands of things that are waiting.',
+    why: 'FastAPI is built on it. Used well, one small server serves a crowd. Used badly, one slow line stops everybody.',
+    title: 'A hundred letters', ask: 'How do you wait for a hundred answers?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'Mira wrote a hundred letters. They all asked the same thing: who was at the clock last night?', do: 'Send the first letter.', tap: 'l1', things: [mira(20), a('l1', 'letter', 52, 18, { y: 8, t: '1' }), a('basket', 'basket', 82, 22)] },
+      { place: 'study', time: 'night', say: 'If she waited for each answer, she would still sit there at breakfast.', do: 'The first letter is on its way. What can she do now?', tap: 'l2', oops: { l1: 'It will come back by itself. Looking at it does not help.' }, things: [mira(18), a('l1', 'letter', 78, 16, { y: 28, t: '1' }), a('l2', 'letter', 50, 18, { y: 6, t: '2' })] },
+      { place: 'study', time: 'night', say: 'So she sent all the others at once. A hundred letters flew at one small window.', talk: ['button', 'Not all at once, please!'], do: 'Tap the window.', tap: 'hatch', things: [button(18), a('l1', 'letter', 46, 14, { y: 6 }), a('l2', 'letter', 57, 13, { y: 16 }), a('l3', 'letter', 56, 13, { y: 27 }), a('hatch', 'hatch', 80, 32, { y: 4 })] },
+      { place: 'study', time: 'night', say: 'Mr Button made a rule. Three letters in the air, and all the others wait.', do: 'Number 1 has come back. Send the next one.', tap: 'l4', oops: { l2: 'This one is still on its way.', l3: 'This one is still on its way.', l1: 'This one is back already.' }, things: [a('l1', 'letter', 14, 15, { y: 3, t: '1', off: true }), a('l2', 'letter', 38, 16, { y: 26, t: '2' }), a('l3', 'letter', 66, 16, { y: 30, t: '3' }), a('l4', 'letter', 52, 18, { y: 5, t: '4' }), a('basket', 'basket', 84, 22)] },
+      { place: 'study', time: 'night', say: 'Ninety-nine answers came. One letter did not come back, and it was getting late.', do: 'What should she do?', tap: 'c2', oops: { c1: 'It may never come. Then she waits for ever.' }, things: [mira(18, { m: 'sad' }), a('c1', 'card', 60, 40, { t: 'wait', y: 26 }), a('c2', 'card', 60, 40, { t: 'stop', y: 8 })] },
+      { place: 'hall', time: 'dawn', say: 'The one without an answer was Sir Grim. In the morning he came by himself.', talk: ['grim', 'I only wanted to help.'], do: 'Tap Sir Grim.', tap: 'grim', things: [mira(20, { m: 'yay' }), a('grim', 'grim', 52, 17), a('clock', 'clock', 82, 22)] },
+    ],
+    then: 'Since that day, the clock has two keepers and one key. And it has never been late again.',
+    words: [
+      { art: 'letter', t: '2', here: 'Sending the next one while the first flies', word: 'async and await', real: 'At each `await`, this work steps aside, and something else may go on.' },
+      { art: 'letter', t: '3', here: 'Three in the air', word: 'semaphore', real: 'A lock with several keys. It keeps you from flooding the other side.' },
+      { art: 'clock', here: 'She stopped waiting', word: 'timeout', real: 'Decide how long you wait, before you start to wait.' },
+    ],
+  },
+  {
+    slug: 'llm', topic: 'How an LLM works', color: 'lilac', cover: 2,
+    what: 'A large language model has read a huge pile of text. It writes by guessing the next small piece, again and again.',
+    why: 'Once you know that it guesses, you know what to trust it with, and what you must check.',
+    title: 'The book that always answers', ask: 'How can a book write by itself?',
+    scenes: [
+      { place: 'study', time: 'dusk', say: 'One evening, a strange book lay in the library. Nobody knew whose it was.', do: 'Tap the book.', tap: 'book', things: [mira(24), a('book', 'book', 62, 34, { y: 4 })] },
+      { place: 'study', time: 'dusk', say: 'Mira wrote: “The moon is…” And the book wrote the next word by itself.', do: 'Tap the new word.', tap: 'c1', things: [mira(16), a('book', 'book', 49, 30), a('c1', 'card', 82, 28, { t: 'bright', y: 12 })] },
+      { place: 'study', time: 'night', say: 'Juno wrote: “The soup is…” The book had three ideas, and one fitted best.', do: 'Which word comes next? Tap it.', tap: 'c1', oops: { c2: 'That hardly ever comes after “the soup is”.', c3: 'Soup is many things, but not a day.' }, things: [juno(18), a('c1', 'card', 64, 34, { t: 'hot', y: 29 }), a('c2', 'card', 64, 34, { t: 'loud', y: 15 }), a('c3', 'card', 64, 34, { t: 'Tuesday', y: 1 })] },
+      { place: 'study', time: 'night', say: 'It had read every letter ever written at Moonwell. So it knew which words go together.', talk: ['juno', 'It only guesses the next word!'], do: 'Tap the letters.', tap: 'basket', things: [juno(18), a('book', 'book', 52, 24), a('basket', 'basket', 82, 24)] },
+      { place: 'study', time: 'night', say: 'Then Mira asked who planted the old oak. “Professor Plum,” wrote the book at once.', talk: ['juno', 'There is no Professor Plum!'], do: 'Tap Juno.', tap: 'juno', things: [juno(18), a('book', 'book', 52, 24), mira(84, { m: 'sad' })] },
+      { place: 'study', time: 'night', say: 'It sounded so sure. But it had not looked anywhere. It had only guessed.', do: 'Close the book.', tap: 'book', things: [mira(20, { m: 'sad' }), a('book', 'book', 54, 30), juno(86, { m: 'sad' })] },
+    ],
+    then: 'A book that always answers, and sometimes makes things up. Who had put it there?',
+    words: [
+      { art: 'card', t: 'hot', here: 'The next word', word: 'prediction', real: 'The model gives every possible next piece a chance, and picks one of the likely ones.' },
+      { art: 'basket', here: 'All the letters it read', word: 'training', real: 'Text from before. It knows nothing that happened later, or that is private to you.' },
+      { art: 'book', here: 'Professor Plum', word: 'hallucination', real: 'A wrong answer that sounds right. The model does not notice it.' },
+    ],
+  },
+  {
+    slug: 'tokens', topic: 'Tokens and context', color: 'sky', cover: 2,
+    what: 'A model reads and writes tokens: small pieces of words. The context window is how many it can look at together.',
+    why: 'You pay for each token, and wait for each one. And what does not fit in the window does not exist for the model.',
+    title: 'A drop of ink for each piece', ask: 'What does the book really read?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'Mira wanted to know how the book reads. So she looked very closely at one word.', do: 'Tap the word.', tap: 'c1', things: [mira(20), a('c1', 'card', 64, 44, { t: 'Moonwell', y: 14 })] },
+      { place: 'study', time: 'night', say: 'It did not see letters, and it did not see a word. It saw two pieces.', do: 'Tap the second piece.', tap: 'b2', oops: { b1: 'That is the first piece.' }, things: [mira(18), a('b1', 'block', 50, 26, { t: 'Moon', y: 14, m: 'yay' }), a('b2', 'block', 79, 26, { t: 'well', y: 14 })] },
+      { place: 'study', time: 'night', say: 'Common words are one piece. Rare words break into many.', do: 'Which word has more pieces? Tap it.', tap: 'c2', oops: { c1: 'Everybody writes “house”. It is one piece.' }, things: [juno(18), a('c1', 'card', 64, 42, { t: 'house', y: 24 }), a('c2', 'card', 64, 42, { t: 'hazelwort', y: 7 })] },
+      { place: 'study', time: 'night', say: 'Each piece cost a drop of ink. And Tobin had written three pages about cake.', talk: ['tobin', 'But I like cake!'], do: 'Tap Tobin.', tap: 'tobin', things: [tobin(20), a('p1', 'page', 48, 13, { m: 'yay', t: '1' }), a('p2', 'page', 65, 13, { m: 'yay', t: '2' }), a('p3', 'page', 82, 13, { m: 'yay', t: '3' })] },
+      { place: 'study', time: 'night', say: 'The book had only so much room. When it was full, the oldest line had to go.', do: 'Which line goes first? Tap it.', tap: 'l1', oops: { l2: 'There is an older one above it.', l3: 'That is the newest line.' }, things: [mira(18), a('l1', 'block', 64, 30, { t: 'My name', y: 29 }), a('l2', 'block', 64, 30, { t: 'Cake', y: 15 }), a('l3', 'block', 64, 30, { t: 'Cake!', y: 1 })] },
+      { place: 'study', time: 'night', say: 'Now the book did not know her name any more. That line was gone.', talk: ['mira', 'I told you my name!'], do: 'Write her name again. Tap Mira.', tap: 'mira', things: [mira(24, { m: 'sad' }), a('book', 'book', 66, 34)] },
+    ],
+    then: 'It forgets, and it guesses. But how can it know that a candle is like a lantern?',
+    words: [
+      { art: 'block', t: 'Moon', here: 'One piece', word: 'token', real: 'A common word, or a part of a rare one. In English, 100 words are about 130 tokens.' },
+      { art: 'coin', here: 'A drop of ink', word: 'price per token', real: 'You pay for what you send and for what comes back. What comes back costs more.' },
+      { art: 'book', here: 'The room in the book', word: 'context window', real: 'Everything the model can see at once: your rules, the talk so far, and its answer.' },
+    ],
+  },
+  {
+    slug: 'embeddings', topic: 'Embeddings', color: 'pink', cover: 3,
+    what: 'An embedding turns a text into a list of numbers. Texts that mean nearly the same get numbers that are close.',
+    why: 'With it, a search finds “I cannot log in” when the page says “change your password”.',
+    title: 'The map without streets', ask: 'How do you find a word you do not know?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'Under the last page, Nell found a map. It had no streets on it, only words.', do: 'Unroll the map.', tap: 'scroll', things: [a('nell', 'nell', 20, 16), a('scroll', 'scroll', 62, 40, { y: 5 })] },
+      { place: 'study', time: 'night', say: 'Soup lay next to cake. The moon lay next to the stars. And here was a candle.', do: 'Where does it belong? Tap the thing most like it.', tap: 'l', oops: { cake: 'You could put a candle on it. But is it like one?', pot: 'Nobody reads by the light of a pot.' }, things: [a('c', 'card', 48, 28, { t: 'candle', y: 30 }), a('cake', 'cake', 18, 22, { y: 2 }), a('pot', 'pot', 48, 22, { y: 2 }), a('l', 'lantern', 80, 17, { y: 2 })] },
+      { place: 'study', time: 'night', say: 'Each word had a place, and a place was only a few numbers.', talk: ['nell', 'Close means nearly the same.'], do: 'Tap the numbers.', tap: 'b1', things: [a('nell', 'nell', 18, 16), a('l', 'lantern', 50, 14), a('b1', 'block', 76, 36, { t: '0.9 0.1 0.4', y: 10, m: 'yay' })] },
+      { place: 'study', time: 'night', say: 'Tobin looked for “something warm to eat”. No page had those words.', do: 'What lies closest on the map? Tap it.', tap: 'pot', oops: { clock: 'You cannot eat a clock.', star: 'Warm, yes. But not to eat.' }, things: [tobin(16), a('pot', 'pot', 42, 20), a('clock', 'clock', 64, 18), a('star', 'star', 86, 18, { y: 8 })] },
+      { place: 'hall', time: 'night', say: 'Not one word was the same. And still, the map had found the soup.', talk: ['tobin', 'It knows what I mean!'], do: 'Tap Tobin.', tap: 'tobin', things: [tobin(26, { m: 'yay' }), a('pot', 'pot', 66, 28)] },
+      { place: 'hall', time: 'night', say: 'Then Rafe asked for “anything but soup”. The map gave him soup.', talk: ['rafe', 'I said no soup!'], do: 'Tap the soup.', tap: 'pot', things: [rafe(26, { m: 'sad' }), a('pot', 'pot', 66, 28)] },
+    ],
+    then: 'The map knows what a thing is about. It does not listen to a small “no”. And the library has ten thousand books…',
+    words: [
+      { art: 'block', t: '0.9 0.1', here: 'The place on the map', word: 'embedding', real: 'A list of a few hundred numbers for one text. Another word for it is **vector**.' },
+      { art: 'lantern', here: 'Close to the candle', word: 'similarity', real: 'Usually the angle between two lists. 1 means the same direction, 0 means unrelated.' },
+      { art: 'pot', here: 'Found without the word', word: 'semantic search', real: 'Searching by meaning, and not by letters. It is weak at names, numbers and “not”.' },
+    ],
+  },
+  {
+    slug: 'vector-databases', topic: 'Vector databases', color: 'orange', cover: 2,
+    what: 'A vector database keeps the numbers of many texts, and finds the closest ones quickly.',
+    why: 'Comparing with every text gets slow. And you want normal rules too, such as “only what this person may read”.',
+    title: 'Ten thousand books on one map', ask: 'How do you find the closest one, fast?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'The whole library came onto the map. Ten thousand books, each in its own place.', do: 'Tap the last book.', tap: 't5', things: [juno(14), ...[34, 47, 60, 73, 86].map((x, i) => a(`t${i + 1}`, 'tome', x, 12, { y: [14, 3, 20, 6, 16][i], t: String([12, 408, 77, 951, 3][i]) }))] },
+      { place: 'hall', time: 'night', say: 'Juno looked for books like hers. She walked to every single one. It took all night.', talk: ['juno', 'Only nine thousand more…'], do: 'Wake her up.', tap: 'juno', things: [juno(26, { m: 'sleep' }), a('t1', 'tome', 60, 15), a('t2', 'tome', 80, 15)] },
+      { place: 'hall', time: 'night', say: 'So they drew lines between neighbours. Now you step from book to book, always closer.', do: 'You want the star. Which book is the next step?', tap: 't2', oops: { t1: 'That one is further away than you are now.' }, things: [juno(40), a('t1', 'tome', 14, 13, { t: '12' }), a('t2', 'tome', 66, 13, { t: '77' }), a('star', 'star', 88, 16, { y: 10 })] },
+      { place: 'hall', time: 'night', say: 'A few steps, and she was there. Perhaps not at the very best book, but nearly.', do: 'Tap the book she found.', tap: 't2', things: [juno(28, { m: 'yay' }), a('t2', 'tome', 58, 18, { t: '78' }), a('star', 'star', 82, 18, { y: 8 })] },
+      { place: 'hall', time: 'night', say: 'Two books lay close to her question. But one of them was locked.', talk: ['grim', 'Not for pupils.'], do: 'Which one may Juno read? Tap it.', tap: 't2', oops: { t1: 'Sir Grim shakes his head. That one is locked.' }, things: [a('grim', 'grim', 16, 16), a('t1', 'tome', 48, 14, { has: 'lock' }), a('t2', 'tome', 68, 14), juno(86)] },
+      { place: 'hall', time: 'dawn', say: 'So the map learned one more rule. First what you may read, then what is closest.', do: 'Tap Juno.', tap: 'juno', things: [juno(30, { m: 'yay' }), a('t2', 'tome', 62, 18)] },
+    ],
+    then: 'Now they could find any page in a moment. And Mira had an idea about Professor Plum.',
+    words: [
+      { art: 'tome', t: '77', here: 'A book with a place', word: 'vector column', real: 'The numbers, saved next to the title and everything else you know about the row.' },
+      { art: 'star', here: 'Step by step to the star', word: 'HNSW index', real: 'Lines between neighbours. Very fast, and nearly always right. Not always.' },
+      { art: 'lock', here: 'Sir Grim’s rule', word: 'filter', real: 'A normal `WHERE`. In PostgreSQL it stands in the same query.' },
+    ],
+  },
+  {
+    slug: 'rag', topic: 'RAG', color: 'lime', cover: 3,
+    what: 'RAG means: first find the right pages, then let the model answer from them.',
+    why: 'It lets a model answer about your own documents, with today’s facts, and with a source you can check.',
+    title: 'Page twelve', ask: 'How do you stop a book from making things up?',
+    scenes: [
+      { place: 'study', time: 'night', say: '“Who planted the old oak?” asked Mira again. “Professor Plum,” wrote the book again.', do: 'Tap Mira.', tap: 'mira', things: [mira(24, { m: 'sad' }), a('book', 'book', 66, 32)] },
+      { place: 'study', time: 'night', say: 'The book did not know. So why not give it the right page first?', talk: ['juno', 'Let us ask the map!'], do: 'Tap the map.', tap: 'scroll', things: [juno(18), mira(42), a('scroll', 'scroll', 76, 32, { y: 4 })] },
+      { place: 'study', time: 'night', say: 'The map gave them three pages.', do: 'Which one can answer a question about the oak?', tap: 'c1', oops: { c2: 'Lovely, but there is no oak in it.', c3: 'Nobody hides an oak in a sock.' }, things: [juno(18), a('c1', 'card', 64, 34, { t: 'garden', y: 29 }), a('c2', 'card', 64, 34, { t: 'soup', y: 15 }), a('c3', 'card', 64, 34, { t: 'socks', y: 1 })] },
+      { place: 'study', time: 'night', say: 'They laid the page beside the question. And the book wrote: “Orla did. Page 12.”', do: 'Open page 12.', tap: 'p', things: [mira(18), a('book', 'book', 52, 28), a('p', 'page', 84, 16, { m: 'yay', t: '12' })] },
+      { place: 'yard', time: 'dusk', say: 'There it stood, in old ink. And Orla remembered it well.', talk: ['orla', 'I was only seven then.'], do: 'Tap Orla.', tap: 'orla', things: [a('orla', 'orla', 28, 17), a('p', 'page', 56, 14, { m: 'yay', t: '12' }), mira(82, { m: 'yay' })] },
+      { place: 'study', time: 'night', say: 'Then Mira asked about dragons. No page had a word about them. “I did not find that,” wrote the book.', do: 'Tap the book.', tap: 'book', things: [mira(24, { m: 'yay' }), a('book', 'book', 66, 34)] },
+    ],
+    then: 'That was the best answer of the whole week. Only one thing was missing: the book had no legs.',
+    words: [
+      { art: 'scroll', here: 'Asking the map', word: 'retrieval', real: 'Find the few parts of your documents that are close to the question.' },
+      { art: 'page', m: 'yay', t: '12', here: 'Page 12', word: 'chunk', real: 'A part of a document, small enough to be about one thing.' },
+      { art: 'book', here: '“I did not find that”', word: 'grounding', real: 'Answer only from the pages, name them, and say so when they do not help.' },
+    ],
+  },
+  {
+    slug: 'agents', topic: 'Tools and agents', color: 'yellow', cover: 3,
+    what: 'A tool is a function that the model may ask for. An agent asks for tools again and again, until the job is done.',
+    why: 'With tools, a model can look things up and do things. So you must decide what it may do without asking.',
+    title: 'A book without legs', ask: 'How can a book do something?',
+    scenes: [
+      { place: 'study', time: 'night', say: 'The book could answer, but it could not walk. So Tobin offered to be its legs.', talk: ['tobin', 'Just write down what you need.'], do: 'Tap Tobin.', tap: 'tobin', things: [tobin(26), a('book', 'book', 66, 32)] },
+      { place: 'hall', time: 'night', say: 'The first note said: “What time is it?” Tobin ran, looked, and wrote down the answer.', do: 'Tap the clock.', tap: 'clock', things: [tobin(22), a('letter', 'letter', 48, 17, { y: 14 }), a('clock', 'clock', 78, 26)] },
+      { place: 'study', time: 'night', say: 'It was midnight. The book read that, and thought about its next note.', do: 'Which note makes sense now? Tap it.', tap: 'c1', oops: { c2: 'At midnight? Read what Tobin brought back.' }, things: [a('book', 'book', 24, 32), a('c1', 'card', 70, 42, { t: 'light lamps', y: 24 }), a('c2', 'card', 70, 42, { t: 'sun hats', y: 7 })] },
+      { place: 'yard', time: 'night', say: 'The next note said: “Open the star tower.” But Sir Grim did not move.', talk: ['grim', 'First, a person says yes.'], do: 'Tap Sir Grim.', tap: 'grim', things: [a('grim', 'grim', 24, 18), tobin(54), a('gate', 'gate', 82, 24)] },
+      { place: 'study', time: 'night', say: 'One old page said: “Book, bring me all the keys!” The book nearly did.', talk: ['rafe', 'Oh. I wrote that. Last year.'], do: 'Tap Rafe.', tap: 'rafe', things: [rafe(24, { m: 'sad' }), a('p', 'page', 54, 15, { m: 'yay', t: '!' }), a('book', 'book', 82, 26)] },
+      { place: 'yard', time: 'dawn', say: 'A page is for reading, not for obeying. And the keys stayed with Sir Grim.', do: 'Tap the key.', tap: 'key', things: [a('grim', 'grim', 30, 18), a('key', 'key', 62, 22, { y: 10 })] },
+    ],
+    then: 'The book was useful now. But was it good? Everybody had a different feeling about that.',
+    words: [
+      { art: 'letter', here: 'A note for Tobin', word: 'tool call', real: 'The model writes which function it wants, and with what. Your code runs it.' },
+      { art: 'book', here: 'Note after note', word: 'agent loop', real: 'Ask, run the tool, send the result back, ask again. With a limit on the rounds.' },
+      { art: 'page', m: 'yay', t: '!', here: 'Rafe’s old page', word: 'prompt injection', real: 'Text from outside that tries to give the model orders. No prompt stops it for certain.' },
+    ],
+  },
+  {
+    slug: 'ai-quality', topic: 'Testing AI: quality, cost, safety', color: 'sky', cover: 2,
+    what: 'An eval is an exam for your AI feature: the same questions after every change, and a score.',
+    why: 'The answers differ each time, so a feeling is not enough. And a small change can break something you do not see.',
+    title: 'An exam for the book', ask: 'Is it getting better, or worse?',
+    scenes: [
+      { place: 'hall', time: 'dusk', say: '“It is wonderful,” said Tobin. “It is terrible,” said Rafe. Who was right?', do: 'Tap the book.', tap: 'book', things: [tobin(18, { m: 'yay' }), a('book', 'book', 50, 28), rafe(82, { m: 'sad' })] },
+      { place: 'hall', time: 'dusk', say: 'So Juno wrote an exam. Twenty questions, and for each one an answer they were sure of.', talk: ['juno', 'The same questions every time.'], do: 'Tap the exam.', tap: 'scroll', things: [juno(22), a('scroll', 'scroll', 64, 36, { y: 4 })] },
+      { place: 'hall', time: 'night', say: 'On Monday it had 17 right. They changed one rule, and then it had 12.', do: 'Which rules do they keep? Tap that score.', tap: 'b1', oops: { b2: 'That was after the change. It got worse.' }, things: [juno(18), a('b1', 'badge', 52, 20, { t: '17' }), a('b2', 'badge', 80, 20, { t: '12' })] },
+      { place: 'study', time: 'night', say: 'Then they counted the ink. With each question, the book read the whole garden diary again.', do: 'What saves the most ink? Tap it.', tap: 'c1', oops: { c2: 'The answers are short already. The diary is the long part.' }, things: [tobin(18), a('c1', 'card', 64, 42, { t: 'one page', y: 24 }), a('c2', 'card', 64, 42, { t: 'no answer', y: 7 })] },
+      { place: 'study', time: 'night', say: 'And some things it never did alone: school marks, money and medicine.', talk: ['vera', 'There, a person decides.'], do: 'Tap Vera.', tap: 'vera', things: [a('vera', 'vera', 26, 17), a('book', 'book', 66, 32)] },
+      { place: 'study', time: 'dawn', say: 'In the morning, the one who had made the book came to see it.', talk: ['alder', 'I did not write it. You did.'], do: 'Tap Professor Alder.', tap: 'alder', things: [mira(16, { m: 'yay' }), a('book', 'book', 48, 26), alder(82)] },
+    ],
+    then: 'It had learned from every letter ever written at Moonwell. It was never wise. But together, they had made it useful.',
+    words: [
+      { art: 'scroll', here: 'Juno’s exam', word: 'eval', real: 'Questions with known good answers, run after each change, like tests for code.' },
+      { art: 'coin', here: 'The same diary again', word: 'prompt caching', real: 'The equal beginning of your questions is kept for a while, and then costs far less.' },
+      { art: 'vera', here: 'A person decides', word: 'human in the loop', real: 'For things that can hurt somebody, the model suggests and a person says yes.' },
     ],
   },
 ]

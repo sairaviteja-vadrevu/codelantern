@@ -15,19 +15,19 @@ async function run(db: Db, sql: string): Promise<Shown | null> {
   const last = all.findLast((r) => r.fields.length)
   return last ? { cols: last.fields.map((f) => f.name), rows: last.rows.map((r) => r.map(text)) } : null
 }
-async function fresh(db: Db, big?: boolean, more = false) {
+async function fresh(db: Db, big?: boolean, onShelf?: boolean, more = false) {
   // The reader may have left a transaction open, or changed a setting
   await run(db, 'ROLLBACK; RESET ALL; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;')
-  await run(db, seed({ big, more }))
+  await run(db, seed({ big, onShelf, more }))
 }
 const ways = async (db: Db, sql: string) => {
   const p = (await run(db, `EXPLAIN (COSTS OFF) ${sql.trim().replace(/;\s*$/, '')}`)) as { rows: string[][] }
   return p.rows.map((r) => r[0]).join('\n')
 }
 
-export async function askSql(db: Db, code: string, ask?: Ask, big?: boolean): Promise<Answer> {
+export async function askSql(db: Db, code: string, ask?: Ask, big?: boolean, onShelf?: boolean): Promise<Answer> {
   if (!code.replace(/--.*$/gm, '').trim()) return { type: 'answer', ok: ask ? false : null, mine: null, note: 'Write a query first.' }
-  await fresh(db, big ?? ask?.big)
+  await fresh(db, big ?? ask?.big, onShelf)
   if (!ask) return { type: 'answer', ok: null, mine: await run(db, code) }
   if (ask.plan) {
     const own = !ask.plan.of
@@ -47,7 +47,7 @@ export async function askSql(db: Db, code: string, ask?: Ask, big?: boolean): Pr
     const bad = ask.plan.avoid.find((w) => plan.includes(w))
     return { type: 'answer', ok: !bad, mine: null, plan, note: bad === 'Sort' ? 'It finds the rows quickly now, but it still has to sort them.' : bad ? 'It still reads every row.' : undefined }
   }
-  const once = async (sql: string, more: boolean) => { await fresh(db, false, more); const r = await run(db, sql); return ask.after ? run(db, ask.after) : r }
+  const once = async (sql: string, more: boolean) => { await fresh(db, false, onShelf, more); const r = await run(db, sql); return ask.after ? run(db, ask.after) : r }
   const mine = await once(code, false), want = (await once(ask.solution, false))!
   const j = judge(mine, want, ask.ordered)
   if (!j.ok) return { type: 'answer', ...j, mine, want }

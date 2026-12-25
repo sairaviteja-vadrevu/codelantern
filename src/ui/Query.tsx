@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Check, Play } from 'lucide-react'
-import { collections, tables, visitCols, type Ask, type Asks } from '../data/queries'
+import { collections, shelf, tables, visitCols, type Ask, type Asks } from '../data/queries'
 import { markDid, saveCode, useProgress } from '../store'
 import { show, type Job, type Reply, type Shown } from './ask'
 import { Rich, Seg } from './bits'
@@ -43,7 +43,7 @@ function send(db: Db, job: Omit<Job, 'id'>, hear: (r: Reply) => void) {
 
 type Run = { state: 'idle' | 'loading' | 'running' } | { state: 'done'; reply: Exclude<Reply, { type: 'ready' } | { type: 'missing' }> } | { state: 'missing' }
 /** The writing, the running and the result. Shared by the free box and the problems. */
-function useQuery(db: Db, slot: string, start: string, ask?: Ask, big?: boolean, won?: () => void) {
+function useQuery(db: Db, slot: string, start: string, ask?: Ask, big?: boolean, onShelf?: boolean, won?: () => void) {
   const code = useProgress().code[slot] ?? start
   const [run, setRun] = useState<Run>({ state: 'idle' })
   const stop = useRef<() => void>(null)
@@ -52,7 +52,7 @@ function useQuery(db: Db, slot: string, start: string, ask?: Ask, big?: boolean,
   const go = () => {
     stop.current?.()
     setRun({ state: 'loading' })
-    stop.current = send(db, { code, ask, big }, (r) => {
+    stop.current = send(db, { code, ask, big, onShelf }, (r) => {
       if (r.type === 'ready') return setRun({ state: 'running' })
       if (r.type === 'missing') return setRun({ state: 'missing' })
       if (r.type === 'answer' && r.ok) won?.()
@@ -101,9 +101,9 @@ function Result({ db, run, cost }: { db: Db; run: Run; cost?: string }) {
 const opens = { sql: /\($/, mongo: /[{([]\s*$/ }
 const say = { sql: 'SQL', mongo: 'MongoDB' }
 
-function QueryCard({ slug, db, a }: { slug: string; db: Db; a: Ask }) {
+function QueryCard({ slug, db, a, onShelf }: { slug: string; db: Db; a: Ask; onShelf?: boolean }) {
   const start = db === 'sql' ? '-- Your query here\n' : '// Your query here\n'
-  const q = useQuery(db, `${slug}/${a.id}`, start, a, a.big, () => markDid(slug, a.id))
+  const q = useQuery(db, `${slug}/${a.id}`, start, a, a.big, onShelf, () => markDid(slug, a.id))
   const solved = useProgress().did.includes(`${slug}/${a.id}`)
   const { hash } = useLocation()
   const [open, setOpen] = useState(hash === `#${a.id}`)
@@ -131,13 +131,13 @@ function QueryCard({ slug, db, a }: { slug: string; db: Db; a: Ask }) {
 }
 
 const looks: Record<Db, [string, Shown][]> = {
-  sql: tables.map((t) => [t.name, { cols: t.cols.map((c) => c[0]), rows: t.rows.map((r) => r.map((v) => (v === null ? 'NULL' : String(v)))) }]),
+  sql: [...tables, shelf].map((t) => [t.name, { cols: t.cols.map((c) => c[0]), rows: t.rows.map((r) => r.map((v) => (v === null ? 'NULL' : String(v)))) }]),
   mongo: [],
 }
 export function Queries({ slug, set }: { slug: string; set: Asks }) {
   const { db } = set
-  const q = useQuery(db, `${slug}/free`, set.first, undefined, set.big)
-  const names = db === 'mongo' ? Object.keys(collections()) : set.big ? [] : tables.map((t) => t.name)
+  const q = useQuery(db, `${slug}/free`, set.first, undefined, set.big, set.onShelf)
+  const names = db === 'mongo' ? Object.keys(collections()) : set.big ? [] : set.onShelf ? [shelf.name] : tables.map((t) => t.name)
   const [name, setName] = useState(names[0])
   const see = db === 'sql' ? looks.sql.find(([n]) => n === name)?.[1] : { docs: collections()[name].map(show) }
   return (
@@ -145,8 +145,8 @@ export function Queries({ slug, set }: { slug: string; set: Asks }) {
       <p><Rich text={set.line} /></p>
       <div className="sheet free">
         <div className="free-data">
-          <h3>{db === 'sql' ? 'What is in the tables' : 'What is in the collections'}</h3>
-          {names.length > 0 && <Seg label={db === 'sql' ? 'Table' : 'Collection'} value={name} onChange={setName} options={names.map((n) => [n, n])} />}
+          <h3>{set.onShelf ? <>The table <code>shelf</code></> : db === 'sql' ? 'What is in the tables' : 'What is in the collections'}</h3>
+          {names.length > 1 && <Seg label={db === 'sql' ? 'Table' : 'Collection'} value={name} onChange={setName} options={names.map((n) => [n, n])} />}
           {see ? <Rows data={see} label={name} /> : <p><code>{visitCols}</code></p>}
         </div>
         <div className="desk">
@@ -157,9 +157,9 @@ export function Queries({ slug, set }: { slug: string; set: Asks }) {
         </div>
       </div>
       <h3 className="asks-head">Now solve these</h3>
-      <div className="asks">{set.list.map((a) => <QueryCard key={a.id} slug={slug} db={db} a={a} />)}</div>
+      <div className="asks">{set.list.map((a) => <QueryCard key={a.id} slug={slug} db={db} a={a} onShelf={set.onShelf} />)}</div>
       <p className="tested">{db === 'sql'
-        ? 'This is the real PostgreSQL, running inside your browser. The first run downloads it, about 6 MB. Your queries stay on your computer.'
+        ? 'This is the real PostgreSQL, with pgvector, running inside your browser. The first run downloads it, about 6 MB. Your queries stay on your computer.'
         : 'This is a small stand-in that understands MongoDB’s query language. It is not MongoDB itself, so indexes and very large data are missing. You may also write the names as in Python, such as `update_one`.'.split('`').map((x, i) => (i % 2 ? <code key={i}>{x}</code> : x))}</p>
     </>
   )

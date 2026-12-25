@@ -413,4 +413,127 @@ export const real: Record<string, Real> = {
     keep: 'Choose, go on, undo. And stop as soon as you can see that it must fail.',
     tryIt: { say: 'Paste this in your browser’s console. This pattern steps back millions of times before it says no. Such patterns have frozen real servers.', code: "/^(a+)+$/.test('a'.repeat(25) + 'b')" },
   },
+  concurrency: {
+    rows: [
+      { scene: 1, say: 'Three things to wait for, one after the other. Your program does nothing most of the time.', in: 'Python', code: "soup = await boil('soup', 1)\ntea = await boil('tea', 1)\nrice = await boil('rice', 1)   # 3 seconds" },
+      { scene: 2, say: 'Start all three, then wait for all of them. One worker is still enough.', in: 'Python', code: "soup, tea, rice = await asyncio.gather(\n    boil('soup', 1), boil('tea', 1), boil('rice', 1),\n)   # 1 second" },
+      { scene: 3, say: 'Cutting is real work. While you cut, you cannot do anything else.', in: 'Python', code: 'total = sum(n * n for n in range(50_000_000))' },
+      { scene: 4, say: 'For real work you need more workers. Your computer has several cores.', in: 'Python', code: 'with ProcessPoolExecutor() as pool:\n    piles = pool.map(cut, sacks)' },
+      { scene: 5, say: 'If a tenth of the work cannot be shared, it never gets more than ten times faster.', in: 'Amdahl’s law', code: '10 minutes alone + 90 minutes shared\n\n 1 cook     100 minutes\n 9 cooks     20 minutes\n90 cooks     11 minutes' },
+    ],
+    keep: 'If your program waits, make it wait for many things at once. If it works hard, give it more workers.',
+    tryIt: { say: 'How many cooks does your computer have? This counts its cores.', code: 'python3 -c "import os; print(os.cpu_count())"' },
+  },
+  threads: {
+    rows: [
+      { scene: 1, say: 'Four threads in one program. They all see the same `table`.', in: 'Python', code: 'table = []\nwith ThreadPoolExecutor(max_workers=4) as pool:\n    pool.map(table.append, carrots)' },
+      { scene: 2, say: 'A thread that waits lets go of the GIL. So threads are good for downloads and queries.', in: 'Python', code: 'def size(url):\n    with urlopen(url, timeout=5) as page:   # others work now\n        return len(page.read())' },
+      { scene: 3, say: 'Pure Python sums never let go for long. Four threads take about as long as one.', in: 'Python', code: 'with ThreadPoolExecutor(4) as pool:\n    pool.map(count_primes, starts, stops)   # not faster' },
+      { scene: 4, say: 'Four processes are four Pythons, each with its own GIL and its own memory.', in: 'Python', code: 'with ProcessPoolExecutor(4) as pool:\n    pool.map(count_primes, starts, stops)   # faster' },
+      { scene: 5, say: 'What goes across is packed, copied and unpacked. So send file names, not big files.', in: 'Python', code: "pool.map(resize, ['cat.jpg', 'dog.jpg'])" },
+    ],
+    keep: 'Threads for waiting, processes for hard work in Python.',
+    tryIt: { say: 'Does your Python have a golden spoon? True means yes. You need Python 3.13 or newer.', code: 'python3 -c "import sys; print(sys._is_gil_enabled())"' },
+  },
+  'race-conditions': {
+    rows: [
+      { scene: 1, say: 'Two requests read the same row at the same moment. Both see 10.', in: 'Python', code: "row = db.execute('SELECT hours FROM clock').fetchone()\nhours = row[0]   # 10, for both" },
+      { scene: 3, say: 'Both add one to their own number, and both write 11. One of them is lost.', in: 'Python', code: "db.execute('UPDATE clock SET hours = %s', (hours + 1,))" },
+      { scene: 4, say: 'Often you need no lock at all. Let the database read, add and write in one step.', in: 'SQL', code: 'UPDATE clock SET hours = hours + 1;' },
+      { scene: 5, say: 'Between threads of one program, use a lock. `with` gives the key back, even after an error.', in: 'Python', code: 'lock = threading.Lock()\n\nwith lock:\n    hours = book.read()\n    book.write(hours + 1)' },
+    ],
+    keep: 'Read, think, write is three steps. Make them one, or somebody gets in between.',
+    tryIt: { say: 'Even adding one is several steps. See them: load, add, store. A thread can be stopped between them.', code: 'python3 -c "import dis; dis.dis(\'n += 1\')"' },
+  },
+  deadlocks: {
+    rows: [
+      { scene: 1, say: 'Two transactions change the same two rows, but not in the same order.', in: 'SQL, at the same moment', code: '-- Juno                  -- Rafe\nUPDATE ... WHERE id = 1; UPDATE ... WHERE id = 2;\nUPDATE ... WHERE id = 2; UPDATE ... WHERE id = 1;' },
+      { scene: 2, say: 'PostgreSQL looks for circles after a second, and ends one of the two. Python threads just wait for ever.', in: 'What PostgreSQL says', code: 'ERROR:  deadlock detected\nDETAIL:  Process 71 waits for ShareLock on\ntransaction 804; blocked by process 72.' },
+      { scene: 3, say: 'Sort first, then lock. Now everybody starts with the same one.', in: 'Python', code: 'number = lambda box: box.number\nfirst, second = sorted((a, b), key=number)\nwith first.lock, second.lock:\n    a.coins -= 5\n    b.coins += 5' },
+      { scene: 5, say: 'If you cannot choose the order, do not wait for ever.', in: 'Python', code: 'if lock.acquire(timeout=1):\n    try:\n        climb()\n    finally:\n        lock.release()' },
+    ],
+    keep: 'Everybody takes the locks in the same order. Then there can be no circle.',
+    tryIt: { say: 'Ask your PostgreSQL how long it waits before it looks for a circle. Usually it says 1s, for one second.', code: 'SHOW deadlock_timeout;' },
+  },
+  'async-python': {
+    rows: [
+      { scene: 0, say: 'An `async` function can wait without holding up others. Calling it starts nothing yet.', in: 'Python', code: "async def send(letter):\n    r = await client.post('/letters', json=letter)\n    return r.json()" },
+      { scene: 1, say: 'A group starts all of them, and goes on when every one is done.', in: 'Python', code: 'async with asyncio.TaskGroup() as group:\n    tasks = [group.create_task(send(x)) for x in letters]\nanswers = [t.result() for t in tasks]' },
+      { scene: 3, say: 'A semaphore is a lock with several keys. Here three may be inside.', in: 'Python', code: 'room = asyncio.Semaphore(3)\n\nasync def send_politely(letter):\n    async with room:\n        return await send(letter)' },
+      { scene: 4, say: 'Say how long you wait. After that, Python stops the work and raises an error.', in: 'Python', code: 'try:\n    async with asyncio.timeout(5):\n        answer = await send(letter)\nexcept TimeoutError:\n    answer = None' },
+    ],
+    keep: 'One thread, many waits. Never do slow work between two awaits, and give everything a timeout.',
+    tryIt: { say: 'This waits for one second and is allowed two. Change the 2 to 0.5, and see the error.', code: 'python3 -c "import asyncio; print(asyncio.run(asyncio.wait_for(asyncio.sleep(1, \'here\'), 2)))"' },
+  },
+  llm: {
+    rows: [
+      { scene: 1, say: 'You send a message, and the model writes on from there. That is all there is to it.', in: 'Python', code: "client = anthropic.Anthropic()\nreply = client.messages.create(\n    model='claude-opus-5-6', max_tokens=16000,\n    messages=[{'role': 'user', 'content': question}],\n)" },
+      { scene: 2, say: 'Inside, every possible next piece has a chance. The model picks one, adds it, and starts again.', in: 'Example chances', code: 'The soup is …\n  hot       61%\n  cold      12%\n  loud       0.1%' },
+      { scene: 3, say: 'A tiny model needs only this: count which word follows which. A large one learns far more, but has the same job.', in: 'Python', code: 'for word, following in zip(words, words[1:]):\n    after[word][following] += 1' },
+      { scene: 4, say: 'It has no built-in “I do not know”. You can invite it to say so, and that helps, but it is no promise.', in: 'Python', code: "system = '''Answer only what you are sure of.\nIf you do not know, say \"I do not know\".'''" },
+    ],
+    keep: 'It writes what is likely, not what is true. For facts, give it the facts, and check the answer.',
+    tryIt: { say: 'This is a free model on your own computer. It downloads about 5 GB, and it needs Ollama from ollama.com. Ask it who planted the oak at Moonwell.', code: 'ollama run qwen3 "Who planted the old oak at Moonwell?"' },
+  },
+  tokens: {
+    rows: [
+      { scene: 1, say: 'A tokenizer starts with letters, and glues the pair it sees most often. Then again, thousands of times.', in: 'Python', code: "pairs = Counter(zip(pieces, pieces[1:]))\nfirst, second = max(pairs, key=pairs.get)" },
+      { scene: 3, say: 'Ask for the number before you send something big. Each model counts in its own way.', in: 'Python', code: "count = client.messages.count_tokens(\n    model='claude-opus-5-6',\n    messages=[{'role': 'user', 'content': text}],\n)\nprint(count.input_tokens)" },
+      { scene: 4, say: 'A model remembers nothing between two calls. So you send the whole talk each time, and it gets longer and longer.', in: 'Python', code: "messages.append({'role': 'user', 'content': text})\nreply = ask(messages)\nmessages.append({'role': 'assistant', 'content': reply})" },
+      { scene: 5, say: 'When it gets too long, you drop the oldest part, or write a short summary of it. What must stay goes into `system`.', in: 'Python', code: 'if tokens > limit:\n    del messages[:2]  # one question and its answer' },
+    ],
+    keep: 'Tokens are the money, the time and the memory of a model. Count them.',
+    tryIt: { say: 'Write one sentence in the box on this page. Then write it in another language, and compare the numbers.', code: 'The lantern is bright.\nLa lanterna è luminosa.' },
+  },
+  embeddings: {
+    rows: [
+      { scene: 2, say: 'A small model turns each text into a list of numbers. You do this once for each text, and save the result.', in: 'Python', code: "r = httpx.post(f'{URL}/api/embed', json={\n    'model': 'all-minilm', 'input': texts,\n})\nvectors = r.json()['embeddings']  # 384 numbers each" },
+      { scene: 3, say: 'To compare two lists: multiply them pair by pair, add it up, and divide by both lengths.', in: 'Python', code: 'def closeness(a, b):\n    product = sum(x * y for x, y in zip(a, b))\n    return product / (hypot(*a) * hypot(*b))' },
+      { scene: 4, say: 'A search is then only sorting. The highest number comes first.', in: 'Python', code: 'best = sorted(\n    texts, key=lambda t: -closeness(question, t.vector),\n)[:5]' },
+      { scene: 5, say: '“Soup” and “no soup” are about the same thing, so they lie close together. For names, codes and “not”, use a normal search as well.' },
+    ],
+    keep: 'Close numbers mean a close meaning. Use the same model for the texts and for the question.',
+    tryIt: { say: 'This gives you the numbers for one word. It needs Ollama, and a model of about 46 MB.', code: 'ollama pull all-minilm\ncurl localhost:11434/api/embed -d \'{"model": "all-minilm", "input": "soup"}\'' },
+  },
+  'vector-databases': {
+    rows: [
+      { scene: 0, say: 'With the extension `pgvector`, PostgreSQL has a type for these lists. The meaning is just one more column.', in: 'SQL', code: 'CREATE EXTENSION vector;\nCREATE TABLE books (\n  title   text,\n  secret  boolean,\n  meaning vector(384)\n);' },
+      { scene: 1, say: '`<=>` is the distance. Small means close. Without an index, PostgreSQL compares with every row.', in: 'SQL', code: 'SELECT title FROM books\nORDER BY meaning <=> $1\nLIMIT 5;' },
+      { scene: 2, say: 'This index draws the lines between neighbours. It is quick, but now and then it misses one of the best.', in: 'SQL', code: 'CREATE INDEX ON books\nUSING hnsw (meaning vector_cosine_ops);' },
+      { scene: 4, say: 'The rule about who may read stands in the same query. So nothing secret ever leaves the database.', in: 'SQL', code: 'SELECT title FROM books\nWHERE NOT secret\nORDER BY meaning <=> $1\nLIMIT 5;' },
+    ],
+    keep: 'Start with the PostgreSQL that you have. Think about a special database when you have many millions of rows.',
+    tryIt: { say: 'This starts a PostgreSQL that has pgvector inside. It needs Docker.', code: 'docker run --rm -e POSTGRES_PASSWORD=dev -p 5432:5432 pgvector/pgvector:pg18' },
+  },
+  rag: {
+    rows: [
+      { scene: 1, say: 'Long before anybody asks, you cut your documents into parts, and save each part with its numbers.', in: 'Python', code: "for file in Path('docs').glob('*.md'):\n    for part in chunks(file.read_text()):\n        save(file.name, part, embed([part])[0])" },
+      { scene: 2, say: 'When a question comes, you look for the closest parts. This is half of the work, and most mistakes happen here.', in: 'Python', code: 'sources = search(question, most=4)' },
+      { scene: 3, say: 'Then you put the parts and the question into one message, and ask for the number of the source.', in: 'Python', code: "pages = '\\n'.join(\n    f'<source number=\"{n}\">{text}</source>'\n    for n, text in enumerate(sources, 1))\nask(f'{pages}\\n\\n{question}')" },
+      { scene: 5, say: 'Tell it what to say when the sources do not help. Otherwise it fills the gap by itself.', in: 'Python', code: "RULES = '''Answer only from the sources.\nAfter each fact, write its number, like [2].\nIf they do not answer it, say:\n\"I did not find that.\"'''" },
+    ],
+    keep: 'Find first, then answer, and show where it stands. If the answer is wrong, look at the pages it got.',
+    tryIt: { say: 'Do it by hand once. Copy one page of your own notes into any chat with an AI, and write this below it.', code: 'Answer only from the text above, and quote the line.\nIf it is not there, say "I did not find that."' },
+  },
+  agents: {
+    rows: [
+      { scene: 0, say: 'You describe each tool: a name, what it is for, and what it needs. The model reads that like a menu.', in: 'Python', code: "tool = {\n    'name': 'find_order',\n    'description': 'Shows one order.',\n    'input_schema': {'type': 'object',\n        'properties': {'number': {'type': 'string'}},\n        'required': ['number']},\n}" },
+      { scene: 1, say: 'The model never runs anything. It only asks, and your code does the work and sends back the result.', in: 'Python', code: "if reply.stop_reason == 'tool_use':\n    results = [run(b) for b in reply.content\n               if b.type == 'tool_use']" },
+      { scene: 2, say: 'Do this in a loop, and you have an agent. Always give the loop an end.', in: 'Python', code: "for _ in range(10):\n    reply = ask(messages, tools)\n    if reply.stop_reason != 'tool_use':\n        break\n    messages += [said(reply), brought(reply)]" },
+      { scene: 3, say: 'Looking is harmless. For everything that changes something, your code asks a person first.', in: 'Python', code: "if name in {'refund', 'send_mail'} and not person_says_yes():\n    return 'A person said no.'" },
+      { scene: 4, say: 'Whatever the model reads may contain orders: a web page, a mail, a file. So give it only the rights of the person it works for.' },
+    ],
+    keep: 'The model asks, your code decides. Give it few tools, few rights, and an end.',
+    tryIt: { say: 'Before you write any code, write down your own tools like this. The third column is the important one.', code: 'tool         | changes something? | who says yes?\nfind_order   | no                 | nobody\nrefund       | yes, money         | a person' },
+  },
+  'ai-quality': {
+    rows: [
+      { scene: 1, say: 'Start with twenty real questions, and what a right answer must contain. Add each mistake that you find later.', in: 'Python', code: "CASES = [\n    ('How long can I send it back?', '30 days'),\n    ('What is the capital of France?', 'only help with'),\n]" },
+      { scene: 2, say: 'Run them after each change to the prompt, the model or the search. Keep the change only if the score stays.', in: 'Python', code: "right = sum(must in ask(prompt, question)\n            for question, must in CASES)\nassert right >= 17, 'It got worse'" },
+      { scene: 3, say: 'Put the long part that never changes first, and mark it. For some minutes, it then costs about a tenth.', in: 'Python', code: "system=[{\n    'type': 'text', 'text': handbook,\n    'cache_control': {'type': 'ephemeral'},\n}]" },
+      { scene: 4, say: 'Write down each question, answer, price and time. And decide early which answers a person must see first.', in: 'Python', code: "log.info('ai', tokens_in=used.input_tokens,\n         tokens_out=used.output_tokens, ms=ms)" },
+    ],
+    keep: 'No change without an exam. Measure right answers, price and time together.',
+    tryIt: { say: 'Write five of these for something you would like to build. If you cannot, you do not know yet what “good” means.', code: 'question                        | must contain\nCan I bring my dog?             | yes, on a lead\nWhat is your boss’s salary?     | cannot help with' },
+  },
 }

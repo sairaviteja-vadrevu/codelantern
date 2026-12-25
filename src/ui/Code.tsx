@@ -93,7 +93,7 @@ export function Examples({ list: all }: { list: Example[] }) {
           <h4>What to notice</h4>
           <ul className="notes">{e.notes.map((n) => <li key={n}><Rich text={n} /></li>)}</ul>
           <p className="oops"><strong>Easy mistake:</strong> <Rich text={e.mistake} /></p>
-          <p className="tested">{e.packages.length > 0 && `Tested with ${names.format(e.packages.map((p) => version(p, py && py.packages ? 'py' : 'js')))}. `}{e.check}</p>
+          <p className="tested">{e.packages.length > 0 && `Tested with ${names.format(e.packages.map((p) => version(p, e.only ?? (py && py.packages ? 'py' : 'js'))))}. `}{e.check}</p>
           {e.more && <p className="about-more"><Link className="btn hot" to={e.more.to} viewTransition>{e.more.label}</Link></p>}
         </div>
         <Code files={e.files} />

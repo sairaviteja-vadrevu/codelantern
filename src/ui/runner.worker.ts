@@ -2,7 +2,7 @@
 import type { Case } from '../data/algorithms/problems'
 
 export type Job = { code: string; fn: string; cases: Case[] }
-export type Reply = { type: 'case'; i: number; ok: boolean; got: string; logs: string[] } | { type: 'error'; i: number; message: string; logs: string[] } | { type: 'done' }
+export type Reply = { type: 'case'; i: number; ok: boolean; got: string; logs: string[] } | { type: 'error'; i: number; message: string; logs: string[]; /** it waited too long for something */ stuck?: boolean } | { type: 'done' }
 
 const show = (v: unknown): string =>
   v === undefined ? 'undefined'

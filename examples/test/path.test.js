@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { allStops, count, idOf, known, path, state } from '../../src/data/path.ts'
+import { fixes } from '../../src/data/fixes.ts'
 import { problems } from '../../src/data/algorithms/problems.ts'
+import { documents } from '../../src/data/documents.ts'
 import { project } from '../../src/data/project.ts'
 import { asks } from '../../src/data/queries.ts'
 import { storyBySlug } from '../../src/data/stories.ts'
 
-const know = (did = [], told = 0) => ({ did, told, asks: (slug) => asks[slug].list.map((a) => a.id) })
+const know = (did = [], told = 0) => ({ did, told, asks: (slug) => asks[slug].list.map((a) => a.id), fixes: (slug) => fixes[slug].map((x) => x.fn) })
 const at = (id) => { const i = allStops.findIndex((s) => idOf(s) === id); assert.ok(i >= 0, `${id} is not on the path`); return i }
 
 test('every stop of the path exists, once', () => {
@@ -14,14 +16,15 @@ test('every stop of the path exists, once', () => {
   for (const s of allStops) {
     if ('topic' in s) assert.ok(storyBySlug(s.topic), s.topic)
     if ('drill' in s) assert.ok(storyBySlug(s.drill), s.drill)
+    if ('fix' in s) assert.ok(fixes[s.fix], s.fix)
     if ('ask' in s) assert.ok(asks[s.ask], s.ask)
     if ('solve' in s) for (const fn of s.fns) assert.ok(problems[s.solve].some((p) => p.fn === fn), fn)
   }
 })
-test('the project is complete, in order, and nothing is needed before it was explained', () => {
-  assert.deepEqual(allStops.filter((s) => 'build' in s).map((s) => s.build), project.map((s) => s.slug))
-  for (const s of project) for (const l of s.lessons) assert.ok(at(`topic-${l}`) < at(`build-${s.slug}`), `${l} comes after ${s.slug}`)
-  allStops.forEach((s, i) => { const needs = s.ask ?? s.solve ?? s.drill; if (needs) assert.ok(at(`topic-${needs}`) < i, `${needs} is asked too early`) })
+test('the projects are complete, in order, and nothing is needed before it was explained', () => {
+  assert.deepEqual(allStops.filter((s) => 'build' in s).map((s) => s.build), [...project, ...documents].map((s) => s.slug))
+  for (const s of [...project, ...documents]) for (const l of s.lessons) assert.ok(at(`topic-${l}`) < at(`build-${s.slug}`), `${l} comes after ${s.slug}`)
+  allStops.forEach((s, i) => { const needs = s.ask ?? s.solve ?? s.drill ?? s.fix; if (needs) assert.ok(at(`topic-${needs}`) < i, `${needs} is asked too early`) })
   for (const p of path) assert.ok(p.stops.length >= 12 && p.stops.length <= 20, p.name)
 })
 test('what counts as finished', () => {
@@ -33,6 +36,7 @@ test('what counts as finished', () => {
   // Three answers are enough, and another topic with a longer name does not count
   assert.deepEqual(count({ drill: 'data' }, know(['drill/data-0', 'drill/data-x-1', 'drill/database-1'])), [1, 3])
   assert.equal(state({ drill: 'data' }, know([0, 1, 2, 3].map((n) => `drill/data-${n}`))), 'done')
+  assert.deepEqual(count({ fix: 'deadlocks' }, know(['deadlocks/swapAll'])), [1, 2])
   assert.equal(state({ tell: true }, know([], 2)), 'done')
   assert.equal(state({ topic: 'ssh' }, know(['skip/topic-ssh'])), 'skipped')
   assert.equal(state({ topic: 'ssh' }, know(['skip/topic-ssh', 'story/ssh'])), 'done')

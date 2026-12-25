@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { ArrowLeft, Check, ChevronDown } from 'lucide-react'
-import { project, tell, type Step } from '../data/project'
+import type { Step } from '../data/project'
+import { findStep, projects, type Project } from '../data/projects'
 import { storyBySlug } from '../data/stories'
 import { markDid, useProgress } from '../store'
 import { Link, Rich, useGo } from '../ui/bits'
@@ -10,14 +11,14 @@ import { Stage } from '../ui/Tale'
 import NotFound from './NotFound'
 import '../ui/project.css'
 
-const raw = import.meta.glob<string>('../../examples/shortener/*/*', { query: '?raw', import: 'default', eager: true })
+const raw = import.meta.glob<string>('../../examples/{shortener,documents}/*/*', { query: '?raw', import: 'default', eager: true })
 const shown: Record<string, string> = { dockerignore: '.dockerignore', 'env.example': '.env.example', 'deploy.yml': '.github/workflows/deploy.yml' }
-const order = ['main.py', 'logins.py', 'db.py', 'cache.py', 'clicks.py', 'limits.py', 'schema.sql', 'Dockerfile', 'compose.yaml', 'compose.online.yaml', 'Caddyfile']
+const order = ['main.py', 'exam.py', 'model.py', 'worker.py', 'read.py', 'answers.py', 'library.py', 'embeddings.py', 'chunks.py', 'logins.py', 'db.py', 'cache.py', 'clicks.py', 'limits.py', 'schema.sql', 'exam.json', 'Dockerfile', 'compose.yaml', 'compose.online.yaml', 'Caddyfile']
 const rank = (n: string) => (order.indexOf(n) + 1 || (n.startsWith('test_') ? 20 : 30))
 
 /** The files of one step, each with the version the reader has from an earlier step */
-function filesOf(n: number) {
-  const inStep = (i: number) => Object.entries(raw).filter(([p]) => p.includes(`/${project[i].dir}/`)).map(([p, code]) => ({ name: p.split('/').pop()!, code }))
+function filesOf(p: Project, n: number) {
+  const inStep = (i: number) => Object.entries(raw).filter(([path]) => path.includes(`/${p.folder}/${p.steps[i].dir}/`)).map(([path, code]) => ({ name: path.split('/').pop()!, code }))
   return inStep(n)
     .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
     .map((f) => {
@@ -33,25 +34,26 @@ const done = (did: string[], s: Step) => did.includes(`project/${s.slug}`)
 export default function ProjectPage() {
   const { step } = useParams()
   const { did } = useProgress()
-  const next = project.findIndex((s) => !done(did, s))
-  const n = step === undefined ? Math.max(0, next) : project.findIndex((s) => s.slug === step)
-  return n < 0 ? <NotFound /> : <Page key={n} n={n} intro={step === undefined} />
+  // Without a step, go to the next open one of that project
+  const whole = step === undefined ? projects[0] : projects.find((p) => p.slug === step)
+  const at = whole ? { p: whole, n: Math.max(0, whole.steps.findIndex((s) => !done(did, s))) } : findStep(step!)
+  return at ? <Page key={at.p.steps[at.n].slug} {...at} intro={!!whole} /> : <NotFound />
 }
 
-function Page({ n, intro }: { n: number; intro: boolean }) {
-  const s = project[n], last = n === project.length - 1
+function Page({ p, n, intro }: { p: Project; n: number; intro: boolean }) {
+  const s = p.steps[n], last = n === p.steps.length - 1
   const { did } = useProgress()
   const go = useGo()
-  const files = useMemo(() => filesOf(n), [n])
-  useEffect(() => { document.title = `${s.name} | Link shortener in Python | Codelantern` }, [s])
+  const files = useMemo(() => filesOf(p, n), [p, n])
+  useEffect(() => { document.title = `${s.name} | ${p.name} | Codelantern` }, [p, s])
   return (
     <div className="wrap learn">
-      <Steps n={n} />
+      <Steps p={p} n={n} />
       <main id="main" className="project">
         <header className="learn-head">
-          <p className="project-of">{n === 0 || intro ? 'Build a link shortener in Python. ' : ''}Step {n + 1} of {project.length}</p>
+          <p className="project-of">{n === 0 || intro ? `${p.build}. ` : ''}Step {n + 1} of {p.steps.length}</p>
           <h1>{s.name}</h1>
-          {(n === 0 || intro) && <p className="learn-what">One real app, from an empty folder to your own server. Every step ends with something that works.</p>}
+          {(n === 0 || intro) && <p className="learn-what">{p.line}</p>}
         </header>
         <figure className="project-pic"><span aria-hidden><Stage scene={s.scene} /></span><figcaption>{s.scene.say}<q>{s.scene.talk![1]}</q></figcaption></figure>
         <section>
@@ -84,31 +86,32 @@ function Page({ n, intro }: { n: number; intro: boolean }) {
         {last && <section className="project-tell sheet">
           <h2>Now tell it</h2>
           <p>You have a real backend project. This is how it could sound in an interview. Use your own words, and only say what you did.</p>
-          {tell.map((x) => <p key={x} className="project-line">{x}</p>)}
+          {p.tell.map((x) => <p key={x} className="project-line">{x}</p>)}
           <p><Link to="/me" viewTransition>Write your own version in My skills</Link></p>
         </section>}
         <div className="project-end">
-          {!last && <button type="button" className="btn hot big" onClick={() => { markDid('project', s.slug); go(`/project/${project[n + 1].slug}`) }}>It works. Next step</button>}
+          {!last && <button type="button" className="btn hot big" onClick={() => { markDid('project', s.slug); go(`/project/${p.steps[n + 1].slug}`) }}>It works. Next step</button>}
           {last && (done(did, s) ? <p role="status"><b>You built all of it.</b> Well done.</p> : <button type="button" className="btn hot big" onClick={() => markDid('project', s.slug)}>It works. I am done!</button>)}
-          {n > 0 && <Link to={`/project/${project[n - 1].slug}`} viewTransition><ArrowLeft aria-hidden />{project[n - 1].name}</Link>}
+          {n > 0 && <Link to={`/project/${p.steps[n - 1].slug}`} viewTransition><ArrowLeft aria-hidden />{p.steps[n - 1].name}</Link>}
         </div>
       </main>
     </div>
   )
 }
 
-function Steps({ n }: { n: number }) {
+function Steps({ p, n }: { p: Project; n: number }) {
   const { did } = useProgress()
   const [open, setOpen] = useState(false)
   return (
     <nav className="menu" aria-label="Steps of the project">
-      <button type="button" className="menu-open" aria-expanded={open} onClick={() => setOpen(!open)}>All {project.length} steps<ChevronDown /></button>
+      <button type="button" className="menu-open" aria-expanded={open} onClick={() => setOpen(!open)}>All {p.steps.length} steps<ChevronDown /></button>
       <div className={`menu-list ${open ? 'open' : ''}`}>
         <section>
-          <h2>Link shortener</h2>
-          <p className="menu-done">{project.filter((s) => done(did, s)).length} of {project.length} finished</p>
-          <ol>{project.map((s, i) => <li key={s.slug}><Link to={`/project/${s.slug}`} viewTransition aria-current={i === n ? 'page' : undefined}><span>{i + 1}. {s.name}</span>{done(did, s) && <Check aria-label="Finished" />}</Link></li>)}</ol>
+          <h2>{p.name}</h2>
+          <p className="menu-done">{p.steps.filter((s) => done(did, s)).length} of {p.steps.length} finished</p>
+          <ol>{p.steps.map((s, i) => <li key={s.slug}><Link to={`/project/${s.slug}`} viewTransition aria-current={i === n ? 'page' : undefined}><span>{i + 1}. {s.name}</span>{done(did, s) && <Check aria-label="Finished" />}</Link></li>)}</ol>
         </section>
+        {projects.filter((x) => x !== p).map((x) => <Link key={x.slug} to={x === projects[0] ? '/project' : `/project/${x.slug}`} viewTransition className="menu-project">The other project: {x.name}</Link>)}
       </div>
     </nav>
   )

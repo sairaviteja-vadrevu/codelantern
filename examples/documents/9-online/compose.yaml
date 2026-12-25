@@ -1,0 +1,48 @@
+name: docs
+
+# What the app and the worker have in common
+x-app: &app
+  build: .
+  restart: unless-stopped
+  mem_limit: 512m # one strange PDF must not eat the whole server
+  environment: &settings
+    DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Make a .env file first}@db:5432/docs
+    OLLAMA_URL: http://ollama:11434
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    LOCAL_MODEL: ${LOCAL_MODEL:-}
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  app:
+    <<: *app
+    ports: ['127.0.0.1:8000:8000']
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+
+  worker: # the same code, with another job
+    <<: *app
+    command: python worker.py
+    depends_on:
+      app: { condition: service_healthy } # the app makes the tables
+
+  db:
+    image: pgvector/pgvector:pg18 # PostgreSQL with vector search inside
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Make a .env file first}
+      POSTGRES_DB: docs
+    volumes: ['database:/var/lib/postgresql'] # without this, a new container starts empty
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d docs']
+      interval: 5s
+
+  ollama: # makes the embeddings
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes: ['models:/root/.ollama']
+
+volumes:
+  database:
+  models:

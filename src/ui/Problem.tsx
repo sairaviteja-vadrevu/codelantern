@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { Check, Play } from 'lucide-react'
 import { pyName, solution, type Problem } from '../data/algorithms'
-import { markDid, saveCode, useProgress } from '../store'
+import { markDid, saveCode, useProgress, type Lang } from '../store'
 import { Code } from './Code'
 import { Rich } from './bits'
 import { Editor } from './Editor'
@@ -13,13 +13,14 @@ type Run = { state: 'idle' | 'loading' | 'running' | 'done'; rows: Row[]; stop?:
 const LIMIT = 3000
 const show = (v: unknown) => JSON.stringify(v).replaceAll(',', ', ').replaceAll('"', "'")
 
-export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
+/** `only` is for problems that exist in one language */
+export function ProblemCard({ p, slug, only }: { p: Problem; slug: string; only?: Lang }) {
   const progress = useProgress()
-  const { lang } = progress
+  const lang = only ?? progress.lang
   const py = lang === 'py'
   const name = py ? pyName(p.fn) : p.fn
   const { hints: tips = p.hints, cost = p.cost } = (py && p.py) || {}
-  const start = py ? `def ${name}(${p.params}):\n    # Your code here\n    pass\n` : `function ${name}(${p.params}) {\n  // Your code here\n}\n`
+  const start = p.given ?? (py ? `def ${name}(${p.params}):\n    # Your code here\n    pass\n` : `function ${name}(${p.params}) {\n  // Your code here\n}\n`)
   const slot = py ? `${p.fn}.py` : p.fn
   const code = progress.code[slot] ?? start
   const [run, setRun] = useState<Run>({ state: 'idle', rows: [] })
@@ -33,6 +34,7 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
   // Another language is another answer, so an old result would be wrong
   useEffect(() => { setRun({ state: 'idle', rows: [] }); return () => stop.current?.() }, [lang])
 
+  const tooSlow = p.slow ?? `Right on the small examples, but too slow for ${p.big?.label}. Look for work you do more than once.`
   const edit = (v: string) => { if (py) warmUp(); saveCode(slot, v === start ? undefined : v) }
   const go = () => {
     stop.current?.()
@@ -48,7 +50,7 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
     const watch = () => {
       clearTimeout(timer)
       timer = window.setTimeout(() => end(rows.length === p.cases.length && p.big
-        ? `Right on the small examples, but too slow for ${p.big.label}. Look for work you do more than once.`
+        ? tooSlow
         : 'No answer after 3 seconds. A loop may never end.', rows.length), LIMIT)
     }
     setRun({ state: 'loading', rows: [] })
@@ -57,7 +59,7 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
       if (r.type === 'missing') return end(py ? 'Python could not be loaded. Check your connection, then run it again.' : 'The code could not be started. Try again.')
       if (r.type === 'ready') { setRun({ state: 'running', rows: [] }); return watch() }
       if (r.type === 'done') return end(...stopped)
-      if (r.type === 'error') { stopped = [r.message, r.i, r.logs]; return }
+      if (r.type === 'error') { stopped = [r.stuck && r.i === p.cases.length ? tooSlow : r.message, r.i, r.logs]; return }
       rows.push(r); watch()
     })
     stop.current = quit
@@ -90,7 +92,7 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
             {run.state === 'loading' && <p className="result">Getting Python ready. The first time takes a few seconds.</p>}
             {run.state === 'running' && <p className="result">Running…</p>}
             {run.state === 'done' && <div className={`result ${won ? 'good' : 'bad'}`}>
-              {won ? <p><b>All {total} right.</b> {cost}</p>
+              {won ? <p><b>All {total} right.</b> <Rich text={cost} /></p>
                 : run.stop ? <>
                   <p><b>{run.at !== undefined && run.at >= 0 && run.at < p.cases.length ? `Stopped on example ${run.at + 1}.` : 'Stopped.'}</b> {run.stop}</p>
                   {run.at !== undefined && run.at >= 0 && run.at < p.cases.length && <p><code>{name}({p.cases[run.at].args.map(show).join(', ')})</code></p>}</>
@@ -99,11 +101,12 @@ export function ProblemCard({ p, slug }: { p: Problem; slug: string }) {
                   <dl><dt>Called</dt><dd><code>{miss < p.cases.length ? `${name}(${p.cases[miss].args.map(show).join(', ')})` : p.big!.label}</code></dd>
                     <dt>Wanted</dt><dd><code>{miss < p.cases.length ? show(p.cases[miss].want) : 'a different answer'}</code></dd>
                     <dt>Got</dt><dd><code>{run.rows[miss].got}</code></dd></dl>
-                  {/^(None|undefined)$/.test(run.rows[miss].got) && <p>Your function gave nothing back. Is a <code>return</code> missing?</p>}</>}
+                  {/^(None|undefined)$/.test(run.rows[miss].got) && <p>Your function gave nothing back. Is a <code>return</code> missing?</p>}
+                  {/<coroutine object/.test(run.rows[miss].got) && <p>There is a coroutine in your answer. It has not run yet. Is an <code>await</code> missing?</p>}</>}
               {printed.length > 0 && <><p>Your code printed:</p><pre>{printed.join('\n')}</pre></>}
             </div>}
           </div>
-          <details className="reveal"><summary>Show a solution</summary><Code files={[{ name: `${name}.${lang}`, code: solution(`${name}.${lang}`) }]} /><p>{cost}</p></details>
+          <details className="reveal"><summary>Show a solution</summary><Code files={[{ name: `${name}.${lang}`, code: solution(`${name}.${lang}`) }]} /><p><Rich text={cost} /></p></details>
         </div>
       </div>}
     </details>

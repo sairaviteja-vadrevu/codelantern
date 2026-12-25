@@ -24,14 +24,24 @@ const extraRows: Record<string, Cell[][]> = {
   loans: [[12, 9, 6, '2026-11-05', null], [13, 8, 5, '2026-08-01', '2026-08-09'], [14, 6, 5, '2026-08-10', '2026-08-20']],
 }
 const cell = (v: Cell) => (v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${v.replaceAll("'", "''")}'`)
+const fill = (t: Table, more: boolean) => `CREATE TABLE ${t.name} (${t.cols.map((c) => c.join(' ')).join(', ')});\nINSERT INTO ${t.name} VALUES ${[...t.rows, ...(more ? extraRows[t.name] : [])].map((r) => `(${r.map(cell).join(', ')})`).join(', ')};`
 /** Every visit to a place in the school. Enough rows for an index to matter. */
 const visits = `CREATE TABLE visits (id int PRIMARY KEY, pupil_id int, email text, place text, at timestamp);
 INSERT INTO visits SELECT n, n * 7919 % 500, 'Pupil' || (n * 7919 % 500) || '@Moonwell.example', (ARRAY['library', 'kitchen', 'yard', 'star tower'])[n % 4 + 1], timestamp '2026-01-01' + n * interval '20 minutes' FROM generate_series(1, 20000) n;`
 export const visitCols = 'visits (id, pupil_id, email, place, at)'
 
-export function seed({ more = false, big = false } = {}) {
+/** Books with their meaning in three numbers, given by hand: how much is it about time, food and stars? */
+export const shelf: Table = { name: 'shelf', cols: [['id', 'int PRIMARY KEY'], ['title', 'text'], ['secret', 'boolean'], ['meaning', 'vector(3)']], rows: [
+  [1, 'Clocks and how to mend them', 'false', '[0.9,0,0.1]'], [2, 'Soup for a hundred guests', 'false', '[0.1,0.9,0]'], [3, 'When does the moon rise?', 'false', '[0.5,0,0.8]'],
+  [4, 'Cakes for a star party', 'false', '[0,0.7,0.6]'], [5, 'The sand in the hourglass', 'false', '[0.8,0.2,0]'], [6, 'Stars for beginners', 'false', '[0.1,0,0.9]'],
+  [7, 'Quick meals in ten minutes', 'false', '[0.5,0.8,0]'], [8, 'The secret of the clock tower', 'true', '[0.9,0,0.2]'],
+] }
+extraRows.shelf = [[9, 'A sundial in the garden', 'false', '[0.9,0.1,0.1]'], [10, 'A picnic at midnight', 'false', '[0.1,0.6,0.6]'], [11, 'What the stars say', 'true', '[0,0,0.9]'], [12, 'How to look at the moon', 'false', '[0.1,0,0.8]']]
+
+export function seed({ more = false, big = false, onShelf = false } = {}) {
+  if (onShelf) return `CREATE EXTENSION vector;\n${fill(shelf, more)}`
   if (big) return visits
-  return tables.map((t) => `CREATE TABLE ${t.name} (${t.cols.map((c) => c.join(' ')).join(', ')});\nINSERT INTO ${t.name} VALUES ${[...t.rows, ...(more ? extraRows[t.name] : [])].map((r) => `(${r.map(cell).join(', ')})`).join(', ')};`).join('\n')
+  return tables.map((t) => fill(t, more)).join('\n')
 }
 
 export type Doc = Record<string, unknown>
@@ -75,9 +85,10 @@ export type Ask = {
   /** use the table with 20,000 visits */ big?: boolean
   /** the way PostgreSQL would take: for this query, or for the reader's own */ plan?: { of?: string; avoid: string[] }
 }
-export type Asks = { db: 'sql' | 'mongo'; line: string; /** a query to play with */ first: string; big?: boolean; list: Ask[] }
+export type Asks = { db: 'sql' | 'mongo'; line: string; /** a query to play with */ first: string; big?: boolean; /** use the books with their meaning, and pgvector */ onShelf?: boolean; list: Ask[] }
 
 const pupils = 'pupils (id, name, tower, year)', books = 'books (id, title, shelf)', loans = 'loans (id, pupil_id, book_id, taken, back)'
+const onShelf = 'shelf (id, title, secret, meaning)'
 const docs = 'pupils { name, tower, year, clubs: […], trunk: [{ thing, count }] }'
 
 export const asks: Record<string, Asks> = {
@@ -252,6 +263,40 @@ export const asks: Record<string, Asks> = {
         hints: ['Start with `db.loans`, and keep only what is not back. Then there is less work for the next steps.', '`$lookup` needs `from`, `localField`, `foreignField` and `as`. It always gives you a list, so `$unwind` it.'],
         solution: "db.loans.aggregate([\n  { $match: { back: false } },\n  { $lookup: { from: 'pupils', localField: 'pupil', foreignField: '_id', as: 'who' } },\n  { $unwind: '$who' },\n  { $project: { _id: 0, name: '$who.name', book: 1 } }\n])",
         cost: 'This is a `LEFT JOIN`. If you need it in nearly every query, maybe the data belongs in one document, or in SQL.',
+      },
+    ],
+  },
+  'vector-databases': {
+    db: 'sql', onShelf: true, line: 'Eight books, each with its place on the map. Here the map has only three numbers, given by hand: how much is it about **time**, **food** and **stars**? A real model gives you hundreds, and nobody can say what a single one means.',
+    first: "SELECT title,\n  round((meaning <=> '[0, 1, 0]')::numeric, 2) AS distance\nFROM shelf\nORDER BY distance;",
+    list: [
+      {
+        id: 'about-time', title: 'Three books about time', level: 'Easy', ordered: true, uses: [onShelf],
+        story: ['Somebody asks for “something about time”. As numbers, that is `[1, 0, 0]`.', 'Show the `title` of the three closest books, the closest one first.'],
+        hints: ["`meaning <=> '[1, 0, 0]'` is the distance. Small means close.", 'The distance can stand in `ORDER BY`. You do not have to show it. Then `LIMIT 3`.'],
+        solution: "SELECT title\nFROM shelf\nORDER BY meaning <=> '[1, 0, 0]'\nLIMIT 3;",
+        cost: 'This is the whole search. The rest of the work is getting good numbers.',
+      },
+      {
+        id: 'may-read', title: 'Only what a pupil may read', level: 'Easy', ordered: true, uses: [onShelf],
+        story: ['The same question, `[1, 0, 0]`. But now a pupil asks, so no `secret` book may show up.', 'Again show the `title` of the three closest ones, the closest one first.'],
+        hints: ['A normal `WHERE` goes before `ORDER BY`.', '`secret` is true or false already. So `WHERE NOT secret` is enough.'],
+        solution: "SELECT title\nFROM shelf\nWHERE NOT secret\nORDER BY meaning <=> '[1, 0, 0]'\nLIMIT 3;",
+        cost: 'You still get three books. If you threw the secret one away afterwards, only two would be left.',
+      },
+      {
+        id: 'more-like-this', title: 'More like this one', level: 'Medium', ordered: true, uses: [onShelf],
+        story: ['A reader loved book number 4, “Cakes for a star party”. Show the `title` of the two books closest to it, the closest one first.', 'Of course, not the book itself. And no `secret` ones.'],
+        hints: ['You need the `meaning` of book 4. Get it with a small query in brackets: `(SELECT meaning FROM shelf WHERE id = 4)`.', 'Nothing is closer to a book than the book itself. So leave out `id = 4`.'],
+        solution: 'SELECT title\nFROM shelf\nWHERE id <> 4 AND NOT secret\nORDER BY meaning <=> (SELECT meaning FROM shelf WHERE id = 4)\nLIMIT 2;',
+        cost: 'So simple is “you may also like”. No model is needed for it, because the numbers are saved already.',
+      },
+      {
+        id: 'close-enough', title: 'Close enough, or nothing', level: 'Medium', uses: [onShelf],
+        story: ['`LIMIT` always gives you something, even if nothing fits. Now ask for stars, `[0, 0, 1]`, and show only books with a closeness of **more than 0.8**.', 'Show the `title` and the closeness, rounded to two places. Closeness is `1` minus the distance. `secret` books stay out.'],
+        hints: ["`1 - (meaning <=> '[0, 0, 1]')` is the closeness. You can use it in `WHERE` too.", 'To round it: `round((…)::numeric, 2)`.'],
+        solution: "SELECT title, round((1 - (meaning <=> '[0, 0, 1]'))::numeric, 2) AS closeness\nFROM shelf\nWHERE NOT secret\n  AND 1 - (meaning <=> '[0, 0, 1]') > 0.8;",
+        cost: 'Where the border lies depends on the model. Look at real questions before you choose a number.',
       },
     ],
   },

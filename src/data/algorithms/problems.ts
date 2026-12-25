@@ -13,6 +13,10 @@ export type Problem = {
   cost: string
   /** Where the Python version needs other words */
   py?: { hints?: string[]; cost?: string }
+  /** Code to start from, with a mistake in it. Python only */
+  given?: string
+  /** What to say when only the big example takes too long */
+  slow?: string
 }
 /** Python writes names with underscores: heaviestPair becomes heaviest_pair */
 export const pyName = (fn: string) => fn.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)

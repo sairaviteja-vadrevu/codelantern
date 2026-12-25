@@ -11,6 +11,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The file that keeps the site on people's devices. An old copy would hide new versions.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 # Python for the browser. Its version is part of the address.
 [[headers]]
   for = "/python/*"

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Codelantern",
+  "short_name": "Codelantern",
+  "description": "Hard developer ideas, told like you’re five. Then the real code.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3efff",
+  "theme_color": "#f3efff",
+  "lang": "en",
+  "categories": ["education", "developer"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My path", "url": "/path" },
+    { "name": "Interview practice", "url": "/interview" },
+    { "name": "Solve problems", "url": "/algorithms" }
+  ]
+}

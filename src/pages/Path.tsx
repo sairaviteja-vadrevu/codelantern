@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { problems } from '../data/algorithms/problems'
+import { fixes } from '../data/fixes'
 import { allStops, count, enough, idOf, known, path, state, type Know, type Stop } from '../data/path'
-import { project } from '../data/project'
+import { findStep } from '../data/projects'
 import { asks } from '../data/queries'
 import { finished, level } from '../data/skills'
 import { stories, storyBySlug } from '../data/stories'
@@ -15,12 +16,16 @@ type Card = { kind: string; name: string; to: string; say: string; go: string; c
 /** What a stop is called, and where it leads */
 function card(s: Stop, did: string[]): Card {
   if ('topic' in s) { const t = storyBySlug(s.topic)!; return { kind: 'Learn', name: t.topic, to: `/story/${s.topic}`, say: t.why, go: 'Learn it', color: t.color } }
-  if ('build' in s) { const n = project.findIndex((x) => x.slug === s.build), b = project[n]; return { kind: 'Build', name: b.name, to: `/project/${b.slug}`, say: `Step ${n + 1} of your own app. ${b.why[0]}`, go: 'Build it', color: 'sky' } }
+  if ('build' in s) { const { p, n } = findStep(s.build)!, b = p.steps[n]; return { kind: 'Build', name: b.name, to: `/project/${b.slug}`, say: `${p.name}, step ${n + 1}. ${b.why[0]}`, go: 'Build it', color: 'sky' } }
   if ('tell' in s) return { kind: 'Tell', name: 'Your work as a story', to: '/me#stories', say: 'Turn something you built into an interview answer. The link shortener is a good one.', go: 'Write it', color: 'pink' }
   if ('drill' in s) { const t = storyBySlug(s.drill)!; return { kind: 'Say it', name: `Questions about ${t.topic}`, to: `/interview?topic=${s.drill}`, say: `Answer out loud, then compare. Go on when you know ${enough} of them.`, go: 'Practise', color: 'yellow' } }
   if ('ask' in s) {
     const list = asks[s.ask].list, open = list.find((a) => !did.includes(`${s.ask}/${a.id}`)) ?? list[0]
     return { kind: 'Query', name: `${list.length} questions: ${storyBySlug(s.ask)!.topic}`, to: `/story/${s.ask}#${open.id}`, say: 'Write the queries yourself, and run them on the page.', go: 'Write queries', color: 'pink' }
+  }
+  if ('fix' in s) {
+    const list = fixes[s.fix], open = list.find((x) => !did.includes(`${s.fix}/${x.fn}`)) ?? list[0]
+    return { kind: 'Solve', name: list.map((x) => x.title).join(', '), to: `/story/${s.fix}#${open.fn}`, say: list.every((x) => x.given) ? 'Code with a real mistake in it. Find it, fix it, and run it on the page.' : 'Write the code in Python, and run it on the page.', go: 'Solve', color: 'orange' }
   }
   const list = s.fns.map((fn) => problems[s.solve].find((x) => x.fn === fn)!), open = list.find((x) => !did.includes(`${s.solve}/${x.fn}`)) ?? list[0]
   return { kind: 'Solve', name: list.map((x) => x.title.replace(/\.$/, '')).join(', '), to: `/algorithms/${s.solve}#${open.fn}`, say: `${list.length === 1 ? 'One coding problem' : `${list.length} coding problems`} about ${storyBySlug(s.solve)!.topic.toLowerCase()}. Try for 20 minutes before you open a hint.`, go: 'Solve', color: 'orange' }
@@ -28,7 +33,7 @@ function card(s: Stop, did: string[]): Card {
 
 export default function PathPage() {
   const p = useProgress()
-  const know: Know = { did: p.did, told: p.stories.filter(finished).length, asks: (slug) => asks[slug].list.map((a) => a.id) }
+  const know: Know = { did: p.did, told: p.stories.filter(finished).length, asks: (slug) => asks[slug].list.map((a) => a.id), fixes: (slug) => fixes[slug].map((x) => x.fn) }
   const at = (s: Stop) => state(s, know)
   const next = allStops.find((s) => at(s) === 'open')
   const c = next && card(next, p.did), [have, of] = next ? count(next, know) : [0, 0]
@@ -44,7 +49,7 @@ export default function PathPage() {
     <main id="main" className="wrap way">
       <header>
         <h1>My path to backend</h1>
-        <p>One clear order, from your first API to your first interview. Give it 8 to 10 hours a week and about a year. Faster is fine too.</p>
+        <p>One clear order, from your first API to your first interview. Give it 8 to 10 hours a week and about a year. The last two parts, about AI, come on top.</p>
       </header>
       <section className={`way-next c-${c?.color ?? 'lime'}`} aria-label="What to do next">
         <div className="way-bar" role="progressbar" aria-label="The whole path" aria-valuenow={past} aria-valuemin={0} aria-valuemax={allStops.length}><i style={{ width: `${(past / allStops.length) * 100}%` }} /></div>

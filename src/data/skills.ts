@@ -86,6 +86,28 @@ export const skillGroups: { name: string; skills: Skill[] }[] = [
       { slug: 'solid', name: 'SOLID and design patterns', say: 'code design', find: /\b(solid|design patterns?|refactor\w*|reusab\w+|clean code|legacy|shared library)\b/i, can: ['I have cleaned up old code without breaking it', 'I can explain one of the five rules with my own code', 'I can add a new feature without changing the old files'] },
     ],
   },
+  {
+    name: 'Many things at once',
+    skills: [
+      { slug: 'concurrency', name: 'Concurrency and parallelism', say: 'concurrency', find: /\b(concurren(cy|t)(?! users)|parallel\w*|at the same time|promise\.all|gather)\b/i, can: ['I have made several requests at the same time, for example with `Promise.all`', 'I can explain concurrency and parallelism with an example from the kitchen', 'I can find out if a slow program is waiting or working'] },
+      { slug: 'threads', name: 'Threads and processes', say: 'threads and processes', find: /\b(threads?(?<!comment threads?)|multi-?thread\w*|multi-?process\w*|the gil|web workers?|thread pool)\b/i, can: ['I have used a web worker, a thread or a process pool', 'I can explain the GIL, and when it does not matter', 'I can write a pool of workers that take jobs from a queue'] },
+      { slug: 'race-conditions', name: 'Race conditions and locks', say: 'race conditions', find: /\b(race conditions?|mutex\w*|locks?|double (booking|click|submit)s?|sold twice|for update|optimistic (locking|updates?))\b/i, can: ['I have fixed something that only went wrong when two things happened at once', 'I can explain why a lock in Python does not help with four servers', 'I can sell the last seat only once, with one line of SQL'] },
+      { slug: 'deadlocks', name: 'Deadlocks', say: 'deadlocks', find: /\b(dead-?locks?|lock (order\w*|timeouts?))\b/i, can: ['I have seen an app that stopped answering, without any error', 'I can explain why one order for all locks is enough', 'I can write a transaction that tries again after a deadlock'] },
+      { slug: 'async-python', name: 'Async Python', say: 'async Python', find: /\b(asyncio|async python|aiohttp|semaphores?|httpx)\b/i, can: ['I have written `async def` and `await` in Python', 'I can explain what one slow line does to an async server', 'I can ask 1,000 addresses, ten at a time, with a timeout'] },
+    ],
+  },
+  {
+    name: 'AI',
+    skills: [
+      { slug: 'llm', name: 'How an LLM works', say: 'working with LLMs', find: /\b(llms?|gpt|claude|gemini|language models?|chatbots?|openai|anthropic|prompts?|generative ai)\b/i, can: ['I have called an LLM from my own code', 'I can explain why a model makes things up', 'I can build an API that streams an answer and hides the key'] },
+      { slug: 'tokens', name: 'Tokens and context', say: 'tokens and context windows', find: /\b(tokeni[sz]\w+|context windows?|token (limits?|counts?|costs?))\b/i, can: ['I have looked at how many tokens my prompts use', 'I can explain why a long chat gets slower and more expensive', 'I can keep a long chat inside a limit without losing the important part'] },
+      { slug: 'embeddings', name: 'Embeddings', say: 'embeddings', find: /\b(embeddings?|semantic search|cosine similarity)\b/i, can: ['I have turned texts into vectors with a model', 'I can explain what it means that two texts are close', 'I can build a search that finds other words with the same meaning'] },
+      { slug: 'vector-databases', name: 'Vector databases', say: 'vector databases', find: /\b(vector (databases?|dbs?|stores?|search)|pgvector|pinecone|qdrant|weaviate|chroma ?db|hnsw)\b/i, can: ['I have used pgvector or another vector database', 'I can explain what an HNSW index gives and what it costs', 'I can search by meaning, and only in what a person may read'] },
+      { slug: 'rag', name: 'RAG', say: 'RAG', find: /\b(rag|retrieval|knowledge bases?|chunk(s|ing)?)\b/i, can: ['I have let a model answer from my own documents', 'I can explain each step from a file to an answer', 'I can find out if the search or the model made the mistake'] },
+      { slug: 'agents', name: 'Tools and agents', say: 'AI agents', find: /\b(ai agents?|agentic|tool (use|calls?|calling)|function calling|mcp|langchain|prompt injection)\b/i, can: ['I have given a model a tool that calls my code', 'I can explain what prompt injection is, and what limits the damage', 'I can build an agent loop with a limit and a person who says yes'] },
+      { slug: 'ai-quality', name: 'Testing AI: quality, cost, safety', say: 'testing AI features', find: /\b(evals?|llm (tests?|judges?)|prompt cach(e|ing)|guardrails?)\b/i, can: ['I have checked the same questions before and after a prompt change', 'I can explain why comparing whole texts does not work here', 'I can build an exam, and follow the price and time of each answer'] },
+    ],
+  },
 ]
 export const skills = skillGroups.flatMap((g) => g.skills)
 

@@ -1,0 +1,9 @@
+# Caddy gets the HTTPS certificate by itself, and renews it
+{$SITE} {
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy app:8000 {
+		flush_interval -1 # send every piece of an answer at once
+	}
+}

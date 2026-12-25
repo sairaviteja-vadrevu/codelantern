@@ -1,0 +1,10 @@
+anthropic==2.25.0
+argon2-cffi==25.1.0
+fastapi==0.168.4
+httpx==0.29.0
+psycopg-pool==3.3.4
+psycopg[binary]==3.3.11
+pypdf==7.4.2
+pytest==9.2.0
+python-multipart==0.0.37
+uvicorn==0.58.0
