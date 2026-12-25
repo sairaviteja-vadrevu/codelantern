@@ -7,6 +7,7 @@ import { stories, storyBySlug } from '../data/stories'
 import { bringBack, day, markDid, putOff, useProgress } from '../store'
 import { Link, Rich } from '../ui/bits'
 import { Code, inLang } from '../ui/Code'
+import { PathCrumb, PathTurn, useKeep } from '../ui/OnPath'
 import { Cover } from '../ui/Tale'
 
 const all = stories.flatMap((s) => (extras[s.slug]?.interview ?? algos.find((a) => a.slug === s.slug)?.interview ?? []).map((x, i) => ({ ...x, slug: s.slug, id: `${s.slug}-${'was' in x && x.was !== undefined ? x.was : i}` })))
@@ -15,7 +16,7 @@ const all = stories.flatMap((s) => (extras[s.slug]?.interview ?? algos.find((a) 
 export default function InterviewPage() {
   const [params, setParams] = useSearchParams()
   const topic = storyBySlug(params.get('topic') ?? undefined)
-  const p = useProgress()
+  const p = useProgress(), keep = useKeep()
   const list = topic ? all.filter((x) => x.slug === topic.slug) : all
   const knows = (id: string) => p.did.includes(`drill/${id}`)
   const known = list.filter((x) => knows(x.id)).length
@@ -34,6 +35,7 @@ export default function InterviewPage() {
   return (
     <main id="main" className="wrap drill-page">
       <header>
+        <PathCrumb />
         <h1>Interview practice</h1>
         <p>Say your answer out loud, as if to a five-year-old. Then compare.</p>
         <label className="drill-pick">Topic
@@ -46,7 +48,7 @@ export default function InterviewPage() {
       </header>
       {x ? (
         <article className={`drill sheet c-${story!.color}`} key={x.id} ref={box} tabIndex={-1} aria-label="Question">
-          <div className="drill-q"><h2>{x.q}</h2><Link to={`/story/${x.slug}`} viewTransition aria-label={`Hint: the story “${story!.title}”`}><Cover story={story!} /><span>Need a hint?</span></Link></div>
+          <div className="drill-q"><h2>{x.q}</h2><Link to={keep(`/story/${x.slug}`)} viewTransition aria-label={`Hint: the story “${story!.title}”`}><Cover story={story!} /><span>Need a hint?</span></Link></div>
           {!open ? <button type="button" className="btn hot big" onClick={() => { moved.current = true; setOpen(true) }}>Show a strong answer</button> : <>
             <p className="like"><b>In one breath:</b> {real[x.slug].keep}</p>
             <div className="reply">
@@ -69,6 +71,7 @@ export default function InterviewPage() {
           <p>{topic ? <Link to="/interview">Practise every topic</Link> : <Link to="/cheatsheet" viewTransition>Read the cheat sheet once more before the interview</Link>}</p>
         </article>
       )}
+      <PathTurn />
     </main>
   )
 }

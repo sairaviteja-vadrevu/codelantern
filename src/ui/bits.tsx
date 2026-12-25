@@ -53,9 +53,9 @@ export const useGo = () => {
 export { Link }
 
 /** In-page link that goes through the router, so scroll restoration does not undo it */
-export function Jump({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+export function Jump({ to, className, current, onClick, children }: { to: string; className?: string; /** for tabs: this one is open */ current?: boolean; onClick?: () => void; children: ReactNode }) {
   const { search } = useLocation()
-  return <Link to={{ search, hash: to }} className={className}>{children}</Link>
+  return <Link to={{ search, hash: to }} className={className} onClick={onClick} aria-current={current ? 'true' : undefined}>{children}</Link>
 }
 
 /** Tabs that show one part of a lesson at a time. The address keeps the part, so links and Back work. */

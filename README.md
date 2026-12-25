@@ -47,9 +47,15 @@ Every step in `hops.ts` has one task (`do`). The machine for that step shows onl
 
 It is off in `npm run dev`. `npm run preview` does use it, so a page there may be the saved one: press "Use it now", or clear the site data. To take the offline part away for good, do not just delete `sw.js`: publish one that unregisters itself, or devices keep the old site.
 
+## A topic page
+
+`src/pages/StoryPage.tsx` has three tabs: Story, Code and Quiz. Each shows only its own part. The address keeps the open tab (`#story`, `#code`, `#quiz`), and a link to a smaller part, such as `#play` or one problem, opens the right tab. When you add a part, add its id to `inTab`. Story or Code is remembered as the tab to start with.
+
 ## The backend path
 
 `/path` leads through topics, database questions, coding problems, the project and interview questions in one order. The order is in `src/data/path.ts`. A test checks that every stop exists and that nothing is asked before it is explained. What counts as finished comes from the reader's saved progress.
+
+Pages opened from the path carry their stop in the address, as `?on=topic-git`. `src/ui/OnPath.tsx` reads it and shows the next stop instead of the next chapter. Without it, a page behaves as part of Learn. A new kind of page on the path needs `PathCrumb` and `PathTurn`, and `useKeep` around links that belong to the same stop.
 
 ## The guided projects
 

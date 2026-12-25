@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { allStops, count, idOf, known, path, state } from '../../src/data/path.ts'
+import { allStops, count, idOf, known, nextAfter, path, state, stopById } from '../../src/data/path.ts'
 import { fixes } from '../../src/data/fixes.ts'
 import { problems } from '../../src/data/algorithms/problems.ts'
 import { documents } from '../../src/data/documents.ts'
@@ -41,4 +41,14 @@ test('what counts as finished', () => {
   assert.equal(state({ topic: 'ssh' }, know(['skip/topic-ssh'])), 'skipped')
   assert.equal(state({ topic: 'ssh' }, know(['skip/topic-ssh', 'story/ssh'])), 'done')
   assert.deepEqual(known(know(['story/apis', 'skip/topic-git']), (s) => ['apis', 'git', 'cache', 'browser'].includes(s)).map(idOf), ['topic-cache'])
+})
+test('after a stop comes the next open one of the path, never the next chapter', () => {
+  const next = (id, did = []) => { const s = nextAfter(stopById(id), know(did)); return s && idOf(s) }
+  assert.equal(next('topic-request'), 'topic-apis')
+  assert.equal(next('topic-request', ['story/request', 'story/apis', 'skip/build-first']), 'topic-git')
+  // At the end it goes back to what was left open, and when nothing is left there is no next
+  assert.equal(next(idOf(allStops.at(-1))), 'topic-request')
+  assert.equal(next('topic-request', allStops.map((s) => `skip/${idOf(s)}`)), undefined)
+  assert.equal(stopById('topic-nothing'), undefined)
+  assert.equal(stopById(null), undefined)
 })

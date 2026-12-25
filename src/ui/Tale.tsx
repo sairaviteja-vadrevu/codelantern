@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import { stories, type Art, type Scene, type Story, type Thing } from '../data/stories'
 import { markDid, useProgress } from '../store'
-import { Link } from './bits'
+import { Jump, Link } from './bits'
 import { Backdrop, Draw, tall, Waves } from './cast'
 import './tale.css'
 
@@ -60,7 +60,7 @@ const name = (t: Thing) => `${names[t.art] ?? t.art[0].toUpperCase() + t.art.sli
 const pitch: Partial<Record<Art, number>> = { mira: 1.45, tobin: 1.25, juno: 1.6, rafe: 1.05, alder: 0.85, hazel: 1.2, orla: 0.75, button: 0.7, grim: 0.4, linden: 0.6, castle: 0.3, vera: 1.1, nell: 1.55, willa: 0.8 }
 
 /** Reads one chapter: a picture, a line or two, and one thing to tap. */
-export function Tale({ story }: { story: Story }) {
+export function Tale({ story, way }: { story: Story; /** where to go after it, when that is not the next chapter */ way?: { label: string; name: string; to: string; color: string } }) {
   const [i, setI] = useState(0)
   const [prev, setPrev] = useState<number>()
   const [hint, setHint] = useState<{ text?: string; n: number }>({ n: 0 })
@@ -113,10 +113,11 @@ export function Tale({ story }: { story: Story }) {
           <p className="tale-then" tabIndex={-1}>{story.then}</p>
           <div className="tale-next">
             <div className="tale-choose">
-              <a className="btn hot big" href="#real">Now see it for real</a>
+              <Jump className="btn hot big" to="real">Now see it for real</Jump>
               <button type="button" className="btn big" onClick={() => go(0)}><RotateCcw />Read it again</button>
             </div>
-            {!last && <Link to={`/story/${next.slug}`} viewTransition className={`tale-card c-${next.color}`}><Cover story={next} /><span>Next: {next.title}<small>{next.topic}</small></span></Link>}
+            {way ? <Link to={way.to} viewTransition className={`tale-card c-${way.color}`}><span>{way.name}<small>{way.label}</small></span></Link>
+              : !last && <Link to={`/story/${next.slug}`} viewTransition className={`tale-card c-${next.color}`}><Cover story={next} /><span>Next: {next.title}<small>{next.topic}</small></span></Link>}
           </div>
         </div>
       ) : <>

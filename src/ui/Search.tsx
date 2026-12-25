@@ -21,7 +21,7 @@ const index: Hit[] = [
   { to: '/install', title: 'Install the app', kind: 'App', text: 'Its own icon and window on your phone or computer. Lessons, Python and SQL without a connection.' },
   { to: '/me', title: 'My skills', kind: 'Practice', text: 'The skills check: what you already know, what to learn next, and how to tell your work as interview stories.' },
   ...stories.flatMap((s) => extras[s.slug] ? [
-    ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#code`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
+    ...extras[s.slug]!.examples.map((e) => ({ to: `/story/${s.slug}#examples`, title: `${s.topic} in code: ${e.tab}`, kind: 'Code', text: `${e.title}. ${[...e.packages, ...(e.py?.packages ? ['Python', ...e.py.packages] : [])].join(', ')}` })),
     ...extras[s.slug]!.interview.map((x) => ({ to: `/interview?topic=${s.slug}`, title: x.q, kind: 'Interview', text: x.answer.join(' ').replace(/[*`]/g, '') })),
   ] : []),
   ...Object.entries(asks).flatMap(([slug, a]) => a.list.map((x) => ({ to: `/story/${slug}#${x.id}`, title: x.title, kind: 'Problem', text: x.story[0].replace(/[*`]/g, '') }))),

@@ -4,6 +4,7 @@ import type { Example, Interview } from '../data/build'
 import { version } from '../data/build'
 import { setLang, useProgress, type Lang } from '../store'
 import { Link, Rich, Seg } from './bits'
+import { useKeep } from './OnPath'
 
 export function CopyBtn({ text, what }: { text: string; what?: string }) {
   const [s, setS] = useState<'Copy' | 'Copied' | 'Select it by hand'>('Copy')
@@ -74,7 +75,7 @@ export function Examples({ list: all }: { list: Example[] }) {
   // The backend comes first, whatever order a lesson was written in
   const list = [...all].sort((a, b) => +(b.tab === 'Backend') - +(a.tab === 'Backend'))
   const [id, setId] = useState(list[0].id)
-  const { lang } = useProgress()
+  const { lang } = useProgress(), keep = useKeep()
   const base = list.find((x) => x.id === id)!
   const py = lang === 'py' && base.py
   const e = py ? { ...base, ...py } : base
@@ -94,7 +95,7 @@ export function Examples({ list: all }: { list: Example[] }) {
           <ul className="notes">{e.notes.map((n) => <li key={n}><Rich text={n} /></li>)}</ul>
           <p className="oops"><strong>Easy mistake:</strong> <Rich text={e.mistake} /></p>
           <p className="tested">{e.packages.length > 0 && `Tested with ${names.format(e.packages.map((p) => version(p, e.only ?? (py && py.packages ? 'py' : 'js'))))}. `}{e.check}</p>
-          {e.more && <p className="about-more"><Link className="btn hot" to={e.more.to} viewTransition>{e.more.label}</Link></p>}
+          {e.more && <p className="about-more"><Link className="btn hot" to={keep(e.more.to)} viewTransition>{e.more.label}</Link></p>}
         </div>
         <Code files={e.files} />
       </div>

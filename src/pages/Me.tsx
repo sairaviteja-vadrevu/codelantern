@@ -6,6 +6,13 @@ import { storyBySlug } from '../data/stories'
 import { backup, day, read, restore, type Progress, dropStory, markAsked, saveStory, setCan, useProgress } from '../store'
 import { Link, Rich } from '../ui/bits'
 import { CopyBtn } from '../ui/Code'
+import { PathCrumb, PathTurn, useKeep } from '../ui/OnPath'
+
+/** Moves between the views of this page, and stays on My path if the reader came from there */
+function useMe() {
+  const [params, set] = useSearchParams(), on = params.get('on')
+  return (to: Record<string, string>, how?: { replace: boolean }) => set(on ? { ...to, on } : to, how)
+}
 
 const hasLesson = (slug: string) => !!storyBySlug(slug)
 const names: Record<Level, string> = { strong: 'Strong', some: 'Started', new: 'New to me' }
@@ -31,7 +38,7 @@ function useFocus(key: string) {
 }
 
 function Ask({ slug }: { slug: string }) {
-  const p = useProgress(), [, go] = useSearchParams(), h = useFocus(slug)
+  const p = useProgress(), go = useMe(), keep = useKeep(), h = useFocus(slug)
   const i = skills.findIndex((s) => s.slug === slug), skill = skills[i]
   const group = skillGroups.find((g) => g.skills.includes(skill))!
   const open = (s: { slug: string }) => s.slug !== slug && !p.asked.includes(s.slug)
@@ -52,14 +59,14 @@ function Ask({ slug }: { slug: string }) {
       </div>
       <div className="me-go">
         <button type="button" className="btn hot big" onClick={() => { markAsked(slug); go(next ? { check: next.slug } : {}) }}>{!next ? 'Show my sky' : any ? 'Next' : 'None of these yet'}</button>
-        <Link to="/me">Stop here for now</Link>
+        <Link to={keep('/me')}>Stop here for now</Link>
       </div>
     </section>
   )
 }
 
 function Tell({ story, part }: { story: WorkStory; part: number }) {
-  const [, go] = useSearchParams(), h = useFocus(String(part)), q = parts[part], last = part === parts.length - 1
+  const go = useMe(), keep = useKeep(), h = useFocus(String(part)), q = parts[part], last = part === parts.length - 1
   return (
     <form className="me-ask sheet" onSubmit={(e) => { e.preventDefault(); go(last || finished(story) ? { story: story.id } : { story: story.id, part: String(part + 2) }) }}>
       <div className="me-bar" role="progressbar" aria-label="Parts of the story" aria-valuenow={part + 1} aria-valuemin={0} aria-valuemax={4}><i style={{ width: `${(part + 1) * 25}%` }} /></div>
@@ -70,14 +77,14 @@ function Tell({ story, part }: { story: WorkStory; part: number }) {
       <p id="tell-example" className="me-example"><b>For example:</b> {q.example}</p>
       <div className="me-go">
         <button type="submit" className="btn hot big" disabled={!story[q.key].trim()}>{last || finished(story) ? 'Read my story' : 'Next'}</button>
-        <Link to="/me#stories">Finish it later</Link>
+        <Link to={keep('/me#stories')}>Finish it later</Link>
       </div>
     </form>
   )
 }
 
 function Told({ story }: { story: WorkStory }) {
-  const p = useProgress(), [, go] = useSearchParams(), h = useFocus('told'), [sure, setSure] = useState(false)
+  const p = useProgress(), go = useMe(), keep = useKeep(), h = useFocus('told'), [sure, setSure] = useState(false)
   const text = parts.map((q) => story[q.key].trim()).join('\n\n')
   const secs = Math.max(10, Math.round(text.split(/\s+/).length / 2.3 / 10) * 10)
   const found = shows(story), tips = advice(story), fresh = found.filter((s) => !p.can.includes(`${s.slug}/0`))
@@ -86,7 +93,7 @@ function Told({ story }: { story: WorkStory }) {
     <article className="me-ask sheet">
       <h1 ref={h} tabIndex={-1}>Your story</h1>
       <p>About {secs < 60 ? `${secs} seconds` : `${Math.round(secs / 30) / 2} minutes`.replace(/^1 minutes/, '1 minute')} out loud. It answers “Tell me about something you are proud of” and “Tell me about a hard problem”.</p>
-      <dl className="me-story">{parts.map((q, n) => <div key={q.key}><dt>{q.ask}</dt><dd>{story[q.key]}</dd><dd><Link to={`/me?story=${story.id}&part=${n + 1}`} aria-label={`Change: ${q.ask}`}>Change</Link></dd></div>)}</dl>
+      <dl className="me-story">{parts.map((q, n) => <div key={q.key}><dt>{q.ask}</dt><dd>{story[q.key]}</dd><dd><Link to={keep(`/me?story=${story.id}&part=${n + 1}`)} aria-label={`Change: ${q.ask}`}>Change</Link></dd></div>)}</dl>
       {tips.length > 0 && <div className="me-note c-yellow"><h2>Make it stronger</h2><ul>{tips.map((t) => <li key={t}>{t}</li>)}</ul></div>}
       <div className="me-note c-lime">
         <h2>{found.length ? 'What this story shows' : 'No skills found yet'}</h2>
@@ -98,7 +105,7 @@ function Told({ story }: { story: WorkStory }) {
       </div>
       <div className="me-go">
         <CopyBtn text={text} what="your story" />
-        <Link to="/me#stories">Back to my skills</Link>
+        <Link to={keep('/me#stories')}>Back to my skills</Link>
         {sure ? <button type="button" className="btn small" onClick={() => { dropStory(story.id); go({}, { replace: true }) }}>Yes, delete it</button> : <button type="button" className="btn small" onClick={() => setSure(true)}>Delete</button>}
       </div>
     </article>
@@ -106,7 +113,7 @@ function Told({ story }: { story: WorkStory }) {
 }
 
 function Sky() {
-  const p = useProgress(), [, go] = useSearchParams()
+  const p = useProgress(), go = useMe(), keep = useKeep()
   const begun = p.asked.length > 0
   const first = skills.find((s) => !p.asked.includes(s.slug))
   const at = (l: Level) => skills.filter((s) => level(p.can, s.slug) === l)
@@ -125,7 +132,7 @@ function Sky() {
           {skillGroups.map((g) => (
             <section key={g.name}>
               <h2>{g.name}</h2>
-              <ul>{g.skills.map((s) => { const l = level(p.can, s.slug); return <li key={s.slug}><Link to={`/me?check=${s.slug}`} aria-label={`${s.name}: ${names[l]}. Change`}><Star level={l} />{s.name}</Link></li> })}</ul>
+              <ul>{g.skills.map((s) => { const l = level(p.can, s.slug); return <li key={s.slug}><Link to={keep(`/me?check=${s.slug}`)} aria-label={`${s.name}: ${names[l]}. Change`}><Star level={l} />{s.name}</Link></li> })}</ul>
             </section>
           ))}
         </div>
@@ -152,7 +159,7 @@ function Sky() {
       <section id="stories">
         <h2>Tell your work as a story</h2>
         <p>Four short questions turn something you built into an interview answer, and show the skills hiding in it.</p>
-        {told.length > 0 && <ul className="me-told">{told.map((s) => <li key={s.id}><Link to={finished(s) ? `/me?story=${s.id}` : `/me?story=${s.id}&part=${parts.findIndex((q) => !s[q.key].trim()) + 1}`}><b>{s.made.trim() || 'A story without a start'}</b><span>{finished(s) ? 'Ready to tell' : 'Not finished yet'}</span></Link></li>)}</ul>}
+        {told.length > 0 && <ul className="me-told">{told.map((s) => <li key={s.id}><Link to={keep(finished(s) ? `/me?story=${s.id}` : `/me?story=${s.id}&part=${parts.findIndex((q) => !s[q.key].trim()) + 1}`)}><b>{s.made.trim() || 'A story without a start'}</b><span>{finished(s) ? 'Ready to tell' : 'Not finished yet'}</span></Link></li>)}</ul>}
         <button type="button" className="btn big" onClick={() => go({ story: newId(), part: '1' })}>{told.length ? 'Tell another one' : 'Tell my first story'}</button>
         {told.length < 3 && <p>Three good stories are enough for most interviews.</p>}
       </section>
@@ -207,7 +214,9 @@ export default function Me() {
   useEffect(() => { document.title = 'My skills | Codelantern' }, [])
   return (
     <main id="main" className="wrap me">
+      <PathCrumb />
       {check ? <Ask slug={check.slug} /> : story && parts[part] ? <Tell story={story} part={part} /> : story && written(story) ? <Told story={story} /> : <Sky />}
+      <PathTurn />
     </main>
   )
 }

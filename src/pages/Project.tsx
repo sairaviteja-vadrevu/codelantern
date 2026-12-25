@@ -7,6 +7,7 @@ import { storyBySlug } from '../data/stories'
 import { markDid, useProgress } from '../store'
 import { Link, Rich, useGo } from '../ui/bits'
 import { Code, CopyBtn } from '../ui/Code'
+import { PathCrumb, useKeep, useStop } from '../ui/OnPath'
 import { Stage } from '../ui/Tale'
 import NotFound from './NotFound'
 import '../ui/project.css'
@@ -43,7 +44,7 @@ export default function ProjectPage() {
 function Page({ p, n, intro }: { p: Project; n: number; intro: boolean }) {
   const s = p.steps[n], last = n === p.steps.length - 1
   const { did } = useProgress()
-  const go = useGo()
+  const go = useGo(), keep = useKeep(), at = useStop(), way = at?.here ? at : null
   const files = useMemo(() => filesOf(p, n), [p, n])
   useEffect(() => { document.title = `${s.name} | ${p.name} | Codelantern` }, [p, s])
   return (
@@ -51,6 +52,7 @@ function Page({ p, n, intro }: { p: Project; n: number; intro: boolean }) {
       <Steps p={p} n={n} />
       <main id="main" className="project">
         <header className="learn-head">
+          <PathCrumb />
           <p className="project-of">{n === 0 || intro ? `${p.build}. ` : ''}Step {n + 1} of {p.steps.length}</p>
           <h1>{s.name}</h1>
           {(n === 0 || intro) && <p className="learn-what">{p.line}</p>}
@@ -59,7 +61,7 @@ function Page({ p, n, intro }: { p: Project; n: number; intro: boolean }) {
         <section>
           <h2>Why this step</h2>
           {s.why.map((x) => <p key={x}><Rich text={x} /></p>)}
-          <p className="project-lessons">New to these ideas? {s.lessons.map((l) => <Link key={l} to={`/story/${l}`} viewTransition>{storyBySlug(l)!.topic}</Link>)}</p>
+          <p className="project-lessons">New to these ideas? {s.lessons.map((l) => <Link key={l} to={keep(`/story/${l}`)} viewTransition>{storyBySlug(l)!.topic}</Link>)}</p>
         </section>
         <section>
           <h2>Write the code</h2>
@@ -90,9 +92,11 @@ function Page({ p, n, intro }: { p: Project; n: number; intro: boolean }) {
           <p><Link to="/me" viewTransition>Write your own version in My skills</Link></p>
         </section>}
         <div className="project-end">
-          {!last && <button type="button" className="btn hot big" onClick={() => { markDid('project', s.slug); go(`/project/${p.steps[n + 1].slug}`) }}>It works. Next step</button>}
-          {last && (done(did, s) ? <p role="status"><b>You built all of it.</b> Well done.</p> : <button type="button" className="btn hot big" onClick={() => markDid('project', s.slug)}>It works. I am done!</button>)}
-          {n > 0 && <Link to={`/project/${p.steps[n - 1].slug}`} viewTransition><ArrowLeft aria-hidden />{p.steps[n - 1].name}</Link>}
+          {way && <button type="button" className="btn hot big" onClick={() => { markDid('project', s.slug); go(way.to.to) }}>It works. Go on</button>}
+          {way && <p>Next on my path: <b>{way.to.name}</b></p>}
+          {!way && !last && <button type="button" className="btn hot big" onClick={() => { markDid('project', s.slug); go(`/project/${p.steps[n + 1].slug}`) }}>It works. Next step</button>}
+          {!way && last && (done(did, s) ? <p role="status"><b>You built all of it.</b> Well done.</p> : <button type="button" className="btn hot big" onClick={() => markDid('project', s.slug)}>It works. I am done!</button>)}
+          {!way && n > 0 && <Link to={`/project/${p.steps[n - 1].slug}`} viewTransition><ArrowLeft aria-hidden />{p.steps[n - 1].name}</Link>}
         </div>
       </main>
     </div>

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import type { Hop } from '../data/hops'
 import { labs } from '../labs'
 import { markDid, markSeen, useProgress } from '../store'
-import { reduced, Rich } from './bits'
+import { Jump, reduced, Rich } from './bits'
 import { CopyBtn } from './Code'
 
 /** A small machine with one task for each step. It opens where the reader stopped. */
@@ -59,7 +59,7 @@ export function Play({ hop }: { hop: Hop }) {
             <button type="button" className="btn icon" aria-label="Previous step" disabled={step === 0} onClick={() => goto(step - 1)}><ArrowLeft /></button>
             {step < last
               ? <button type="button" className={`btn ${over ? 'hot' : ''}`} onClick={() => goto(step + 1)}>Next step<ArrowRight /></button>
-              : <a href="#quiz" className={`btn ${over ? 'hot' : ''}`}>Take the quiz<ArrowRight /></a>}
+              : <Jump to="code" className={`btn ${over ? 'hot' : ''}`}>Now the code<ArrowRight /></Jump>}
           </div>
         </div>
       </div>

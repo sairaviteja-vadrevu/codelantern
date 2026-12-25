@@ -30,9 +30,10 @@ export default function Shell() {
     try { localStorage.setItem('ten-hops:theme', t) } catch { /* not remembered in private mode */ }
   }
   // Tell keyboard and screen reader users that the page changed
-  const page = useLocation().pathname
-  const route = page === '/path'
-  const learn = page === '/' || page.startsWith('/story')
+  const { pathname: page, search: query } = useLocation()
+  // Lessons opened from My path belong to it
+  const route = page === '/path' || new URLSearchParams(query).has('on')
+  const learn = !route && (page === '/' || page.startsWith('/story'))
   const deep = !learn && !route && page !== '/install'
   const shown = useRef(page)
   useEffect(() => {

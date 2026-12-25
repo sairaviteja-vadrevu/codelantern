@@ -79,6 +79,7 @@ export const path: Part[] = [
 
 export const idOf = (s: Stop) => ('topic' in s ? `topic-${s.topic}` : 'ask' in s ? `ask-${s.ask}` : 'build' in s ? `build-${s.build}` : 'fix' in s ? `fix-${s.fix}` : 'solve' in s ? `solve-${s.fns[0]}` : 'drill' in s ? `drill-${s.drill}` : 'tell')
 export const allStops = path.flatMap((p) => p.stops)
+export const stopById = (id: string | null) => allStops.find((s) => idOf(s) === id)
 
 export type Know = { did: string[]; /** finished work stories */ told: number; /** ids of the questions of a database topic */ asks: (slug: string) => string[]; /** names of the problems of a topic about many things at once */ fixes: (slug: string) => string[] }
 /** How far the reader is with one stop */
@@ -99,3 +100,8 @@ export function state(s: Stop, k: Know): State {
 }
 /** Topics the reader is strong in, by their own skills check, and has not finished here */
 export const known = (k: Know, strong: (slug: string) => boolean) => allStops.filter((s) => 'topic' in s && state(s, k) === 'open' && strong(s.topic))
+/** The next open stop after this one. When the rest is finished, the first one that was left open. */
+export function nextAfter(s: Stop, k: Know) {
+  const i = allStops.indexOf(s)
+  return [...allStops.slice(i + 1), ...allStops.slice(0, i)].find((x) => state(x, k) === 'open')
+}

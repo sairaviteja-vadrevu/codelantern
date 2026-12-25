@@ -6,6 +6,7 @@ import { Link, Parts, Rich, Seg } from '../ui/bits'
 import { setLang, useProgress } from '../store'
 import { algoLangs, InterviewSet } from '../ui/Code'
 import { Pip } from '../ui/art'
+import { PathCrumb, PathTurn, useKeep, useStop } from '../ui/OnPath'
 import { Player } from '../ui/Player'
 import { ProblemCard } from '../ui/Problem'
 import NotFound from './NotFound'
@@ -20,12 +21,13 @@ function Lesson({ a }: { a: Algo }) {
   const { lang } = useProgress()
   const hash = useLocation().hash.slice(1)
   const part = hash === 'interview' ? hash : hash === 'solve' || a.problems.some((p) => p.fn === hash) ? 'solve' : 'watch'
+  const at = useStop(), keep = useKeep()
   const next = algos[algos.indexOf(a) + 1]
   return (
     <main id="main" className={`c-${a.color}`}>
       <header className="hop-head algo-head">
         <div className="wrap">
-          <div><h1>{a.title}</h1><p>{a.line} <Link to={`/story/${a.slug}`} viewTransition>See it as a story</Link></p>
+          <div><PathCrumb /><h1>{a.title}</h1><p>{a.line} <Link to={keep(`/story/${a.slug}`)} viewTransition>See it as a story</Link></p>
             <Parts now={part} list={[['watch', 'Watch'], ['solve', 'Solve'], ['interview', 'Interview']]} />
           </div>
         </div>
@@ -64,13 +66,13 @@ function Lesson({ a }: { a: Algo }) {
         </div>
       </section>}
 
-      <Link to={next ? `/algorithms/${next.slug}` : '/algorithms'} viewTransition className={`next c-${next?.color ?? 'yellow'}`}>
+      {at ? <div className="wrap algo-way"><PathTurn /></div> : <Link to={next ? `/algorithms/${next.slug}` : '/algorithms'} viewTransition className={`next c-${next?.color ?? 'yellow'}`}>
         <div className="wrap">
           <Pip width={84} style={{ flex: 'none' }} mood={next ? 'ok' : 'yay'} />
           <div><h2>{next ? `Next: ${next.name}` : 'That is all of them. Back to the list'}</h2></div>
           <ArrowRight className="go" strokeWidth={3} aria-hidden />
         </div>
-      </Link>
+      </Link>}
     </main>
   )
 }

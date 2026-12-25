@@ -14,8 +14,7 @@
 .way-skip { min-height: 44px; padding: 0 4px; border: 0; background: none; color: inherit; font: 600 1rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
 .way-know { display: grid; justify-items: start; gap: 12px; padding: clamp(18px, 2.4vw, 26px) }
 .way-know h2 { font-size: 1.4rem }
-.way-check a, .way-off a { font-weight: 600 }
-.way-off { max-width: 44em; line-height: 1.7 }
+.way-check a { font-weight: 600 }
 .way-parts { display: grid; gap: 12px }
 .way-parts summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px clamp(14px, 2.4vw, 24px); cursor: pointer; list-style: none }
 .way-parts summary::-webkit-details-marker { display: none }
