@@ -4,6 +4,11 @@ import apisErrors from '../../../examples/apis/errors.py?raw'
 import apisTest from '../../../examples/apis/test_main.py?raw'
 import loginsMain from '../../../examples/logins/main.py?raw'
 import loginsPasswords from '../../../examples/logins/passwords.py?raw'
+import jwtMain from '../../../examples/jwt/main.py?raw'
+import jwtTokens from '../../../examples/jwt/tokens.py?raw'
+import oauthMain from '../../../examples/oauth/main.py?raw'
+import oauthProvider from '../../../examples/oauth/provider.py?raw'
+import attacksMain from '../../../examples/web-attacks/main.py?raw'
 import bank from '../../../examples/data/bank.py?raw'
 import schema from '../../../examples/data/schema.sql?raw'
 import orders from '../../../examples/data/Orders.jsx?raw'
@@ -356,6 +361,35 @@ export const python: Record<string, Record<string, Partial<Example>>> = {
       ],
       mistake: 'Writing `async def` and then calling something slow inside it, such as a normal database driver. Everybody waits. With plain `def`, FastAPI runs it on a separate thread.',
       check: 'The frontend file in the other tab was tested against this server too, without changing a line.',
+    },
+  },
+  jwt: {
+    server: {
+      packages: ['fastapi', 'uvicorn', 'pyjwt', 'argon2-cffi'],
+      setup: [venv, { cmd: 'pip install fastapi uvicorn pyjwt argon2-cffi', does: 'Add the packages' }, { cmd: 'export JWT_SECRET=$(openssl rand -hex 32)', does: 'Make your own secret, and keep it out of Git' }, start],
+      files: [{ name: 'tokens.py', code: jwtTokens }, { name: 'main.py', code: jwtMain }, { name: 'passwords.py', code: loginsPasswords }, errors],
+      notes: [
+        'The access token lives for 15 minutes. The refresh token lives for 30 days, but works only once.',
+        'If an old refresh token comes back, somebody has a copy. Then the whole login ends, for the thief too.',
+        'After logging out, the access token still works until its 15 minutes are over. That is the price of not asking.',
+        'The lock is there because FastAPI runs several requests at once. Without it, one ticket could be used twice.',
+      ],
+      mistake: 'Calling `jwt.decode` without `algorithms`, or with checking turned off “just for now”. Then anybody can write their own token.',
+    },
+  },
+  oauth: {
+    server: {
+      packages: ['fastapi', 'uvicorn', 'httpx', 'pyjwt'],
+      setup: [venv, { cmd: 'pip install fastapi uvicorn httpx "pyjwt[crypto]"', does: 'Add the packages. The crypto part checks Google’s signature' }, { cmd: 'export CLIENT_ID=… CLIENT_SECRET=…', does: 'From the Google Cloud console. Allow http://localhost:8000/callback there' }, { cmd: 'uvicorn main:app --reload', does: 'Start it, then open localhost:8000/login' }],
+      files: [{ name: 'provider.py', code: oauthProvider }, { name: 'main.py', code: oauthMain }, errors],
+    },
+  },
+  'web-attacks': {
+    server: {
+      packages: ['fastapi', 'uvicorn', 'python-multipart'],
+      setup: [venv, { cmd: 'pip install fastapi uvicorn python-multipart', does: 'Add the packages. SQLite comes with Python' }, { cmd: 'uvicorn main:app --reload', does: 'Start it, then pin <script>alert(1)</script>' }],
+      files: [{ name: 'main.py', code: attacksMain }],
+      check: 'The tests send a script, a form from another site and two SQL tricks.',
     },
   },
   logins: {

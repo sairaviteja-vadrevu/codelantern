@@ -10,3 +10,14 @@
 .cutter-out .t2 { background: var(--pink) }
 .cutter-out .t3 { background: var(--lime) }
 .cutter-n { margin: 0; min-height: 1.6em }
+.badge-out { font-size: 0.9375rem; line-height: 1.8 }
+.badge-out span { padding: 3px 0; word-break: break-all }
+.badge-parts { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px }
+.badge-parts > div { padding: 12px 14px; border-radius: var(--r2); color: var(--ink) }
+.badge-parts .t0 { background: var(--yellow) }
+.badge-parts .t1 { background: var(--sky) }
+.badge-parts .t2 { background: var(--pink) }
+.badge-parts dt { font: 650 1.0625rem/1.3 var(--sans) }
+.badge-parts dd { margin: 6px 0 0 }
+.badge-parts pre { margin: 0; font: 400 0.9375rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
+.badge-parts small { display: block; margin-top: 6px; font-size: 0.875rem }

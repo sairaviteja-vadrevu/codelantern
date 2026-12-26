@@ -1,4 +1,4 @@
-/** Problems in Python for the topics about doing many things at once, and about AI. Some start with code that has a real mistake in it.
+/** Problems in Python for the topics about logins and attacks, doing many things at once, and AI. Some start with code that has a real mistake in it.
     Solutions live in /examples/fixes, named after `fn`. No runtime imports, so the tests can load it. */
 import type { Problem } from './algorithms/problems'
 
@@ -6,6 +6,102 @@ const range = <T,>(n: number, f: (i: number) => T) => Array.from({ length: n }, 
 const queueing = 'Right on the small examples, but here somebody still waits for no reason. What could happen at the same time?'
 
 export const fixes: Record<string, Problem[]> = {
+  jwt: [
+    {
+      fn: 'readBadge', title: 'Look at the seal first', level: 'Medium', params: 'token, secret, now',
+      story: ['A token has three parts with dots between them: a header, the facts, and the seal. Return the name in `sub`, but only if the seal fits and `now` is before `exp`. If not, return `None`.', 'This code believes everybody. It reads the facts and never looks at the seal or the time. Fix that.'],
+      given: `import base64
+import hashlib
+import hmac
+import json
+
+
+def unpack(text):
+    return base64.urlsafe_b64decode(text + '=' * (-len(text) % 4))
+
+
+def read_badge(token, secret, now):
+    head, body, seal = token.split('.')
+    facts = json.loads(unpack(body))
+    return facts['sub']
+`,
+      cases: [{ args: ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJtaXJhIiwiZXhwIjo5MDB9.KIcc5PF_rHiuVIpP-dT5hkFgepqhXTTDgEvQ8l2HqFk', 'grim', 100], want: 'mira' }, { args: ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGRlciIsImV4cCI6OTAwfQ.KIcc5PF_rHiuVIpP-dT5hkFgepqhXTTDgEvQ8l2HqFk', 'grim', 100], want: null }, { args: ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGRlciIsImV4cCI6OTAwfQ.plONhvsZ-PTG1uDD2nceI_MMCkMM378cdrSrsj-k4fA', 'grim', 100], want: null }, { args: ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b2JpbiIsImV4cCI6NTB9.KlxShOS44ZzXUD4qr_95wjxWK8zPEamcihs9dHMEp9s', 'grim', 49], want: 'tobin' }, { args: ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0b2JpbiIsImV4cCI6NTB9.KlxShOS44ZzXUD4qr_95wjxWK8zPEamcihs9dHMEp9s', 'grim', 50], want: null }],
+      hints: ["The right seal is `hmac.new(secret.encode(), f'{head}.{body}'.encode(), hashlib.sha256).digest()`.", 'Compare it with `unpack(seal)`, using `hmac.compare_digest`. Do that before you read the facts.', 'At the end, look at the time: `now < facts["exp"]`.'],
+      cost: 'One short calculation for each request, and no database. That is why people like JWTs.',
+    },
+    {
+      fn: 'useTickets', title: 'Each ticket works once', level: 'Medium', params: 'tries',
+      story: ['Each login starts with refresh ticket number 1. A good ticket gives you the next one, so after 1 comes 2. `tries` is a list of `[login, number]`.', 'Return `True` or `False` for each try. If anybody comes with a number that is not the newest, there is a copy. Then that login has ended, and nothing works for it any more.'],
+      cases: [{ args: [[['a', 1], ['a', 2], ['a', 3]]], want: [true, true, true] }, { args: [[['a', 1], ['a', 1], ['a', 2]]], want: [true, false, false] }, { args: [[['a', 1], ['b', 1], ['a', 1], ['b', 2]]], want: [true, true, false, true] }, { args: [[['a', 5], ['a', 1]]], want: [false, false] }, { args: [[]], want: [] }],
+      hints: ['Keep two things: the newest number of each login, and the logins that have ended.', 'A login you have not seen yet has the newest number 1.', 'Check first if the login has ended. Only then look at the number.'],
+      cost: 'One step for each try. In a real app this is a table, and the check and the change must be one step.',
+    },
+  ],
+  oauth: [
+    {
+      fn: 'comeBack', title: 'Is this really your login?', level: 'Easy', params: 'started, answers',
+      story: ['`started` says which `state` each browser got when it began to log in. `answers` is a list of `[browser, state]` that come back from Google. Return `in` or `no` for each one.', 'This code only checks if anybody has that state. So Rafe can send his own answer to Mira. And the same answer works twice. Fix both.'],
+      given: `def come_back(started, answers):
+    result = []
+    for browser, state in answers:
+        good = state in started.values()
+        result.append('in' if good else 'no')
+    return result
+`,
+      cases: [{ args: [{ mira: 's1' }, [['mira', 's1']]], want: ['in'] }, { args: [{ mira: 's1', rafe: 's2' }, [['mira', 's2']]], want: ['no'] }, { args: [{ mira: 's1' }, [['mira', 's1'], ['mira', 's1']]], want: ['in', 'no'] }, { args: [{ mira: 's1' }, [['tobin', 's1'], ['mira', 's1']]], want: ['no', 'in'] }, { args: [{}, [['mira', '']]], want: ['no'] }],
+      hints: ['Look up the state of this one browser: `started.get(browser)`.', 'After a good answer, throw the state away. Work on a copy: `waiting = dict(started)`.', 'A browser that never started has no state. Make sure that this is a no.'],
+      cost: 'One look into a dictionary for each answer.',
+    },
+    {
+      fn: 'safeReturn', title: 'Back to where you were', level: 'Medium', params: 'path',
+      story: ['After the login, people go back to the page they came from. It stands in the address, so anybody can change it. A link to your login could then lead to a false page.', 'Return `path` if it stays on your own site. If not, return `/`. A good path starts with one `/`. Browsers read `//evil.example` as another website, and they treat a backslash like a slash. So refuse every path that has a backslash.'],
+      cases: [{ args: ['/me'], want: '/me' }, { args: ['https://evil.example'], want: '/' }, { args: ['//evil.example'], want: '/' }, { args: ['/\\evil.example'], want: '/' }, { args: ['/notes?by=mira'], want: '/notes?by=mira' }, { args: ['me'], want: '/' }, { args: [''], want: '/' }, { args: ['/'], want: '/' }],
+      hints: ['`path.startswith("/")` is the first check. It is not enough.', 'Two slashes at the start, and any backslash, must go to `/` too. In Python you write a backslash as `"\\\\"`.'],
+      cost: 'Three quick checks. This mistake has a name: open redirect.',
+    },
+  ],
+  'web-attacks': [
+    {
+      fn: 'showNote', title: 'Put glass over the note', level: 'Easy', params: 'text',
+      story: ['Return the note as HTML, inside `<p>` and `</p>`. Whatever a stranger wrote must stay text.', 'Somebody tried it by hand. But they change `&` last, and so they break their own work. They also forgot the quotes. There is something in Python that does it right.'],
+      given: `def show_note(text):
+    text = text.replace('<', '&lt;')
+    text = text.replace('>', '&gt;')
+    text = text.replace('&', '&amp;')
+    return '<p>' + text + '</p>'
+`,
+      cases: [{ args: ['hello'], want: '<p>hello</p>' }, { args: ['<b>hop!</b>'], want: '<p>&lt;b&gt;hop!&lt;/b&gt;</p>' }, { args: ['soup & cake'], want: '<p>soup &amp; cake</p>' }, { args: ['"hop"'], want: '<p>&quot;hop&quot;</p>' }, { args: [''], want: '<p></p>' }],
+      hints: ['By hand, `&` must be the first one. The others make new `&` signs.', 'Better: `from html import escape`.'],
+      cost: 'One walk over the text. Use what is there already, because others have looked for the mistakes.',
+    },
+    {
+      fn: 'findNotes', title: 'A name is not an order', level: 'Easy', params: 'author',
+      story: ['Return a list with two things: the query, and a list of its values. A database takes them apart like that.', 'This code glues the name into the query. Put `%s` where the name was, without quotes around it, and send the name as a value.'],
+      given: `def find_notes(author):
+    return [f"SELECT text FROM notes WHERE author = '{author}'", []]
+`,
+      cases: [{ args: ['mira'], want: ['SELECT text FROM notes WHERE author = %s', ['mira']] }, { args: ["x' OR '1'='1"], want: ['SELECT text FROM notes WHERE author = %s', ["x' OR '1'='1"]] }, { args: ["O'Hara"], want: ['SELECT text FROM notes WHERE author = %s', ["O'Hara"]] }],
+      hints: ['The query is now always the same text. So you do not need the `f`.', 'The second part is `[author]`.'],
+      cost: 'It costs nothing. It can even be quicker, because the database knows the query already.',
+    },
+    {
+      fn: 'mayPost', title: 'Where was it written?', level: 'Easy', params: 'origin, ours',
+      story: ['The browser says in `origin` which site a form came from. `ours` is our own site. Return `True` only if the order came from us. `origin` can also be `None`.', 'This code looks careful. But anybody can own a site whose name begins like yours. Fix it.'],
+      given: `def may_post(origin, ours):
+    return not origin or origin.startswith(ours)
+`,
+      cases: [{ args: ['https://moonwell.example', 'https://moonwell.example'], want: true }, { args: ['https://moonwell.example.evil.example', 'https://moonwell.example'], want: false }, { args: ['http://moonwell.example', 'https://moonwell.example'], want: false }, { args: [null, 'https://moonwell.example'], want: false }, { args: ['null', 'https://moonwell.example'], want: false }],
+      hints: ['Not “begins with”, and not “contains”.', 'If you do not know where it came from, the answer is no.'],
+      cost: 'One comparison. The simple check is the safe one.',
+    },
+    {
+      fn: 'letTry', title: 'Five words are enough', level: 'Medium', params: 'tries, most, wait',
+      story: ['`tries` is a list of `[second, name, right]`, in order of time. `right` says if the password was right.', 'Return `in`, `wrong` or `wait` for each one. If a name has `most` wrong tries that are less than `wait` seconds old, the answer is `wait`, even for the right password. Such a try does not count as wrong. After a good login, the count for that name starts again.'],
+      cases: [{ args: [[[0, 'mira', false], [1, 'mira', true]], 3, 60], want: ['wrong', 'in'] }, { args: [[[0, 'mira', false], [1, 'mira', false], [2, 'mira', true]], 2, 60], want: ['wrong', 'wrong', 'wait'] }, { args: [[[0, 'mira', false], [1, 'mira', false], [2, 'tobin', true], [60, 'mira', true]], 2, 60], want: ['wrong', 'wrong', 'in', 'in'] }, { args: [[[0, 'a', false], [1, 'a', true], [2, 'a', false], [3, 'a', true]], 2, 60], want: ['wrong', 'in', 'wrong', 'in'] }, { args: [[], 5, 60], want: [] }],
+      hints: ['Keep a list with the times of the wrong tries, for each name.', 'For each try, first throw away the times that are too old: `second - t < wait` stays.', 'Then decide: too many means `wait`. If not, look at `right`.'],
+      cost: 'You keep at most `most` times for each name. On several servers, this list lives in Redis.',
+    },
+  ],
   concurrency: [
     {
       fn: 'boilAll', title: 'Three kettles, one cook', level: 'Easy', params: 'waits',

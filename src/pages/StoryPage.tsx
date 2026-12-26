@@ -20,6 +20,7 @@ import { ProblemCard } from '../ui/Problem'
 import { Quiz } from '../ui/Quiz'
 import { RealStory } from '../ui/Real'
 import { Tale } from '../ui/Tale'
+import { Badge } from '../ui/Badge'
 import { Tokens } from '../ui/Tokens'
 import { Trouble } from '../ui/Trouble'
 import NotFound from './NotFound'
@@ -62,6 +63,7 @@ function Topic({ story }: { story: Story }) {
         <h2 className="tale-title">The same story, for real</h2>
         <RealStory story={story} />
       </section>
+      {story.slug === 'jwt' && <section><h2>Look inside a token</h2><Badge /></section>}
       {story.slug === 'tokens' && <section><h2>See your own words in pieces</h2><Tokens /></section>}
       {hop && <section id="play" className={`c-${story.color}`}><h2>Try it, step by step</h2><Play hop={hop} /><div id="words"><Words hop={hop} open={hash === 'words'} /></div></section>}
       {trouble.length > 0 && <section id="problem"><h2>{trouble.length > 1 ? 'Problems it solves' : 'A problem it solves'}</h2><Trouble list={trouble} show={params.get('problem')} /></section>}

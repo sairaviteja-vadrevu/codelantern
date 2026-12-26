@@ -26,12 +26,13 @@ export const path: Part[] = [
   },
   {
     name: 'Safe, quick and fair', when: 'Months 4 to 6',
-    can: 'You can add logins, a cache, background work and limits, and say why each one is there.',
+    can: 'You can add logins that hold, a cache, background work and limits, and say why each one is there.',
     stops: [
-      { topic: 'names-and-locks' }, { topic: 'logins' }, { build: 'logins' }, { topic: 'concurrency' }, { topic: 'race-conditions' },
+      { topic: 'names-and-locks' }, { topic: 'logins' }, { build: 'logins' },
+      { topic: 'jwt' }, { fix: 'jwt' }, { topic: 'oauth' }, { fix: 'oauth' }, { topic: 'web-attacks' }, { fix: 'web-attacks' },
+      { topic: 'concurrency' }, { topic: 'race-conditions' },
       { topic: 'sliding-window' }, { solve: 'sliding-window', fns: ['quietestHours', 'longestMix'] },
       { topic: 'cache' }, { build: 'cache' }, { topic: 'stacks-queues' }, { topic: 'message-queues' }, { build: 'clicks' },
-      { topic: 'binary-search' }, { solve: 'binary-search', fns: ['placeFor', 'hottestHour'] },
       { topic: 'rate-limiting' }, { build: 'limits' }, { solve: 'sliding-window', fns: ['firstAlarm'] },
       { drill: 'logins' }, { drill: 'cache' }, { drill: 'message-queues' },
     ],
@@ -53,9 +54,10 @@ export const path: Part[] = [
     can: 'You can plan a system on a whiteboard, solve a coding question out loud, and tell the story of your own project.',
     stops: [
       { tell: true }, { topic: 'microservices' }, { topic: 'solid' }, { topic: 'mongodb' }, { ask: 'mongodb' },
+      { topic: 'binary-search' }, { solve: 'binary-search', fns: ['placeFor', 'hottestHour'] },
       { topic: 'backtracking' }, { solve: 'backtracking', fns: ['allOrders', 'allTeams'] },
       { topic: 'dynamic-programming' }, { solve: 'dynamic-programming', fns: ['waysUp', 'bestShows', 'canRead'] },
-      { drill: 'race-conditions' }, { drill: 'scale' }, { drill: 'design' }, { drill: 'microservices' }, { drill: 'solid' },
+      { drill: 'jwt' }, { drill: 'web-attacks' }, { drill: 'race-conditions' }, { drill: 'scale' }, { drill: 'design' }, { drill: 'microservices' }, { drill: 'solid' },
     ],
   },
   {

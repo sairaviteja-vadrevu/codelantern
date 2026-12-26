@@ -1,6 +1,6 @@
-/** Seven mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 19), the knocking in the walls (20 to 24),
-    the dots under the picture (25 to 30), the bowl too many (31 to 35),
-    the half map (36 to 39), the clock that ran late (40 to 44) and the book that always answers (45 to 51).
+/** Seven mysteries at Moonwell, a school of magic: the missing stars (chapters 1 to 22), the knocking in the walls (23 to 27),
+    the dots under the picture (28 to 33), the bowl too many (34 to 38),
+    the half map (39 to 42), the clock that ran late (43 to 47) and the book that always answers (48 to 54).
     The school, its people and its magic are our own. Do not borrow names, places or details from existing books or films.
     Each chapter is also one topic. Keep this file free of imports, so the tests can load it. */
 export type Mood = 'ok' | 'yay' | 'sad' | 'sleep'
@@ -89,7 +89,7 @@ const stairs = (done: number[]) => [3, 1, 4, 1, 5].map((n, i) => a(`s${i}`, 'blo
 export const groups: { name: string; line: string; slugs: string[] }[] = [
   { name: 'How the web works', line: 'What happens between a click and a page.', slugs: ['request', 'network', 'names-and-locks', 'apis'] },
   { name: 'Put it on a server', line: 'Rent a computer, log in, open to the world.', slugs: ['vps', 'ssh', 'go-live'] },
-  { name: 'Data and logins', line: 'Remember things, find them fast, keep them safe.', slugs: ['data', 'cache', 'logins'] },
+  { name: 'Data and logins', line: 'Remember things, find them fast, keep them safe.', slugs: ['data', 'cache', 'logins', 'jwt', 'oauth', 'web-attacks'] },
   { name: 'Data structures and algorithms', line: 'The shapes and tricks that interviews ask about.', slugs: ['hash-maps', 'stacks-queues', 'trees', 'binary-search', 'sliding-window', 'two-pointers'] },
   { name: 'Build it for real', line: 'Many users, many parts, many people.', slugs: ['scale', 'design', 'git'] },
   { name: 'When it grows', line: 'The big choices, and how to keep code easy to change.', slugs: ['sql-nosql', 'message-queues', 'rate-limiting', 'microservices', 'solid'] },
@@ -285,12 +285,75 @@ export const stories: Story[] = [
       { place: 'hall', time: 'night', say: 'But this door was for teachers only. He knew who Mira was. The answer was still no.', do: 'Who may go in? Tap.', tap: 'alder', oops: { mira: 'She has a badge. But it is a pupil’s badge.', tobin: 'He is a pupil too.' }, things: [mira(12, { m: 'sad' }, 15), tobin(30, {}, 15), alder(49, {}, 15), a('grim', 'grim', 70, 16), a('door', 'door', 89, 18)] },
       { place: 'hall', time: 'night', say: 'She opened the door. There stood the boy in the dark cloak, with a teacher’s lost badge!', talk: ['rafe', 'I found it on the stairs.'], do: 'Make it stop working. Tap the badge.', tap: 'badge', things: [alder(16), mira(36), a('badge', 'badge', 59, 14, { y: 3 }), rafe(82)] },
     ],
-    then: 'He ran. But he ran so fast that he left his cloak behind…',
+    then: 'He dropped it and ran. But Moonwell has a hundred doors, and there is only one Sir Grim…',
     words: [
       { art: 'grim', here: 'Who are you?', word: 'authentication', real: 'Checking that you are who you say you are.' },
       { art: 'alder', here: 'Are you allowed?', word: 'authorization', real: 'Checking what this person may do. A different question!' },
       { art: 'mill', here: 'Only the dust', word: 'password hash', real: 'A scramble of the password that cannot be turned back.' },
       { art: 'badge', here: 'The badge', word: 'session', real: 'Proof that you logged in already. It must be easy to cancel.' },
+    ],
+  },
+  {
+    slug: 'jwt', topic: 'JWT and tokens', color: 'yellow', cover: 1,
+    what: 'A JWT is a small signed note that says who you are. Anybody can read it, but nobody can change it unnoticed.',
+    why: 'Many servers can check it without asking one place. That is why you meet it in nearly every API.',
+    title: 'The card with a wax seal', ask: 'How can a hundred doors know you, without asking anybody?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'Every door in the castle sent somebody to ask Sir Grim: “Do you know this girl?”', talk: ['grim', 'One at a time! One at a time!'], do: 'Tap poor Sir Grim.', tap: 'grim', things: [mira(18), a('grim', 'grim', 46, 20), a('d1', 'door', 70, 18), a('d2', 'door', 89, 18)] },
+      { place: 'hall', time: 'night', say: 'So he wrote it on a card: Mira, pupil, until the bell. Then he pressed his seal on it.', do: 'Tap the seal.', tap: 'stamp', things: [mira(16, { m: 'yay' }), a('card', 'card', 49, 36, { t: 'Mira, pupil', y: 4 }), a('stamp', 'stamp', 49, 15, { y: 18 }), a('grim', 'grim', 83, 20)] },
+      { place: 'hall', time: 'night', say: 'Now each door only looked at the seal, and opened. Nobody had to ask Sir Grim.', do: 'Show the card. Tap it.', tap: 'card', things: [mira(18, { m: 'yay' }), a('card', 'card', 49, 32, { t: 'Mira, pupil', y: 8 }), a('door', 'door', 82, 24)] },
+      { place: 'hall', time: 'night', say: 'Tobin changed one word on his own card, for fun. The door did not open.', talk: ['tobin', 'The seal does not fit any more!'], do: 'Which card is still good? Tap it.', tap: 'c1', oops: { c2: 'Somebody changed this one. The seal was made for the old words.' }, things: [tobin(16), a('c1', 'card', 74, 38, { t: 'pupil', y: 22 }), a('c2', 'card', 74, 38, { t: 'teacher', y: 5 })] },
+      { place: 'hall', time: 'night', say: 'Then Mira’s card was gone. The boy in the dark cloak had it! And every door let him in.', talk: ['rafe', 'The seal is real, is it not?'], do: 'Tap the stolen card.', tap: 'card', things: [mira(16, { m: 'sad' }), a('card', 'card', 58, 30, { t: 'Mira, pupil', y: 8 }), rafe(86)] },
+      { place: 'hall', time: 'night', say: 'But then the bell rang, and the stolen card was only paper. Mira got a new one.', talk: ['grim', 'That is why they are so short.'], do: 'Ring the bell. Tap it.', tap: 'bell', things: [mira(14, { m: 'yay' }), a('bell', 'bell', 33, 17, { y: 14 }), a('grim', 'grim', 67, 18), rafe(89, { m: 'sad' })] },
+    ],
+    then: 'The boy slipped out of the gate, down to the town. To find him, Mira needed a map…',
+    words: [
+      { art: 'card', t: 'pupil', here: 'The card', word: 'access token', real: 'A JWT that goes along with each request. It lives only for some minutes.' },
+      { art: 'stamp', here: 'The wax seal', word: 'signature', real: 'Made from the text and a secret. Change one letter, and it no longer fits.' },
+      { art: 'bell', here: 'Until the bell', word: 'exp', real: 'The time when the token ends. A stolen one is useless after that.' },
+      { art: 'grim', here: 'A new card', word: 'refresh token', real: 'It gets you the next access token. It works once, and the server can cancel it.' },
+    ],
+  },
+  {
+    slug: 'oauth', topic: 'Sign in with Google', color: 'sky', cover: 3,
+    what: 'With OAuth, another site proves who you are or gives you access, and never learns your password.',
+    why: 'People like it, and you have no passwords to lose. But one forgotten check lets strangers in.',
+    title: 'The word that stayed at home', ask: 'How can a new place know you, without a new password?',
+    scenes: [
+      { place: 'town', time: 'night', say: 'At Orla’s map house in the town, nobody knew Mira. And maps were only for friends.', talk: ['orla', 'You need a secret word here too.'], do: 'Tap Orla.', tap: 'orla', things: [mira(20), a('orla', 'orla', 54, 17), a('house', 'house', 82, 28)] },
+      { place: 'town', time: 'night', say: 'One more word to remember? And her Moonwell word, she would never tell. Not even Orla.', do: 'What must Mira keep to herself? Tap it.', tap: 'key', oops: { card: 'Her name is no secret. The word is.' }, things: [mira(16), a('key', 'key', 46, 20, { y: 8 }), a('card', 'card', 78, 34, { t: 'Mira', y: 8 })] },
+      { place: 'town', time: 'night', say: '“Ask my school,” said Mira. So Orla wrote down a number, and sent her to Sir Grim.', do: 'Take the number. Tap it.', tap: 'n', things: [mira(18), a('n', 'card', 50, 30, { t: '7431', y: 8 }), a('orla', 'orla', 82, 17)] },
+      { place: 'hall', time: 'night', say: 'Sir Grim knew Mira. But he asked her first, before he told anybody anything.', talk: ['grim', 'What may the map house know?'], do: 'What does Orla really need? Tap it.', tap: 'c1', oops: { c2: 'Orla does not need that. Give as little as you can.' }, things: [mira(14, {}, 15), a('grim', 'grim', 36, 18), a('c1', 'card', 80, 34, { t: 'my name', y: 22 }), a('c2', 'card', 80, 34, { t: 'my letters', y: 5 })] },
+      { place: 'town', time: 'night', say: 'Mira came back with a ticket. On it was the number, so Orla knew it was her.', do: 'Which one belongs to 7431? Tap it.', tap: 'c1', oops: { c2: 'That is the number of somebody else. Orla must say no.' }, things: [mira(14), a('c2', 'card', 50, 30, { t: '2290', y: 24 }), a('c1', 'card', 50, 30, { t: '7431', y: 6 }), a('orla', 'orla', 86, 17)] },
+      { place: 'town', time: 'night', say: 'Orla sent the ticket to Sir Grim herself. Back came a note with his seal: Mira.', talk: ['orla', 'Your word stayed at home. Come in!'], do: 'Tap the sealed note.', tap: 'scroll', things: [mira(18, { m: 'yay' }), a('scroll', 'scroll', 50, 28, { y: 6 }), a('orla', 'orla', 82, 17)] },
+    ],
+    then: 'The map showed one small figure, on its way back to the castle. The boy was coming back, and this time he had tricks…',
+    words: [
+      { art: 'grim', here: 'Ask my school', word: 'identity provider', real: 'The place that knows you, such as Google. Only there do you type your password.' },
+      { art: 'card', t: '7431', here: 'Orla’s number', word: 'state', real: 'Ties the answer to the browser that began the login.' },
+      { art: 'card', t: 'ticket', here: 'The ticket', word: 'authorization code', real: 'Works once and only for a moment. The server swaps it for the real answer.' },
+      { art: 'scroll', here: 'The sealed note', word: 'ID token', real: 'A JWT, signed by Google, that says who logged in.' },
+    ],
+  },
+  {
+    slug: 'web-attacks', topic: 'Web attacks', color: 'pink', cover: 0,
+    what: 'Most attacks are one mistake: something that a stranger wrote is taken as an order.',
+    why: 'Any form that is online will be tried by strangers. Four simple habits stop nearly all of them.',
+    title: 'The note that gave orders', ask: 'What if somebody writes an order where a name should be?',
+    scenes: [
+      { place: 'hall', time: 'night', say: 'There was a new note on the board. It said: hop! And Tobin hopped.', talk: ['tobin', 'I cannot stop! It says hop!'], do: 'Tap Tobin.', tap: 'tobin', things: [a('note', 'strip', 24, 24, { t: 'hop!', y: 12 }), tobin(56, { y: 5, m: 'sad' }), juno(82)] },
+      { place: 'hall', time: 'night', say: 'Juno put a sheet of glass over the board. Now a note was only something to read.', talk: ['juno', 'A note is text. Not an order.'], do: 'Tap the note behind the glass.', tap: 'note', things: [a('note', 'strip', 28, 24, { t: 'hop!', y: 10 }), a('frame', 'frame', 28, 46, { y: 11 }), juno(64), tobin(86, { m: 'yay' })] },
+      { place: 'hall', time: 'night', say: 'Next, a letter promised Mira a cake if she pressed a button. The button sent an order in her name.', talk: ['mira', 'But I only wanted cake!'], do: 'Tap the false letter.', tap: 'letter', things: [mira(24, { m: 'sad' }), letter(54), a('gate', 'gate', 82, 28)] },
+      { place: 'hall', time: 'night', say: 'So Sir Grim began to ask where each order was written. Orders from outside stayed outside.', do: 'Which order may come in? Tap it.', tap: 'c1', oops: { c2: 'It has Mira’s name on it. But it was written somewhere else.' }, things: [a('grim', 'grim', 17, 20), a('c1', 'card', 64, 46, { t: 'Moonwell', y: 24 }), a('c2', 'card', 64, 46, { t: 'cake shop', y: 6 })] },
+      { place: 'study', time: 'night', say: 'Then a slip came to the library: the book Stars, or simply all of them. Tobin carried everything!', talk: ['tobin', 'But it said so!'], do: 'What was the name of the book? Tap it.', tap: 'c1', oops: { c2: 'That is not a name. That is an order, hidden behind a name.' }, things: [tobin(18, { m: 'sad' }), a('c1', 'card', 72, 42, { t: 'Stars', y: 24 }), a('c2', 'card', 72, 42, { t: 'or all!', y: 6 })] },
+      { place: 'hall', time: 'night', say: 'At last the boy just guessed. Apple? Acorn? Anchor? After five words, Sir Grim closed the door.', talk: ['grim', 'Enough. Come back in an hour.'], do: 'Tap Sir Grim.', tap: 'grim', things: [rafe(18, { m: 'sad' }), a('grim', 'grim', 52, 20), a('door', 'door', 82, 24)] },
+    ],
+    then: 'The boy turned and ran. But he ran so fast that he left his cloak behind…',
+    words: [
+      { art: 'strip', t: 'hop!', here: 'The note that says hop', word: 'XSS', real: 'A stranger’s text runs as a script on your page. Escape it, and it stays text.' },
+      { art: 'letter', here: 'The cake letter', word: 'CSRF', real: 'Another site makes your browser send an order, and your cookie goes along.' },
+      { art: 'card', t: 'or all', here: 'Or all of them', word: 'SQL injection', real: 'Text from a form becomes part of the query. Send it as a value instead.' },
+      { art: 'grim', here: 'Five is enough', word: 'login limit', real: 'After some wrong tries, everybody has to wait. Guessing gets too slow.' },
     ],
   },
   {

@@ -150,6 +150,7 @@ test('problems about many things at once: the solutions pass, and the code to fi
     kid.stdin.end(JSON.stringify({ runner, jobs: [{ code: p.given, name: pyName(p.fn), cases: every(p) }] }))
   })))
   assert.deepEqual(broken.map((p, i) => [p.fn, heard[i]?.stuck ? `stuck on ${heard[i].i}` : heard[i]?.got]), [
+    ['readBadge', "'alder'"], ['comeBack', "['in']"], ['showNote', "'<p>&amp;lt;b&amp;gt;hop!&amp;lt;/b&amp;gt;</p>'"], ['findNotes', `["SELECT text FROM notes WHERE author = 'mira'", []]`], ['mayPost', 'True'],
     ['boilAll', 'stuck on 3'], ['sellSeats', '[10, -9]'], ['loadOnce', "[['TEA', 'TEA', 'TEA'], 3]"], ['swapAll', 'stuck on 0'], ['sendLetters', "[['A', 'B', 'C'], 3]"], ['waitForAnswers', 'stuck on 0'],
     ['fitHistory', '[3, 4]'], ['cutText', "[['a', 'b', 'c'], ['c', 'd', 'e'], ['e', 'f', 'g'], ['g']]"],
   ])

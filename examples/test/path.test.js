@@ -25,7 +25,7 @@ test('the projects are complete, in order, and nothing is needed before it was e
   assert.deepEqual(allStops.filter((s) => 'build' in s).map((s) => s.build), [...project, ...documents].map((s) => s.slug))
   for (const s of [...project, ...documents]) for (const l of s.lessons) assert.ok(at(`topic-${l}`) < at(`build-${s.slug}`), `${l} comes after ${s.slug}`)
   allStops.forEach((s, i) => { const needs = s.ask ?? s.solve ?? s.drill ?? s.fix; if (needs) assert.ok(at(`topic-${needs}`) < i, `${needs} is asked too early`) })
-  for (const p of path) assert.ok(p.stops.length >= 12 && p.stops.length <= 20, p.name)
+  for (const p of path) assert.ok(p.stops.length >= 12 && p.stops.length <= 24, p.name)
 })
 test('what counts as finished', () => {
   const two = { solve: 'two-pointers', fns: ['heaviestPair', 'sharedHours'] }

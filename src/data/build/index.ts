@@ -12,6 +12,7 @@ import { names } from './names-and-locks'
 import { network } from './network'
 import { python, pythonAnswers } from './python'
 import { request } from './request'
+import { safe } from './safe'
 import { scale } from './scale'
 import { school } from './school'
 import { ssh } from './ssh'
@@ -28,7 +29,7 @@ export const version = (p: string, lang: Lang = 'js') => `${p} ${lang === 'py' ?
 
 /** Keyed by chapter slug */
 export const extras: Record<string, Extra | undefined> = {
-  request, network, 'names-and-locks': names, vps, ssh, 'go-live': goLive, data, cache, scale, design, ...school, ...grow, ...frontend, ...ask, ...together, ...ai,
+  request, network, 'names-and-locks': names, vps, ssh, 'go-live': goLive, data, cache, scale, design, ...school, ...safe, ...grow, ...frontend, ...ask, ...together, ...ai,
 }
 
 for (const [slug, list] of Object.entries(python))

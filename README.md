@@ -1,6 +1,6 @@
 # Codelantern
 
-For developers: hard ideas told as one simple picture story at a school of magic. Fifty-one topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has two guided projects, a skills check, interview questions one at a time, coding problems and a cheat sheet.
+For developers: hard ideas told as one simple picture story at a school of magic. Fifty-four topics, one page each: what it is, the story, the same story with the real code, full code, a quiz and interview questions. Ten topics also have a small machine to try, step by step, and eight show a real problem with and without the fix. "Practice" has two guided projects, a skills check, interview questions one at a time, coding problems and a cheat sheet.
 
 ```bash
 npm install
@@ -46,6 +46,8 @@ Every step in `hops.ts` has one task (`do`). The machine for that step shows onl
 `public/app.webmanifest` and the icons make the site installable, and `/install` explains how. `src/sw.js` keeps the site on the reader's device. The `offline` plugin in `vite.config.ts` fills in the list of built files and a version, and writes `dist/sw.js`. Lessons are saved on the first visit; Python and PostgreSQL (about 20 MB to download) when they are first used, or from `/install`. After a deploy, readers see "A new version is ready" and choose when to switch.
 
 It is off in `npm run dev`. `npm run preview` does use it, so a page there may be the saved one: press "Use it now", or clear the site data. To take the offline part away for good, do not just delete `sw.js`: publish one that unregisters itself, or devices keep the old site.
+
+The login topics are tested with real attacks in `examples/test/security.test.js`. Google itself is never asked: the test has a small stand-in that checks the code, the secret and PKCE. `src/ui/Badge.tsx` reads a JWT in the browser and sends it nowhere.
 
 ## A topic page
 

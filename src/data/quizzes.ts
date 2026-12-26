@@ -32,6 +32,21 @@ const more: Record<string, Question[]> = {
     { q: 'How should an app save passwords?', options: ['As a slow, salted hash', 'Encrypted, with the key in the code', 'As they are, in a safe database'], a: 0, why: 'A hash cannot be turned back. Because it is slow, a thief can only try a few guesses at a time.' },
     { q: 'You hide the “Delete” button from normal users. Is that enough?', options: ['Yes, they cannot click it', 'No, the server must check too', 'Yes, if the page uses HTTPS'], a: 1, why: 'Anybody can send the request without your page. Only a check on the server really protects it.' },
   ],
+  jwt: [
+    { q: 'Somebody finds one of your JWTs. What can they read?', options: ['Nothing, it is encrypted', 'Only the header', 'All the facts inside'], a: 2, why: 'It is signed, not encrypted. Like a card with a wax seal: everybody can read it, nobody can change it.' },
+    { q: 'Why does an access token live for only some minutes?', options: ['Nobody can cancel it, so it must end soon', 'Long tokens are slower to check', 'The browser deletes it after that'], a: 0, why: 'The doors do not ask Sir Grim any more. So a stolen card works until the bell rings.' },
+    { q: 'An old refresh token is used a second time. What do you do?', options: ['Give a new one, people make mistakes', 'End that whole login', 'Wait a minute, then allow it'], a: 1, why: 'Each one works once. If it comes back, two people have it, and one of them is a thief.' },
+  ],
+  oauth: [
+    { q: 'You use “Sign in with Google”. What does the new app learn?', options: ['What you allowed, such as your name and address', 'Your Google password', 'All that Google knows about you'], a: 0, why: 'You type the password only at Google. The secret word stayed at home.' },
+    { q: 'What is `state` for?', options: ['It tells Google which country you are in', 'It keeps the password safe', 'It shows that the answer belongs to a login this browser began'], a: 2, why: 'Like Orla’s number. A ticket with another number belongs to somebody else.' },
+    { q: 'How do you find the same person again next week?', options: ['By email address', 'By `sub`, the id from Google', 'By name'], a: 1, why: 'A name or an address can change, and can even go to somebody else. `sub` stays the same.' },
+  ],
+  'web-attacks': [
+    { q: 'Somebody writes `<script>` in a comment. When do you make it safe?', options: ['When they send it, by deleting it', 'When you show it, by escaping it', 'Never, browsers ignore it'], a: 1, why: 'Save it as it is. Where it goes into a page, `<` becomes `&lt;`, and it is only text.' },
+    { q: 'Why does a CSRF attack work at all?', options: ['The attacker knows your password', 'Your cookie was copied', 'The browser adds your cookie by itself'], a: 2, why: 'The order comes from another page, but with your cookie. `SameSite` keeps the cookie at home.' },
+    { q: 'What really stops SQL injection?', options: ['Sending the value apart from the query', 'Checking the text in the browser', 'Removing all quotes'], a: 0, why: 'Then the database never reads it as SQL. The checks in a browser can simply be skipped.' },
+  ],
   'hash-maps': [
     { q: 'How does a hash map find a value so quickly?', options: ['It looks at half of the keys each time', 'It keeps the keys sorted', 'It works out the place from the key'], a: 2, why: 'A small sum turns the key into a place. So it goes straight there, like Tobin to hook 5.' },
     { q: 'Two keys land in the same place. What happens?', options: ['Both are kept, and the map compares the keys', 'The first one is deleted', 'You get an error, and choose another key'], a: 0, why: 'This is a collision, and it is normal. The map checks the key itself, as Mira read the name on the cloak.' },

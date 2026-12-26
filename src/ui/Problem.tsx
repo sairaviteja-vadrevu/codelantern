@@ -11,7 +11,12 @@ import { start as startRun, warmUp } from './run'
 type Row = { ok: boolean; got: string; logs: string[] }
 type Run = { state: 'idle' | 'loading' | 'running' | 'done'; rows: Row[]; stop?: string; at?: number; logs?: string[] }
 const LIMIT = 3000
-const show = (v: unknown) => JSON.stringify(v).replaceAll(',', ', ').replaceAll('"', "'")
+/** The way you would write a value in that language */
+const show = (v: unknown, py: boolean): string =>
+  typeof v === 'string' ? (v.includes("'") ? JSON.stringify(v) : `'${JSON.stringify(v).slice(1, -1).replaceAll('\\"', '"')}'`)
+  : Array.isArray(v) ? `[${v.map((x) => show(x, py)).join(', ')}]`
+  : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `${show(k, py)}: ${show(x, py)}`).join(', ')}}`
+  : py && (v === null || typeof v === 'boolean') ? (v === null ? 'None' : v ? 'True' : 'False') : String(v)
 
 /** `only` is for problems that exist in one language */
 export function ProblemCard({ p, slug, only }: { p: Problem; slug: string; only?: Lang }) {
@@ -77,7 +82,7 @@ export function ProblemCard({ p, slug, only }: { p: Problem; slug: string; only?
         <div className="task">
           {p.story.map((s) => <p key={s}><Rich text={s} /></p>)}
           <h4>For example</h4>
-          <ul className="egs">{p.cases.slice(0, 2).map((c, i) => <li key={i}><code>{name}({c.args.map(show).join(', ')})</code><span>gives <code>{show(c.want)}</code></span></li>)}</ul>
+          <ul className="egs">{p.cases.slice(0, 2).map((c, i) => <li key={i}><code>{name}({c.args.map((x) => show(x, py)).join(', ')})</code><span>gives <code>{show(c.want, py)}</code></span></li>)}</ul>
           {hints > 0 && <ol className="hints" aria-live="polite">{tips.slice(0, hints).map((h, i) => <li key={h}><b>Hint {i + 1}.</b> <Rich text={h} /></li>)}</ol>}
           {hints < tips.length && <button type="button" className="btn small" onClick={() => setHints(hints + 1)}>{hints ? 'Another hint' : 'Give me a hint'}</button>}
         </div>
@@ -95,11 +100,11 @@ export function ProblemCard({ p, slug, only }: { p: Problem; slug: string; only?
               {won ? <p><b>All {total} right.</b> <Rich text={cost} /></p>
                 : run.stop ? <>
                   <p><b>{run.at !== undefined && run.at >= 0 && run.at < p.cases.length ? `Stopped on example ${run.at + 1}.` : 'Stopped.'}</b> {run.stop}</p>
-                  {run.at !== undefined && run.at >= 0 && run.at < p.cases.length && <p><code>{name}({p.cases[run.at].args.map(show).join(', ')})</code></p>}</>
+                  {run.at !== undefined && run.at >= 0 && run.at < p.cases.length && <p><code>{name}({p.cases[run.at].args.map((x) => show(x, py)).join(', ')})</code></p>}</>
                 : <>
                   <p><b>{right} of {total} right.</b> This one is not:</p>
-                  <dl><dt>Called</dt><dd><code>{miss < p.cases.length ? `${name}(${p.cases[miss].args.map(show).join(', ')})` : p.big!.label}</code></dd>
-                    <dt>Wanted</dt><dd><code>{miss < p.cases.length ? show(p.cases[miss].want) : 'a different answer'}</code></dd>
+                  <dl><dt>Called</dt><dd><code>{miss < p.cases.length ? `${name}(${p.cases[miss].args.map((x) => show(x, py)).join(', ')})` : p.big!.label}</code></dd>
+                    <dt>Wanted</dt><dd><code>{miss < p.cases.length ? show(p.cases[miss].want, py) : 'a different answer'}</code></dd>
                     <dt>Got</dt><dd><code>{run.rows[miss].got}</code></dd></dl>
                   {/^(None|undefined)$/.test(run.rows[miss].got) && <p>Your function gave nothing back. Is a <code>return</code> missing?</p>}
                   {/<coroutine object/.test(run.rows[miss].got) && <p>There is a coroutine in your answer. It has not run yet. Is an <code>await</code> missing?</p>}</>}

@@ -193,6 +193,41 @@ export const real: Record<string, Real> = {
     keep: '401: who are you? 403: I know you, but no. Check both on the server, every single time.',
     tryIt: { say: 'Log in to any site. Open the developer tools, then Application or Storage, then Cookies. Look for the ones marked HttpOnly. Never show their values to anybody.' },
   },
+  jwt: {
+    rows: [
+      { scene: 0, say: 'With a session, every server has to ask the same database, for every request: who is this?', in: 'On the server', code: "const me = await db.sessions.find(cookie)   // every time", py: { code: 'me = db.find_session(cookie)   # every time' } },
+      { scene: 1, say: 'A JWT carries the facts itself. The server signs them with a secret, and says when they end.', in: 'On the server', code: "new SignJWT({ role: 'pupil' })\n  .setProtectedHeader({ alg: 'HS256' })\n  .setSubject('mira').setExpirationTime('15m').sign(secret)", py: { code: "facts = {'sub': 'mira', 'role': 'pupil', 'exp': in_15_minutes}\njwt.encode(facts, SECRET, algorithm='HS256')" } },
+      { scene: 2, say: 'The browser sends it with each request. Any server that knows the secret can check it alone.', in: 'The request', code: 'GET /tower HTTP/1.1\nAuthorization: Bearer eyJhbGci….eyJzdWIi….Wq3x…' },
+      { scene: 3, say: 'Anybody can read the middle part. But whoever changes it cannot make a new signature. Say which algorithm you accept.', in: 'On the server', code: "await jwtVerify(token, secret, { algorithms: ['HS256'] })", py: { code: "jwt.decode(token, SECRET, algorithms=['HS256'])" } },
+      { scene: 4, say: 'Nobody asks a database, so nobody can say “this one is stolen”. Keep it in memory, not in `localStorage`.', in: 'In the browser', code: 'let access = null   // gone after a reload, and that is fine' },
+      { scene: 5, say: 'So it lives for minutes. A refresh token gets the next one. It works once, and you can cancel it.', in: 'What comes back', code: 'Set-Cookie: ticket=k3Jx…; HttpOnly; Secure; SameSite=Strict;\n  Path=/session' },
+    ],
+    keep: 'Signed, not secret. Short life for the token that everybody checks, and a list you can cancel for the one that renews it.',
+    tryIt: { say: 'Read the middle part of a token, in the console of your browser. There is no password on it.', code: "atob('eyJzdWIiOiJtaXJhIiwicm9sZSI6InB1cGlsIn0')" },
+  },
+  oauth: {
+    rows: [
+      { scene: 1, say: 'If you typed your Google password into every app, each of them could read all your mail. So you never do that.' },
+      { scene: 2, say: 'Your app sends the browser to Google. `state` is random, and you remember it for this one browser.', in: 'The address', code: 'https://accounts.google.com/o/oauth2/v2/auth\n  ?client_id=…&redirect_uri=…&response_type=code\n  &scope=openid+email&state=7431…&code_challenge=…' },
+      { scene: 3, say: 'The person logs in at Google and says yes. The scopes are the list of what you ask for. Keep it short.', in: 'What you ask for', code: 'scope=openid email profile' },
+      { scene: 4, say: 'Google sends the browser back with a code. First check that `state` is the one you gave to this browser.', in: 'On your server', code: "if (state !== saved.state) throw new Error('Not our login')", py: { code: "if state != saved['state']:\n    raise ValueError('Not our login')" } },
+      { scene: 5, say: 'Now your server swaps the code for an ID token, directly with Google. It is a JWT, so check it like one.', in: 'From server to server', code: 'POST /token\ngrant_type=authorization_code&code=…&code_verifier=…\n&client_secret=…' },
+    ],
+    keep: 'The password stays with Google. You get a code, swap it on your server, check the note, and start your own session.',
+    tryIt: { say: 'Google writes down all its login addresses in one public place. Open it, and look for the three that you know now.', code: 'curl https://accounts.google.com/.well-known/openid-configuration' },
+  },
+  'web-attacks': {
+    rows: [
+      { scene: 0, say: 'If you put a stranger’s text into the page as HTML, the browser runs it. That is XSS.', in: 'Never do this', code: "list.innerHTML += '<li>' + note.text + '</li>'" },
+      { scene: 1, say: 'Put it in as text. React does this for you, and so do most template tools.', in: 'In the browser', code: "const li = document.createElement('li')\nli.textContent = note.text" },
+      { scene: 2, say: 'A form on another site can send to yours, and the browser adds your cookie. That is CSRF.', in: 'On evil.example', code: '<form method="post" action="https://moonwell.example/gate">\n  <button>Free cake!</button>\n</form>' },
+      { scene: 3, say: 'Let the cookie stay home when another site sends a form. And check where the request came from.', in: 'What helps', code: 'Set-Cookie: badge=…; HttpOnly; Secure; SameSite=Lax', },
+      { scene: 4, say: 'Never glue text into a query. Send the query and the value apart, and the database keeps them apart.', in: 'On the server', code: "db.query(`… WHERE title = '${title}'`)        // never\ndb.query('… WHERE title = $1', [title])       // always", py: { code: "db.execute(f\"… WHERE title = '{title}'\")     # never\ndb.execute('… WHERE title = %s', [title])    # always" } },
+      { scene: 5, say: 'Count the wrong passwords for each account and each address. After a few, answer 429 for a while.', in: 'What comes back', code: 'HTTP/1.1 429 Too Many Requests\nRetry-After: 3600' },
+    ],
+    keep: 'What a stranger wrote is text. Never HTML, never SQL, never an order.',
+    tryIt: { say: 'In your own app, and only there, write this as your name. If a box pops up, you have found a hole.', code: '<img src=x onerror=alert(1)>' },
+  },
   git: {
     rows: [
       { scene: 0, say: 'A change broke the app. It happens to everybody, so stay calm and look at the list.', in: 'In your project', code: '$ git log --oneline\n9c2f4e1 Change one word in the spell\n51ab7d0 Make the stars brighter\nd07e3b8 Light the first star' },
